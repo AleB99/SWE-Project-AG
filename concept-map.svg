@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 780" width="1320" height="780" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/>
+    </marker>
+    <marker id="arrow-ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/>
+    </marker>
+    <style>
+      .bg { fill: #0d1117; }
+      .node { fill: #161b22; stroke-width: 2; }
+      .n-people { stroke: #e6edf3; }
+      .n-join { stroke: #58a6ff; }
+      .n-qa { stroke: #3fb950; }
+      .n-ai { stroke: #bc8cff; }
+      .title { fill: #e6edf3; font-size: 18px; font-weight: bold; text-anchor: middle; }
+      .edge { fill: none; stroke: #e6edf3; stroke-width: 1.8; marker-end: url(#arrow); }
+      .edge-ai { fill: none; stroke: #bc8cff; stroke-width: 1.8; marker-end: url(#arrow-ai); }
+      .lbl { fill: #e6edf3; font-size: 13px; }
+      .lbl-ai { fill: #d2b4ff; font-size: 13px; }
+      .heading { fill: #e6edf3; font-size: 22px; font-weight: bold; }
+      .sec-join { fill: #58a6ff; fill-opacity: 0.10; stroke: #58a6ff; stroke-opacity: 0.55; stroke-width: 1.5; }
+      .sec-qa { fill: #3fb950; fill-opacity: 0.10; stroke: #3fb950; stroke-opacity: 0.55; stroke-width: 1.5; }
+      .sec-ai { fill: #bc8cff; fill-opacity: 0.10; stroke: #bc8cff; stroke-opacity: 0.55; stroke-width: 1.5; }
+      .st-join { fill: #58a6ff; font-size: 15px; font-weight: bold; }
+      .st-qa { fill: #3fb950; font-size: 15px; font-weight: bold; }
+      .st-ai { fill: #bc8cff; font-size: 15px; font-weight: bold; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1320" height="780"/>
+  <text class="heading" x="40" y="40">Concept Map: Live Q&amp;A Voting App</text>
+
+  <!-- ===== SECTIONS ===== -->
+  <rect class="sec-join" x="415" y="70" width="270" height="265" rx="18"/>
+  <text class="st-join" x="675" y="322" text-anchor="end">Joining an Event</text>
+
+  <rect class="sec-qa" x="425" y="358" width="735" height="112" rx="18"/>
+  <text class="st-qa" x="780" y="380">Questions &amp; Voting</text>
+
+  <rect class="sec-ai" x="300" y="498" width="620" height="117" rx="18"/>
+  <text class="st-ai" x="910" y="607" text-anchor="end">AI Support</text>
+
+  <!-- ===== EDGES ===== -->
+  <!-- Presenter -->
+  <path class="edge" d="M210,130 H465"/>
+  <text class="lbl" x="280" y="122">shares</text>
+  <path class="edge" d="M195,158 V256 H435"/>
+  <text class="lbl" x="235" y="248">creates</text>
+  <path class="edge" d="M170,158 V284 H435"/>
+  <text class="lbl" x="205" y="300">closes</text>
+  <path class="edge" d="M145,158 V410 H445"/>
+  <text class="lbl" x="235" y="402">marks answered</text>
+  <path class="edge" d="M120,158 V434 H445"/>
+  <text class="lbl" x="235" y="450">removes</text>
+  <path class="edge" d="M95,158 V560 H320"/>
+  <text class="lbl" x="130" y="552">overrides category</text>
+  <path class="edge" d="M70,158 V700 H710"/>
+  <text class="lbl" x="150" y="692">views</text>
+
+  <!-- Participant -->
+  <path class="edge" d="M980,130 H625"/>
+  <text class="lbl" x="780" y="122">uses</text>
+  <path class="edge" d="M1010,158 V340 H600 V392"/>
+  <text class="lbl" x="760" y="332">submits</text>
+  <path class="edge" d="M1060,158 V392"/>
+  <text class="lbl" x="1068" y="280">casts</text>
+  <path class="edge" d="M1140,130 H1230 V715 H930"/>
+  <text class="lbl" x="1238" y="500">views</text>
+
+  <!-- Joining -->
+  <path class="edge" d="M545,158 V242"/>
+  <text class="lbl" x="553" y="205">to join</text>
+  <path class="edge" d="M500,298 V392"/>
+  <text class="lbl" x="508" y="350">has</text>
+
+  <!-- Questions & Voting -->
+  <path class="edge" d="M980,420 H645"/>
+  <text class="lbl" x="790" y="412">cast on</text>
+  <path class="edge" d="M1060,448 V690 H930"/>
+  <text class="lbl" x="1068" y="600">feeds</text>
+
+  <!-- AI Support -->
+  <path class="edge-ai" d="M545,532 V448"/>
+  <text class="lbl-ai" x="553" y="520">categorizes</text>
+  <path class="edge-ai" d="M610,560 H740"/>
+  <text class="lbl-ai" x="652" y="552">groups</text>
+  <path class="edge-ai" d="M600,588 V630 H760 V672"/>
+  <text class="lbl-ai" x="640" y="647">prioritizes</text>
+  <path class="edge" d="M630,448 V490 H820 V532"/>
+  <text class="lbl" x="680" y="483">member of</text>
+  <path class="edge" d="M460,448 V490 H390 V532"/>
+  <text class="lbl" x="400" y="514">belongs to</text>
+
+  <!-- ===== NODES ===== -->
+  <rect class="node n-people" x="40" y="102" width="170" height="56" rx="10"/>
+  <text class="title" x="125" y="136">Presenter</text>
+
+  <rect class="node n-people" x="980" y="102" width="160" height="56" rx="10"/>
+  <text class="title" x="1060" y="136">Participant</text>
+
+  <rect class="node n-join" x="465" y="102" width="160" height="56" rx="10"/>
+  <text class="title" x="545" y="136">QR Code</text>
+  <rect class="node n-join" x="435" y="242" width="220" height="56" rx="10"/>
+  <text class="title" x="545" y="276">Event</text>
+
+  <rect class="node n-qa" x="445" y="392" width="200" height="56" rx="10"/>
+  <text class="title" x="545" y="426">Question</text>
+  <rect class="node n-qa" x="980" y="392" width="160" height="56" rx="10"/>
+  <text class="title" x="1060" y="426">Vote</text>
+
+  <rect class="node n-ai" x="320" y="532" width="140" height="56" rx="10"/>
+  <text class="title" x="390" y="566">Category</text>
+  <rect class="node n-ai" x="480" y="532" width="130" height="56" rx="10"/>
+  <text class="title" x="545" y="566">AI Model</text>
+  <rect class="node n-ai" x="740" y="532" width="160" height="56" rx="10"/>
+  <text class="title" x="820" y="566">Question Group</text>
+
+  <rect class="node n-people" x="710" y="672" width="220" height="56" rx="10"/>
+  <text class="title" x="820" y="706">Live Interest Chart</text>
+</svg>
