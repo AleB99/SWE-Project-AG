@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+
+# IDE and OS files
+.vscode/
+.DS_Store
