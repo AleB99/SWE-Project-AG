@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 780" width="1320" height="780" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 830" width="1320" height="830" font-family="Arial, Helvetica, sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/>
     </marker>
-    <marker id="arrow-ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/>
+    <marker id="arrow-neu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
     </marker>
     <style>
       .bg { fill: #0d1117; }
@@ -15,9 +15,9 @@
       .n-ai { stroke: #bc8cff; }
       .title { fill: #e6edf3; font-size: 18px; font-weight: bold; text-anchor: middle; }
       .edge { fill: none; stroke: #e6edf3; stroke-width: 1.8; marker-end: url(#arrow); }
-      .edge-ai { fill: none; stroke: #bc8cff; stroke-width: 1.8; marker-end: url(#arrow-ai); }
+      .edge-neu { fill: none; stroke: #8b949e; stroke-width: 1.8; marker-end: url(#arrow-neu); }
       .lbl { fill: #e6edf3; font-size: 13px; }
-      .lbl-ai { fill: #d2b4ff; font-size: 13px; }
+      .lbl-neu { fill: #c9d1d9; font-size: 13px; }
       .heading { fill: #e6edf3; font-size: 22px; font-weight: bold; }
       .sec-join { fill: #58a6ff; fill-opacity: 0.10; stroke: #58a6ff; stroke-opacity: 0.55; stroke-width: 1.5; }
       .sec-qa { fill: #3fb950; fill-opacity: 0.10; stroke: #3fb950; stroke-opacity: 0.55; stroke-width: 1.5; }
@@ -28,69 +28,69 @@
     </style>
   </defs>
 
-  <rect class="bg" width="1320" height="780"/>
+  <rect class="bg" width="1320" height="830"/>
   <text class="heading" x="40" y="40">Concept Map: Live Q&amp;A Voting App</text>
 
   <!-- ===== SECTIONS ===== -->
   <rect class="sec-join" x="415" y="70" width="270" height="265" rx="18"/>
   <text class="st-join" x="675" y="322" text-anchor="end">Joining an Event</text>
 
-  <rect class="sec-qa" x="425" y="358" width="735" height="112" rx="18"/>
+  <rect class="sec-qa" x="425" y="358" width="735" height="205" rx="18"/>
   <text class="st-qa" x="780" y="380">Questions &amp; Voting</text>
 
-  <rect class="sec-ai" x="300" y="498" width="620" height="117" rx="18"/>
-  <text class="st-ai" x="910" y="607" text-anchor="end">AI Support</text>
+  <rect class="sec-ai" x="540" y="590" width="220" height="117" rx="18"/>
+  <text class="st-ai" x="750" y="699" text-anchor="end">AI Support</text>
 
   <!-- ===== EDGES ===== -->
   <!-- Presenter -->
-  <path class="edge" d="M210,130 H465"/>
-  <text class="lbl" x="280" y="122">shares</text>
-  <path class="edge" d="M195,158 V256 H435"/>
-  <text class="lbl" x="235" y="248">creates</text>
-  <path class="edge" d="M170,158 V284 H435"/>
-  <text class="lbl" x="205" y="300">closes</text>
-  <path class="edge" d="M145,158 V410 H445"/>
-  <text class="lbl" x="235" y="402">marks answered</text>
-  <path class="edge" d="M120,158 V434 H445"/>
-  <text class="lbl" x="235" y="450">removes</text>
-  <path class="edge" d="M95,158 V560 H320"/>
-  <text class="lbl" x="130" y="552">overrides category</text>
-  <path class="edge" d="M70,158 V700 H710"/>
-  <text class="lbl" x="150" y="692">views</text>
+  <path class="edge-neu" d="M210,130 H465"/>
+  <text class="lbl-neu" x="280" y="122">shares</text>
+  <path class="edge-neu" d="M195,158 V256 H435"/>
+  <text class="lbl-neu" x="235" y="248">creates</text>
+  <path class="edge-neu" d="M170,158 V284 H435"/>
+  <text class="lbl-neu" x="205" y="300">closes</text>
+  <path class="edge-neu" d="M145,158 V410 H445"/>
+  <text class="lbl-neu" x="235" y="402">marks answered</text>
+  <path class="edge-neu" d="M120,158 V434 H445"/>
+  <text class="lbl-neu" x="235" y="450">removes</text>
+  <path class="edge-neu" d="M95,158 V518 H445"/>
+  <text class="lbl-neu" x="150" y="510">overrides category</text>
+  <path class="edge-neu" d="M70,158 V768 H620"/>
+  <text class="lbl-neu" x="150" y="760">views</text>
 
   <!-- Participant -->
-  <path class="edge" d="M980,130 H625"/>
-  <text class="lbl" x="780" y="122">uses</text>
-  <path class="edge" d="M1010,158 V340 H600 V392"/>
-  <text class="lbl" x="760" y="332">submits</text>
-  <path class="edge" d="M1060,158 V392"/>
-  <text class="lbl" x="1068" y="280">casts</text>
-  <path class="edge" d="M1140,130 H1230 V715 H930"/>
-  <text class="lbl" x="1238" y="500">views</text>
+  <path class="edge-neu" d="M980,130 H625"/>
+  <text class="lbl-neu" x="780" y="122">uses</text>
+  <path class="edge-neu" d="M1010,158 V340 H600 V392"/>
+  <text class="lbl-neu" x="760" y="332">submits</text>
+  <path class="edge-neu" d="M1060,158 V392"/>
+  <text class="lbl-neu" x="1068" y="280">casts</text>
+  <path class="edge-neu" d="M1140,130 H1230 V782 H840"/>
+  <text class="lbl-neu" x="1238" y="500">views</text>
 
   <!-- Joining -->
-  <path class="edge" d="M545,158 V242"/>
-  <text class="lbl" x="553" y="205">to join</text>
-  <path class="edge" d="M500,298 V392"/>
-  <text class="lbl" x="508" y="350">has</text>
+  <path class="edge-neu" d="M545,158 V242"/>
+  <text class="lbl-neu" x="553" y="205">to join</text>
+  <path class="edge-neu" d="M500,298 V392"/>
+  <text class="lbl-neu" x="508" y="350">has</text>
 
   <!-- Questions & Voting -->
-  <path class="edge" d="M980,420 H645"/>
-  <text class="lbl" x="790" y="412">cast on</text>
-  <path class="edge" d="M1060,448 V690 H930"/>
-  <text class="lbl" x="1068" y="600">feeds</text>
+  <path class="edge-neu" d="M980,410 H645"/>
+  <text class="lbl-neu" x="790" y="402">cast on</text>
+  <path class="edge-neu" d="M515,448 V490"/>
+  <text class="lbl-neu" x="523" y="474">belongs to</text>
+  <path class="edge-neu" d="M1060,448 V756 H840"/>
+  <text class="lbl-neu" x="1068" y="650">feeds</text>
 
   <!-- AI Support -->
-  <path class="edge-ai" d="M545,532 V448"/>
-  <text class="lbl-ai" x="553" y="520">categorizes</text>
-  <path class="edge-ai" d="M610,560 H740"/>
-  <text class="lbl-ai" x="652" y="552">groups</text>
-  <path class="edge-ai" d="M600,588 V630 H760 V672"/>
-  <text class="lbl-ai" x="640" y="647">prioritizes</text>
-  <path class="edge" d="M630,448 V490 H820 V532"/>
-  <text class="lbl" x="680" y="483">member of</text>
-  <path class="edge" d="M460,448 V490 H390 V532"/>
-  <text class="lbl" x="400" y="514">belongs to</text>
+  <path class="edge-neu" d="M620,624 V448"/>
+  <text class="lbl-neu" x="628" y="520">categorizes</text>
+  <path class="edge-neu" d="M690,652 H780 V546"/>
+  <text class="lbl-neu" x="700" y="644">groups</text>
+  <path class="edge-neu" d="M645,436 H780 V490"/>
+  <text class="lbl-neu" x="655" y="454">member of</text>
+  <path class="edge-neu" d="M640,680 V740"/>
+  <text class="lbl-neu" x="648" y="728">prioritizes</text>
 
   <!-- ===== NODES ===== -->
   <rect class="node n-people" x="40" y="102" width="170" height="56" rx="10"/>
@@ -106,16 +106,17 @@
 
   <rect class="node n-qa" x="445" y="392" width="200" height="56" rx="10"/>
   <text class="title" x="545" y="426">Question</text>
+  <rect class="node n-qa" x="445" y="490" width="140" height="56" rx="10"/>
+  <text class="title" x="515" y="524">Category</text>
   <rect class="node n-qa" x="980" y="392" width="160" height="56" rx="10"/>
   <text class="title" x="1060" y="426">Vote</text>
 
-  <rect class="node n-ai" x="320" y="532" width="140" height="56" rx="10"/>
-  <text class="title" x="390" y="566">Category</text>
-  <rect class="node n-ai" x="480" y="532" width="130" height="56" rx="10"/>
-  <text class="title" x="545" y="566">AI Model</text>
-  <rect class="node n-ai" x="740" y="532" width="160" height="56" rx="10"/>
-  <text class="title" x="820" y="566">Question Group</text>
+  <rect class="node n-ai" x="560" y="624" width="130" height="56" rx="10"/>
+  <text class="title" x="625" y="658">AI Model</text>
+  <rect class="node n-qa" x="700" y="490" width="160" height="56" rx="10"/>
+  <text class="title" x="780" y="524">Question Group</text>
 
-  <rect class="node n-people" x="710" y="672" width="220" height="56" rx="10"/>
-  <text class="title" x="820" y="706">Live Interest Chart</text>
+  <rect class="node n-people" x="620" y="740" width="220" height="56" rx="10"/>
+  <text class="title" x="730" y="774">Live Interest Chart</text>
+
 </svg>

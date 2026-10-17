@@ -6,11 +6,14 @@ from app.models import Session, Question
 
 app = FastAPI(title="LiveQ&A API")
 
+# temp hashmaps 
 sessions: dict[int, Session] = {}
 sessions_by_code: dict[str, Session] = {}
 
 next_session_id = 1
 next_question_id = 1
+
+# helpers
 
 def get_session_or_404(session_id: int) -> Session:
     session = sessions.get(session_id)
@@ -27,9 +30,7 @@ def get_question_or_404(session: Session, question_id: int) -> Question:
 
     return question
 
-@app.get("/health")
-def health_check():
-    return {"status": "ok"}
+# session
 
 @app.post("/sessions")
 def create_session(title: str):
@@ -75,6 +76,8 @@ def join_session(join_code: str):
 
     return session
 
+# question
+
 @app.post("/sessions/{session_id}/questions")
 def create_question(session_id: int, text: str):
     global next_question_id
@@ -97,6 +100,8 @@ def get_questions(session_id: int):
     session = get_session_or_404(session_id)
 
     return sorted(session.questions.values(), key = lambda q: q.votes, reverse=True,)
+
+# vote
 
 @app.post("/sessions/{session_id}/questions/{question_id}/vote")
 def vote_question(session_id: int, question_id: int):
