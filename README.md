@@ -1,4 +1,4 @@
-# LiveASK: Live Q&A and Interactive Voting
+# Live Q&A: Interactive Voting and Real-time Sessions
 
 A real-time question-and-answer platform where presenters can create interactive sessions and participants can submit questions and upvote in real time.
 

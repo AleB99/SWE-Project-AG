@@ -1,20 +1,18 @@
+// Main application component
 import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import CreateEvent from "./components/CreateEvent";
+import JoinEvent from "./components/JoinEvent";
+import QuestionForm from "./components/QuestionForm";
+import QuestionList from "./components/QuestionList";
 import "./App.css";
 
 function App() {
-  // App state
-  const [code, setCode] = useState(() => {
-    return new URLSearchParams(window.location.search).get("code") || "";
-  });
   const [session, setSession] = useState(null);
   const [role, setRole] = useState(null); // 'presenter' | 'participant'
   const [questions, setQuestions] = useState([]);
-  const [eventTitle, setEventTitle] = useState("");
-  const [questionText, setQuestionText] = useState("");
   const [message, setMessage] = useState("");
 
-  // Helper to fetch latest questions for active session
+  // Fetch latest questions for the active session
   async function reloadQuestions(sessionId) {
     try {
       const res = await fetch(`/sessions/${sessionId}/questions`);
@@ -49,14 +47,10 @@ function App() {
     };
   }, [session]);
 
-  // Create a new session (Presenter)
-  async function handleCreateSession(e) {
-    e.preventDefault();
-    const cleanTitle = eventTitle.trim();
-    if (!cleanTitle) return;
-
+  // Create session as presenter
+  async function handleCreate(title) {
     try {
-      const res = await fetch(`/sessions?title=${encodeURIComponent(cleanTitle)}`, {
+      const res = await fetch(`/sessions?title=${encodeURIComponent(title)}`, {
         method: "POST",
       });
       if (!res.ok) {
@@ -67,20 +61,16 @@ function App() {
       setSession(data);
       setRole("presenter");
       setQuestions([]);
-      setEventTitle("");
       setMessage(`Event created: ${data.title}`);
     } catch {
       setMessage("Could not connect to server.");
     }
   }
 
-  // Join an existing session (Participant)
-  async function handleJoin() {
-    const cleanCode = code.trim().toUpperCase();
-    if (!cleanCode) return;
-
+  // Join session as participant
+  async function handleJoin(code) {
     try {
-      const res = await fetch(`/join/${encodeURIComponent(cleanCode)}`);
+      const res = await fetch(`/join/${encodeURIComponent(code)}`);
       if (!res.ok) {
         setMessage("Session not found. Please check the code.");
         return;
@@ -95,19 +85,15 @@ function App() {
     }
   }
 
-  // Submit a new question (Participant)
-  async function handleSubmitQuestion(e) {
-    e.preventDefault();
-    const cleanText = questionText.trim();
-    if (!cleanText || !session) return;
-
+  // Submit question as participant
+  async function handleAsk(text) {
+    if (!session) return;
     try {
       const res = await fetch(
-        `/sessions/${session.id}/questions?text=${encodeURIComponent(cleanText)}`,
+        `/sessions/${session.id}/questions?text=${encodeURIComponent(text)}`,
         { method: "POST" }
       );
       if (res.ok) {
-        setQuestionText("");
         reloadQuestions(session.id);
       } else {
         setMessage("Could not submit question.");
@@ -117,7 +103,7 @@ function App() {
     }
   }
 
-  // Vote on a question (Participant)
+  // Vote on a question
   async function handleVote(questionId) {
     if (!session) return;
     try {
@@ -131,7 +117,7 @@ function App() {
     }
   }
 
-  // Mark question answered or reopen (Presenter)
+  // Mark a question answered or reopen it
   async function handleToggleAnswered(questionId, currentStatus) {
     if (!session) return;
     try {
@@ -145,7 +131,7 @@ function App() {
     }
   }
 
-  // Leave active session
+  // Leave current session
   function handleLeave() {
     setSession(null);
     setRole(null);
@@ -153,14 +139,10 @@ function App() {
     setMessage("Left the session.");
   }
 
-  const joinUrl = session
-    ? `${window.location.origin}/?code=${session.join_code}`
-    : "";
-
   return (
     <div className="container">
       <header>
-        <h1>LiveASK</h1>
+        <h1>Live Q&amp;A</h1>
         <p>Real-time Q&amp;A and voting</p>
       </header>
 
@@ -168,108 +150,38 @@ function App() {
 
       {!session ? (
         <main>
-          {/* Presenter Section */}
-          <section className="box">
-            <h2>Presenter: Create an Event</h2>
-            <form onSubmit={handleCreateSession}>
-              <input
-                type="text"
-                placeholder="Event title"
-                value={eventTitle}
-                onChange={(e) => setEventTitle(e.target.value)}
-                required
-              />
-              <button type="submit">Create Event</button>
-            </form>
-          </section>
-
-          {/* Participant Section */}
-          <section className="box">
-            <h2>Participant: Join an Event</h2>
-            <div>
-              <input
-                type="text"
-                placeholder="6-character code"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-              />
-              <button onClick={handleJoin}>Join</button>
-            </div>
-          </section>
+          <CreateEvent onCreate={handleCreate} />
+          <JoinEvent onJoin={handleJoin} />
         </main>
       ) : (
         <main>
-          {/* Active Session Info */}
+          {/* Active session bar */}
           <section className="box">
             <h2>Active Event: {session.title}</h2>
             <p>
               Join code: <strong>{session.join_code}</strong> | Role:{" "}
               <strong>{role}</strong>
             </p>
-
-            {role === "presenter" && (
-              <div className="qr-container">
-                <QRCodeSVG value={joinUrl} size={160} />
-                <p className="hint">Share link: {joinUrl}</p>
-              </div>
-            )}
-
             <button className="btn-small" onClick={handleLeave}>
               Leave Session
             </button>
           </section>
 
-          {/* Question Form (Participant only) */}
-          {role === "participant" && (
-            <section className="box">
-              <h3>Ask a Question</h3>
-              <form onSubmit={handleSubmitQuestion}>
-                <input
-                  type="text"
-                  placeholder="Your question..."
-                  value={questionText}
-                  onChange={(e) => setQuestionText(e.target.value)}
-                  required
-                />
-                <button type="submit">Ask</button>
-              </form>
-            </section>
+          {/* Presenter QR code display */}
+          {role === "presenter" && (
+            <CreateEvent onCreate={handleCreate} session={session} />
           )}
 
-          {/* Questions Feed */}
-          <section className="box">
-            <h3>Questions ({questions.length})</h3>
-            {questions.length === 0 ? (
-              <p>No questions yet.</p>
-            ) : (
-              <ul className="question-list">
-                {questions.map((q) => (
-                  <li key={q.id} className={q.answered ? "answered" : ""}>
-                    <div className="question-body">
-                      <span>{q.text}</span>
-                      <small>
-                        — {q.votes} {q.votes === 1 ? "vote" : "votes"}
-                        {q.answered && " (Answered)"}
-                      </small>
-                    </div>
+          {/* Participant question submission form */}
+          {role === "participant" && <QuestionForm onAsk={handleAsk} />}
 
-                    <div className="actions">
-                      {role === "participant" && (
-                        <button onClick={() => handleVote(q.id)}>Vote</button>
-                      )}
-                      {role === "presenter" && (
-                        <button
-                          onClick={() => handleToggleAnswered(q.id, q.answered)}
-                        >
-                          {q.answered ? "Reopen" : "Mark Answered"}
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {/* Questions list */}
+          <QuestionList
+            questions={questions}
+            role={role}
+            onVote={handleVote}
+            onToggleAnswered={handleToggleAnswered}
+          />
         </main>
       )}
     </div>

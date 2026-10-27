@@ -7,7 +7,7 @@ from app.database import store
 from app.models import Question, Session
 
 app = FastAPI(
-    title="LiveASK API",
+    title="Live Q&A API",
     description="Backend API for live Q&A sessions and interactive voting.",
     version="1.0.0",
 )

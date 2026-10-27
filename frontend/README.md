@@ -1,4 +1,4 @@
-# LiveASK Frontend
+# Live Q&A Frontend
 
 Minimal React + Vite client for real-time Q&A and voting.
 
@@ -8,7 +8,7 @@ Minimal React + Vite client for real-time Q&A and voting.
 # Install dependencies
 npm install
 
-# Start Vite dev server
+# Start dev server
 npm run dev
 
 # Lint & build
@@ -16,7 +16,10 @@ npm run lint
 npm run build
 ```
 
-## Structure
+## Component Structure
 
-- **`src/App.jsx`**: Minimal single-file component handling presenter event creation, QR code generation, participant joining, question submission, voting, and status changes.
-- **`src/App.css`**: Lightweight, minimal styling.
+- **`src/components/CreateEvent.jsx`**: Form for presenters to create events, displaying the join code and QR code.
+- **`src/components/JoinEvent.jsx`**: Form for participants to join an active event using a code.
+- **`src/components/QuestionForm.jsx`**: Form for participants to submit questions.
+- **`src/components/QuestionList.jsx`**: Feed displaying questions with voting and answer toggles.
+- **`src/App.jsx`**: Main container managing state, API calls, and real-time polling.
