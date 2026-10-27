@@ -1,49 +1,40 @@
 import { useEffect, useState } from "react";
-import { liveaskApi } from "./api/liveaskApi";
-import CreateSession from "./components/CreateSession";
-import Header from "./components/Header";
-import JoinSession from "./components/JoinSession";
-import QuestionForm from "./components/QuestionForm";
-import QuestionList from "./components/QuestionList";
+import { QRCodeSVG } from "qrcode.react";
 import "./App.css";
 
-export default function App() {
+function App() {
+  // App state
+  const [code, setCode] = useState(() => {
+    return new URLSearchParams(window.location.search).get("code") || "";
+  });
   const [session, setSession] = useState(null);
   const [role, setRole] = useState(null); // 'presenter' | 'participant'
-  const [createdSession, setCreatedSession] = useState(null);
   const [questions, setQuestions] = useState([]);
-  const [notification, setNotification] = useState(null); // { text, type: 'info' | 'success' | 'error' }
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [eventTitle, setEventTitle] = useState("");
+  const [questionText, setQuestionText] = useState("");
+  const [message, setMessage] = useState("");
 
-  const showNotification = (text, type = "info") => {
-    setNotification({ text, type });
-  };
-
-  const clearNotification = () => setNotification(null);
-
-  // Manual refresh questions for the active session
-  const handleManualRefresh = async () => {
-    if (!session) return;
-    setIsRefreshing(true);
+  // Helper to fetch latest questions for active session
+  async function reloadQuestions(sessionId) {
     try {
-      const data = await liveaskApi.getQuestions(session.id);
-      setQuestions(data);
-    } catch (err) {
-      showNotification(err.message || "Errore nel caricamento delle domande.", "error");
-    } finally {
-      setIsRefreshing(false);
+      const res = await fetch(`/sessions/${sessionId}/questions`);
+      if (res.ok) {
+        const data = await res.json();
+        setQuestions(data);
+      }
+    } catch {
+      // Ignore network errors
     }
-  };
+  }
 
-  // Polling questions every 5 seconds when in a session
+  // Poll questions every 5 seconds when in an active session
   useEffect(() => {
     if (!session) return;
 
     let isMounted = true;
     const fetchLatest = () => {
-      liveaskApi
-        .getQuestions(session.id)
+      fetch(`/sessions/${session.id}/questions`)
+        .then((res) => (res.ok ? res.json() : []))
         .then((data) => {
           if (isMounted) setQuestions(data);
         })
@@ -52,153 +43,237 @@ export default function App() {
 
     fetchLatest();
     const interval = setInterval(fetchLatest, 5000);
-
     return () => {
       isMounted = false;
       clearInterval(interval);
     };
   }, [session]);
 
-  // Handler: Create session (Presenter)
-  const handleCreateSession = async (title) => {
-    setIsSubmitting(true);
-    clearNotification();
+  // Create a new session (Presenter)
+  async function handleCreateSession(e) {
+    e.preventDefault();
+    const cleanTitle = eventTitle.trim();
+    if (!cleanTitle) return;
+
     try {
-      const newSession = await liveaskApi.createSession(title);
-      setCreatedSession(newSession);
-      setSession(newSession);
+      const res = await fetch(`/sessions?title=${encodeURIComponent(cleanTitle)}`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        setMessage("Could not create event.");
+        return;
+      }
+      const data = await res.json();
+      setSession(data);
       setRole("presenter");
       setQuestions([]);
-      showNotification(`Sessione "${newSession.title}" creata con successo!`, "success");
-    } catch (err) {
-      showNotification(err.message || "Impossibile creare la sessione.", "error");
-    } finally {
-      setIsSubmitting(false);
+      setEventTitle("");
+      setMessage(`Event created: ${data.title}`);
+    } catch {
+      setMessage("Could not connect to server.");
     }
-  };
+  }
 
-  // Handler: Join session (Participant)
-  const handleJoinSession = async (code) => {
-    setIsSubmitting(true);
-    clearNotification();
+  // Join an existing session (Participant)
+  async function handleJoin() {
+    const cleanCode = code.trim().toUpperCase();
+    if (!cleanCode) return;
+
     try {
-      const joinedSession = await liveaskApi.joinSession(code);
-      const sessionQuestions = await liveaskApi.getQuestions(joinedSession.id);
-      setSession(joinedSession);
+      const res = await fetch(`/join/${encodeURIComponent(cleanCode)}`);
+      if (!res.ok) {
+        setMessage("Session not found. Please check the code.");
+        return;
+      }
+      const data = await res.json();
+      setSession(data);
       setRole("participant");
-      setQuestions(sessionQuestions);
-      showNotification(`Sei entrato nella sessione "${joinedSession.title}"!`, "success");
-    } catch (err) {
-      showNotification(err.message || "Sessione non trovata. Controlla il codice.", "error");
-    } finally {
-      setIsSubmitting(false);
+      setMessage(`Joined event: ${data.title}`);
+      reloadQuestions(data.id);
+    } catch {
+      setMessage("Could not connect to server.");
     }
-  };
+  }
 
-  // Handler: Submit question (Participant)
-  const handleSubmitQuestion = async (text) => {
-    if (!session) return;
-    setIsSubmitting(true);
-    clearNotification();
+  // Submit a new question (Participant)
+  async function handleSubmitQuestion(e) {
+    e.preventDefault();
+    const cleanText = questionText.trim();
+    if (!cleanText || !session) return;
+
     try {
-      await liveaskApi.submitQuestion(session.id, text);
-      const updated = await liveaskApi.getQuestions(session.id);
-      setQuestions(updated);
-      showNotification("Domanda inviata con successo!", "success");
-    } catch (err) {
-      showNotification(err.message || "Impossibile inviare la domanda.", "error");
-    } finally {
-      setIsSubmitting(false);
+      const res = await fetch(
+        `/sessions/${session.id}/questions?text=${encodeURIComponent(cleanText)}`,
+        { method: "POST" }
+      );
+      if (res.ok) {
+        setQuestionText("");
+        reloadQuestions(session.id);
+      } else {
+        setMessage("Could not submit question.");
+      }
+    } catch {
+      setMessage("Could not connect to server.");
     }
-  };
+  }
 
-  // Handler: Upvote question (Participant)
-  const handleVote = async (questionId) => {
-    if (!session) return;
-    try {
-      await liveaskApi.voteQuestion(session.id, questionId);
-      const updated = await liveaskApi.getQuestions(session.id);
-      setQuestions(updated);
-    } catch (err) {
-      showNotification(err.message || "Impossibile registrare il voto.", "error");
-    }
-  };
-
-  // Handler: Toggle question answered (Presenter)
-  const handleToggleAnswered = async (questionId, answered) => {
+  // Vote on a question (Participant)
+  async function handleVote(questionId) {
     if (!session) return;
     try {
-      await liveaskApi.markQuestionAnswered(session.id, questionId, answered);
-      const updated = await liveaskApi.getQuestions(session.id);
-      setQuestions(updated);
-    } catch (err) {
-      showNotification(err.message || "Impossibile aggiornare la domanda.", "error");
+      const res = await fetch(
+        `/sessions/${session.id}/questions/${questionId}/vote`,
+        { method: "POST" }
+      );
+      if (res.ok) reloadQuestions(session.id);
+    } catch {
+      setMessage("Could not vote.");
     }
-  };
+  }
 
-  // Handler: Leave current session
-  const handleLeaveSession = () => {
+  // Mark question answered or reopen (Presenter)
+  async function handleToggleAnswered(questionId, currentStatus) {
+    if (!session) return;
+    try {
+      const res = await fetch(
+        `/sessions/${session.id}/questions/${questionId}/answered?answered=${!currentStatus}`,
+        { method: "PATCH" }
+      );
+      if (res.ok) reloadQuestions(session.id);
+    } catch {
+      setMessage("Could not update question.");
+    }
+  }
+
+  // Leave active session
+  function handleLeave() {
     setSession(null);
     setRole(null);
     setQuestions([]);
-    showNotification("Sei uscito dalla sessione.", "info");
-  };
+    setMessage("Left the session.");
+  }
+
+  const joinUrl = session
+    ? `${window.location.origin}/?code=${session.join_code}`
+    : "";
 
   return (
-    <div className="app-container">
-      <Header
-        session={session}
-        role={role}
-        onLeaveSession={session ? handleLeaveSession : null}
-      />
+    <div className="container">
+      <header>
+        <h1>LiveASK</h1>
+        <p>Real-time Q&amp;A and voting</p>
+      </header>
 
-      {notification && (
-        <div className={`notification notification-${notification.type}`} role="alert">
-          <span>{notification.text}</span>
-          <button className="notification-close" onClick={clearNotification}>
-            ✕
-          </button>
-        </div>
+      {message && <p className="message">{message}</p>}
+
+      {!session ? (
+        <main>
+          {/* Presenter Section */}
+          <section className="box">
+            <h2>Presenter: Create an Event</h2>
+            <form onSubmit={handleCreateSession}>
+              <input
+                type="text"
+                placeholder="Event title"
+                value={eventTitle}
+                onChange={(e) => setEventTitle(e.target.value)}
+                required
+              />
+              <button type="submit">Create Event</button>
+            </form>
+          </section>
+
+          {/* Participant Section */}
+          <section className="box">
+            <h2>Participant: Join an Event</h2>
+            <div>
+              <input
+                type="text"
+                placeholder="6-character code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+              />
+              <button onClick={handleJoin}>Join</button>
+            </div>
+          </section>
+        </main>
+      ) : (
+        <main>
+          {/* Active Session Info */}
+          <section className="box">
+            <h2>Active Event: {session.title}</h2>
+            <p>
+              Join code: <strong>{session.join_code}</strong> | Role:{" "}
+              <strong>{role}</strong>
+            </p>
+
+            {role === "presenter" && (
+              <div className="qr-container">
+                <QRCodeSVG value={joinUrl} size={160} />
+                <p className="hint">Share link: {joinUrl}</p>
+              </div>
+            )}
+
+            <button className="btn-small" onClick={handleLeave}>
+              Leave Session
+            </button>
+          </section>
+
+          {/* Question Form (Participant only) */}
+          {role === "participant" && (
+            <section className="box">
+              <h3>Ask a Question</h3>
+              <form onSubmit={handleSubmitQuestion}>
+                <input
+                  type="text"
+                  placeholder="Your question..."
+                  value={questionText}
+                  onChange={(e) => setQuestionText(e.target.value)}
+                  required
+                />
+                <button type="submit">Ask</button>
+              </form>
+            </section>
+          )}
+
+          {/* Questions Feed */}
+          <section className="box">
+            <h3>Questions ({questions.length})</h3>
+            {questions.length === 0 ? (
+              <p>No questions yet.</p>
+            ) : (
+              <ul className="question-list">
+                {questions.map((q) => (
+                  <li key={q.id} className={q.answered ? "answered" : ""}>
+                    <div className="question-body">
+                      <span>{q.text}</span>
+                      <small>
+                        — {q.votes} {q.votes === 1 ? "vote" : "votes"}
+                        {q.answered && " (Answered)"}
+                      </small>
+                    </div>
+
+                    <div className="actions">
+                      {role === "participant" && (
+                        <button onClick={() => handleVote(q.id)}>Vote</button>
+                      )}
+                      {role === "presenter" && (
+                        <button
+                          onClick={() => handleToggleAnswered(q.id, q.answered)}
+                        >
+                          {q.answered ? "Reopen" : "Mark Answered"}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </main>
       )}
-
-      <main className="main-content">
-        {!session ? (
-          <div className="home-grid">
-            <JoinSession onJoinSession={handleJoinSession} isLoading={isSubmitting} />
-            <CreateSession
-              onCreateSession={handleCreateSession}
-              createdSession={createdSession}
-              isLoading={isSubmitting}
-            />
-          </div>
-        ) : (
-          <div className="session-view">
-            {role === "participant" && (
-              <QuestionForm
-                onSubmitQuestion={handleSubmitQuestion}
-                isSubmitting={isSubmitting}
-              />
-            )}
-
-            {role === "presenter" && createdSession && (
-              <CreateSession
-                onCreateSession={handleCreateSession}
-                createdSession={createdSession}
-                isLoading={isSubmitting}
-              />
-            )}
-
-            <QuestionList
-              questions={questions}
-              role={role}
-              onVote={handleVote}
-              onToggleAnswered={handleToggleAnswered}
-              onRefresh={handleManualRefresh}
-              isRefreshing={isRefreshing}
-            />
-          </div>
-        )}
-      </main>
     </div>
   );
 }
+
+export default App;

@@ -1,30 +1,22 @@
 # LiveASK Frontend
 
-Real-time Q&A and voting client built with **React** and **Vite**.
+Minimal React + Vite client for real-time Q&A and voting.
 
-## Development Setup
+## Running
 
 ```bash
 # Install dependencies
 npm install
 
-# Start Vite dev server (proxies to http://127.0.0.1:8000)
+# Start Vite dev server
 npm run dev
 
-# Run Oxlint
+# Lint & build
 npm run lint
-
-# Build for production
 npm run build
 ```
 
-## Architecture
+## Structure
 
-- **`src/api/liveaskApi.js`**: Centralized API service interacting with the FastAPI backend.
-- **`src/components/Header.jsx`**: App header with session indicators and role badges.
-- **`src/components/CreateSession.jsx`**: Presenter view to launch sessions, view join code, and share QR code.
-- **`src/components/JoinSession.jsx`**: Participant form to join via session code or auto-detect code from URL.
-- **`src/components/QuestionForm.jsx`**: Form for participants to submit new questions.
-- **`src/components/QuestionList.jsx`**: Question list with filters (All / Pending / Answered) and manual refresh.
-- **`src/components/QuestionItem.jsx`**: Question card with voting and presenter answer toggle.
-- **`src/App.jsx`**: State orchestrator and real-time polling.
+- **`src/App.jsx`**: Minimal single-file component handling presenter event creation, QR code generation, participant joining, question submission, voting, and status changes.
+- **`src/App.css`**: Lightweight, minimal styling.
