@@ -2,10 +2,6 @@
 
 A real-time question-and-answer platform where presenters can create interactive sessions and participants can submit questions and upvote in real time.
 
-![Concept Map](concept-map.svg)
-
----
-
 ## Project Structure
 
 ```text
