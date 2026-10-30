@@ -1,0 +1,111 @@
+// Presenter page for one event: QR code, questions, close/reopen, delete
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../api";
+import { formatDate } from "../formatDate";
+import { removeMyEventId } from "../myEvents";
+import { useQuestions } from "../useQuestions";
+import EventShare from "../components/EventShare";
+import QuestionList from "../components/QuestionList";
+
+function PresenterEvent() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [event, setEvent] = useState(null);
+  const [message, setMessage] = useState("");
+  const [questions, reload] = useQuestions(event?.id);
+
+  useEffect(() => {
+    api
+      .getEvent(id)
+      .then(setEvent)
+      .catch(() => setMessage("Event not found."));
+  }, [id]);
+
+  async function handleToggleAnswered(questionId, answered) {
+    try {
+      await api.setAnswered(event.id, questionId, !answered);
+      reload();
+    } catch {
+      setMessage("Could not update question.");
+    }
+  }
+
+  async function handleToggleClosed() {
+    try {
+      setEvent(await api.setClosed(event.id, !event.closed_at));
+      setMessage("");
+    } catch {
+      setMessage("Could not update event.");
+    }
+  }
+
+  async function handleDelete() {
+    const ok = window.confirm(
+      `Delete "${event.title}" and all its questions now? This cannot be undone.`
+    );
+    if (!ok) return;
+    try {
+      await api.deleteEvent(event.id);
+      removeMyEventId(event.id);
+      navigate("/");
+    } catch {
+      setMessage("Could not delete event.");
+    }
+  }
+
+  const backButton = (
+    <button className="btn-small" onClick={() => navigate("/")}>
+      Back to My Events
+    </button>
+  );
+
+  if (!event) {
+    return (
+      <main>
+        <p className="message">{message || "Loading event..."}</p>
+        {backButton}
+      </main>
+    );
+  }
+
+  const isClosed = Boolean(event.closed_at);
+
+  return (
+    <main>
+      <section className="box">
+        <h2>{event.title}</h2>
+        <p>
+          Role: <strong>presenter</strong> | Status:{" "}
+          <strong>{isClosed ? "closed" : "open"}</strong>
+        </p>
+        <div className="actions">
+          {backButton}
+          <button className="btn-small" onClick={handleToggleClosed}>
+            {isClosed ? "Reopen Event" : "Close Event"}
+          </button>
+          <button className="btn-small btn-danger" onClick={handleDelete}>
+            Delete Now
+          </button>
+        </div>
+      </section>
+
+      {isClosed && (
+        <p className="message">
+          This event is closed: participants can read questions but can no longer ask
+          or vote. It will be deleted on {formatDate(event.deletes_at)}. Reopen it to
+          keep it.
+        </p>
+      )}
+      {message && <p className="message">{message}</p>}
+      {!isClosed && <EventShare session={event} />}
+      <QuestionList
+        questions={questions}
+        role="presenter"
+        onToggleAnswered={handleToggleAnswered}
+      />
+    </main>
+  );
+}
+
+export default PresenterEvent;

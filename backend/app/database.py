@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import secrets
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 from app.models import Question, Session
@@ -35,7 +36,8 @@ class SQLiteStore:
                 CREATE TABLE IF NOT EXISTS sessions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     title TEXT NOT NULL,
-                    join_code TEXT NOT NULL UNIQUE
+                    join_code TEXT NOT NULL UNIQUE,
+                    closed_at TEXT
                 );
                 CREATE TABLE IF NOT EXISTS questions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,6 +49,10 @@ class SQLiteStore:
                 );
                 """
             )
+            # Databases created before events could be closed lack this column.
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(sessions)")}
+            if "closed_at" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN closed_at TEXT")
 
     @staticmethod
     def _question_from_row(row: sqlite3.Row) -> Question:
@@ -61,6 +67,7 @@ class SQLiteStore:
         ).fetchall()
         return Session(
             id=row["id"], title=row["title"], join_code=row["join_code"],
+            closed_at=row["closed_at"],
             questions={q["id"]: self._question_from_row(q) for q in questions},
         )
 
@@ -147,6 +154,39 @@ class SQLiteStore:
                 (question_id, session_id),
             ).fetchone()
             return self._question_from_row(row) if row else None
+
+    def set_closed(self, session_id: int, closed: bool) -> Session | None:
+        """Close or reopen a session. Closing an already closed one keeps its timestamp."""
+        with self._connect() as connection:
+            if closed:
+                now = datetime.now(timezone.utc).isoformat()
+                connection.execute(
+                    "UPDATE sessions SET closed_at = COALESCE(closed_at, ?) WHERE id = ?",
+                    (now, session_id),
+                )
+            else:
+                connection.execute(
+                    "UPDATE sessions SET closed_at = NULL WHERE id = ?", (session_id,)
+                )
+            row = connection.execute(
+                "SELECT * FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            return self._session_from_row(connection, row) if row else None
+
+    def delete_closed_before(self, cutoff: datetime) -> int:
+        """Delete sessions closed before `cutoff`. Returns how many were deleted."""
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM sessions WHERE closed_at IS NOT NULL AND closed_at < ?",
+                (cutoff.astimezone(timezone.utc).isoformat(),),
+            )
+            return cursor.rowcount
+
+    def delete_session(self, session_id: int) -> bool:
+        """Delete a session and its questions. Returns False if it didn't exist."""
+        with self._connect() as connection:
+            cursor = connection.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+            return cursor.rowcount > 0
 
     def clear(self) -> None:
         with self._connect() as connection:

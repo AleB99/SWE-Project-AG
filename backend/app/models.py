@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from datetime import datetime, timedelta
+
+from pydantic import BaseModel, Field, computed_field
+
+# Closed events are deleted automatically this long after closing.
+CLOSED_EVENT_RETENTION = timedelta(days=7)
 
 
 class Question(BaseModel):
@@ -15,4 +20,11 @@ class Session(BaseModel):
     id: int
     title: str
     join_code: str
+    closed_at: datetime | None = None
     questions: dict[int, Question] = Field(default_factory=dict)
+
+    @computed_field
+    @property
+    def deletes_at(self) -> datetime | None:
+        """When a closed event will be deleted automatically."""
+        return self.closed_at + CLOSED_EVENT_RETENTION if self.closed_at else None

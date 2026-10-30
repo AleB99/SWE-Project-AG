@@ -1,8 +1,11 @@
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.database import store
-from app.main import app
+from app.database import SQLiteStore, store
+from app.main import app, delete_expired_events
 
 client = TestClient(app)
 
@@ -89,3 +92,88 @@ def test_questions_flow():
     patch_res = client.patch(f"/sessions/{s_id}/questions/{q1['id']}/answered?answered=true")
     assert patch_res.status_code == 200
     assert patch_res.json()["answered"] is True
+
+
+def test_delete_session():
+    session = client.post("/sessions?title=Temp").json()
+    s_id = session["id"]
+    client.post(f"/sessions/{s_id}/questions?text=Hello")
+
+    # Delete removes the session and its questions
+    assert client.delete(f"/sessions/{s_id}").status_code == 204
+    assert client.get(f"/sessions/{s_id}").status_code == 404
+    assert client.get(f"/join/{session['join_code']}").status_code == 404
+    with store._connect() as connection:
+        left = connection.execute(
+            "SELECT COUNT(*) FROM questions WHERE session_id = ?", (s_id,)
+        ).fetchone()[0]
+    assert left == 0
+
+    # Deleting again reports not found
+    assert client.delete(f"/sessions/{s_id}").status_code == 404
+
+
+def test_close_and_reopen_event():
+    session = client.post("/sessions?title=Lecture").json()
+    s_id = session["id"]
+    question = client.post(f"/sessions/{s_id}/questions?text=First").json()
+    assert session["closed_at"] is None
+    assert session["deletes_at"] is None
+
+    # Close: timestamps are set and participants can no longer ask or vote
+    closed = client.patch(f"/sessions/{s_id}/closed?closed=true").json()
+    assert closed["closed_at"] is not None
+    assert closed["deletes_at"] is not None
+    assert client.post(f"/sessions/{s_id}/questions?text=Late").status_code == 409
+    assert client.post(f"/sessions/{s_id}/questions/{question['id']}/vote").status_code == 409
+
+    # Questions stay readable while closed
+    assert len(client.get(f"/sessions/{s_id}/questions").json()) == 1
+
+    # Reopen: everything works again
+    reopened = client.patch(f"/sessions/{s_id}/closed?closed=false").json()
+    assert reopened["closed_at"] is None
+    assert client.post(f"/sessions/{s_id}/questions?text=Again").status_code == 200
+
+    assert client.patch("/sessions/999/closed?closed=true").status_code == 404
+
+
+def test_closed_events_are_deleted_after_retention():
+    expired = client.post("/sessions?title=Old").json()["id"]
+    recent = client.post("/sessions?title=Recent").json()["id"]
+    still_open = client.post("/sessions?title=Open").json()["id"]
+    client.patch(f"/sessions/{expired}/closed?closed=true")
+    client.patch(f"/sessions/{recent}/closed?closed=true")
+
+    # Pretend the first event was closed 8 days ago
+    eight_days_ago = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
+    with store._connect() as connection:
+        connection.execute(
+            "UPDATE sessions SET closed_at = ? WHERE id = ?", (eight_days_ago, expired)
+        )
+
+    assert delete_expired_events() == 1
+    assert client.get(f"/sessions/{expired}").status_code == 404
+    assert client.get(f"/sessions/{recent}").status_code == 200
+    assert client.get(f"/sessions/{still_open}").status_code == 200
+
+
+def test_old_database_gets_closed_at_column(tmp_path):
+    # A database from before events could be closed
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                join_code TEXT NOT NULL UNIQUE
+            );
+            INSERT INTO sessions (title, join_code) VALUES ('Legacy', 'ABC123');
+            """
+        )
+
+    old_store = SQLiteStore(path)
+    session = old_store.get_session_by_code("ABC123")
+    assert session.title == "Legacy"
+    assert session.closed_at is None

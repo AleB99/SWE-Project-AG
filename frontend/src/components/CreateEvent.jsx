@@ -1,8 +1,7 @@
-// Form for the presenter to create an event and view its join code / QR
+// Form for the presenter to create a new event
 import { useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
 
-function CreateEvent({ onCreate, session }) {
+function CreateEvent({ onCreate }) {
   const [title, setTitle] = useState("");
 
   function handleSubmit(e) {
@@ -11,10 +10,6 @@ function CreateEvent({ onCreate, session }) {
     onCreate(title.trim());
     setTitle("");
   }
-
-  const joinUrl = session
-    ? `${window.location.origin}/?code=${session.join_code}`
-    : "";
 
   return (
     <section className="box">
@@ -29,16 +24,6 @@ function CreateEvent({ onCreate, session }) {
         />
         <button type="submit">Create Event</button>
       </form>
-
-      {session && (
-        <div className="qr-container">
-          <p>
-            Join code: <strong>{session.join_code}</strong>
-          </p>
-          <QRCodeSVG value={joinUrl} size={150} />
-          <p className="hint">Share link: {joinUrl}</p>
-        </div>
-      )}
     </section>
   );
 }

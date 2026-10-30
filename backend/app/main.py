@@ -1,15 +1,45 @@
 from __future__ import annotations
 
+import asyncio
+from contextlib import asynccontextmanager, suppress
+from datetime import datetime, timezone
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import store
-from app.models import Question, Session
+from app.models import CLOSED_EVENT_RETENTION, Question, Session
+
+CLEANUP_INTERVAL_SECONDS = 60 * 60
+
+
+def delete_expired_events() -> int:
+    """Delete events that were closed longer ago than the retention period."""
+    cutoff = datetime.now(timezone.utc) - CLOSED_EVENT_RETENTION
+    return store.delete_closed_before(cutoff)
+
+
+async def cleanup_loop() -> None:
+    while True:
+        delete_expired_events()
+        await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Clean up at startup, then once an hour while the server runs
+    task = asyncio.create_task(cleanup_loop())
+    yield
+    task.cancel()
+    with suppress(asyncio.CancelledError):
+        await task
+
 
 app = FastAPI(
     title="Live Q&A API",
     description="Backend API for live Q&A sessions and interactive voting.",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 # Enable CORS for local dev and network access
@@ -28,6 +58,11 @@ def get_session_or_404(session_id: int) -> Session:
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
+
+
+def ensure_open(session: Session) -> None:
+    if session.closed_at is not None:
+        raise HTTPException(status_code=409, detail="Event is closed")
 
 
 def get_question_or_404(session: Session, question_id: int) -> Question:
@@ -64,6 +99,21 @@ def join_session(join_code: str):
     return session
 
 
+@app.patch("/sessions/{session_id}/closed", response_model=Session)
+def set_session_closed(
+    session_id: int,
+    closed: bool = Query(..., description="True to close the event, false to reopen it"),
+):
+    get_session_or_404(session_id)
+    return store.set_closed(session_id, closed)
+
+
+@app.delete("/sessions/{session_id}", status_code=204)
+def delete_session(session_id: int):
+    if not store.delete_session(session_id):
+        raise HTTPException(status_code=404, detail="Session not found")
+
+
 # Question Endpoints
 @app.post("/sessions/{session_id}/questions", response_model=Question)
 def create_question(session_id: int, text: str = Query(..., description="Question text")):
@@ -71,7 +121,7 @@ def create_question(session_id: int, text: str = Query(..., description="Questio
     if not clean_text:
         raise HTTPException(status_code=400, detail="Question text cannot be empty")
 
-    get_session_or_404(session_id)
+    ensure_open(get_session_or_404(session_id))
     question = store.add_question(session_id, clean_text)
     return question
 
@@ -86,6 +136,7 @@ def get_questions(session_id: int):
 @app.post("/sessions/{session_id}/questions/{question_id}/vote", response_model=Question)
 def vote_question(session_id: int, question_id: int):
     session = get_session_or_404(session_id)
+    ensure_open(session)
     get_question_or_404(session, question_id)
     return store.vote_question(session_id, question_id)
 
