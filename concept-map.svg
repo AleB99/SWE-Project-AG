@@ -1,122 +1,159 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 830" width="1320" height="830" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 72 1400 788" width="1400" height="788" font-family="Arial, Helvetica, sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#e6edf3"/>
-    </marker>
-    <marker id="arrow-neu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
     </marker>
     <style>
       .bg { fill: #0d1117; }
       .node { fill: #161b22; stroke-width: 2; }
-      .n-people { stroke: #e6edf3; }
-      .n-join { stroke: #58a6ff; }
+      .n-actor { stroke: #e6edf3; }
+      .n-event { stroke: #58a6ff; }
       .n-qa { stroke: #3fb950; }
+      .n-vote { stroke: #d29922; }
       .n-ai { stroke: #bc8cff; }
+      .n-dash { stroke: #39c5cf; }
       .title { fill: #e6edf3; font-size: 18px; font-weight: bold; text-anchor: middle; }
-      .edge { fill: none; stroke: #e6edf3; stroke-width: 1.8; marker-end: url(#arrow); }
-      .edge-neu { fill: none; stroke: #8b949e; stroke-width: 1.8; marker-end: url(#arrow-neu); }
-      .lbl { fill: #e6edf3; font-size: 13px; }
-      .lbl-neu { fill: #c9d1d9; font-size: 13px; }
+      .sub { fill: #8b949e; font-size: 12px; text-anchor: middle; }
+      .ar { font-size: 16px; }
+      .edge { fill: none; stroke: #8b949e; stroke-width: 1.8; marker-end: url(#arrow); }
+      .lbl { fill: #c9d1d9; font-size: 13px; }
       .heading { fill: #e6edf3; font-size: 22px; font-weight: bold; }
-      .sec-join { fill: #58a6ff; fill-opacity: 0.10; stroke: #58a6ff; stroke-opacity: 0.55; stroke-width: 1.5; }
-      .sec-qa { fill: #3fb950; fill-opacity: 0.10; stroke: #3fb950; stroke-opacity: 0.55; stroke-width: 1.5; }
-      .sec-ai { fill: #bc8cff; fill-opacity: 0.10; stroke: #bc8cff; stroke-opacity: 0.55; stroke-width: 1.5; }
-      .st-join { fill: #58a6ff; font-size: 15px; font-weight: bold; }
-      .st-qa { fill: #3fb950; font-size: 15px; font-weight: bold; }
-      .st-ai { fill: #bc8cff; font-size: 15px; font-weight: bold; }
+      .legend { fill: #8b949e; font-size: 13px; }
+      .bc { stroke-width: 1.5; stroke-dasharray: 8 5; fill-opacity: 0.08; }
+      .bc-event { fill: #58a6ff; stroke: #58a6ff; }
+      .bc-qa { fill: #3fb950; stroke: #3fb950; }
+      .bc-vote { fill: #d29922; stroke: #d29922; }
+      .bc-ai { fill: #bc8cff; stroke: #bc8cff; }
+      .bc-dash { fill: #39c5cf; stroke: #39c5cf; }
+      .bct { font-size: 15px; font-weight: bold; }
     </style>
   </defs>
 
-  <rect class="bg" width="1320" height="830"/>
-  <text class="heading" x="40" y="40">Concept Map: Live Q&amp;A Voting App</text>
+  <rect class="bg" y="72" width="1400" height="788"/>
 
-  <!-- ===== SECTIONS ===== -->
-  <rect class="sec-join" x="415" y="70" width="270" height="265" rx="18"/>
-  <text class="st-join" x="675" y="322" text-anchor="end">Joining an Event</text>
+  <!-- Dashed boxes are bounded contexts; grey text in a concept lists its lifecycle states -->
+  <!-- ===== BOUNDED CONTEXTS ===== -->
+  <rect class="bc bc-event" x="260" y="92" width="900" height="198" rx="18"/>
+  <text class="bct" fill="#58a6ff" x="276" y="278">Event Management</text>
 
-  <rect class="sec-qa" x="425" y="358" width="735" height="205" rx="18"/>
-  <text class="st-qa" x="780" y="380">Questions &amp; Voting</text>
+  <rect class="bc bc-qa" x="260" y="330" width="520" height="270" rx="18"/>
+  <text class="bct" fill="#3fb950" x="276" y="352">Questions &amp; Moderation</text>
 
-  <rect class="sec-ai" x="540" y="590" width="220" height="117" rx="18"/>
-  <text class="st-ai" x="750" y="699" text-anchor="end">AI Support</text>
+  <rect class="bc bc-vote" x="820" y="330" width="340" height="270" rx="18"/>
+  <text class="bct" fill="#d29922" x="836" y="588">Voting</text>
+
+  <rect class="bc bc-ai" x="260" y="640" width="520" height="160" rx="18"/>
+  <text class="bct" fill="#bc8cff" x="276" y="788">AI Insights</text>
+
+  <rect class="bc bc-dash" x="820" y="640" width="340" height="160" rx="18"/>
+  <text class="bct" fill="#39c5cf" x="1148" y="788" text-anchor="end">Live Dashboard</text>
 
   <!-- ===== EDGES ===== -->
   <!-- Presenter -->
-  <path class="edge-neu" d="M210,130 H465"/>
-  <text class="lbl-neu" x="280" y="122">shares</text>
-  <path class="edge-neu" d="M195,158 V256 H435"/>
-  <text class="lbl-neu" x="235" y="248">creates</text>
-  <path class="edge-neu" d="M170,158 V284 H435"/>
-  <text class="lbl-neu" x="205" y="300">closes</text>
-  <path class="edge-neu" d="M145,158 V410 H445"/>
-  <text class="lbl-neu" x="235" y="402">marks answered</text>
-  <path class="edge-neu" d="M120,158 V434 H445"/>
-  <text class="lbl-neu" x="235" y="450">removes</text>
-  <path class="edge-neu" d="M95,158 V518 H445"/>
-  <text class="lbl-neu" x="150" y="510">overrides category</text>
-  <path class="edge-neu" d="M70,158 V768 H620"/>
-  <text class="lbl-neu" x="150" y="760">views</text>
+  <path class="edge" d="M200,185 H300"/>
+  <text class="lbl" x="212" y="177">creates</text>
+  <path class="edge" d="M200,200 H300"/>
+  <text class="lbl" x="212" y="216">closes</text>
+  <path class="edge" d="M120,150 V124 H990 V170"/>
+  <text class="lbl" x="600" y="118">shares</text>
+  <path class="edge" d="M150,206 V405 H380"/>
+  <text class="lbl" x="270" y="397">answers / reopens</text>
+  <path class="edge" d="M120,206 V430 H380"/>
+  <text class="lbl" x="270" y="446">removes</text>
+  <path class="edge" d="M90,206 V705 H400"/>
+  <text class="lbl" x="180" y="697">overrides</text>
+  <path class="edge" d="M60,206 V840 H950 V770"/>
+  <text class="lbl" x="100" y="834">views</text>
 
   <!-- Participant -->
-  <path class="edge-neu" d="M980,130 H625"/>
-  <text class="lbl-neu" x="780" y="122">uses</text>
-  <path class="edge-neu" d="M1010,158 V340 H600 V392"/>
-  <text class="lbl-neu" x="760" y="332">submits</text>
-  <path class="edge-neu" d="M1060,158 V392"/>
-  <text class="lbl-neu" x="1068" y="280">casts</text>
-  <path class="edge-neu" d="M1140,130 H1230 V782 H840"/>
-  <text class="lbl-neu" x="1238" y="500">views</text>
+  <path class="edge" d="M1200,185 H1080"/>
+  <text class="lbl" x="1094" y="177">scans</text>
+  <path class="edge" d="M1220,206 V262 H710 V240"/>
+  <text class="lbl" x="830" y="256">or enters manually</text>
+  <path class="edge" d="M1250,206 V350 H510 V380"/>
+  <text class="lbl" x="1168" y="344">submits</text>
+  <path class="edge" d="M1280,206 V415 H1080"/>
+  <text class="lbl" x="1168" y="407">casts</text>
+  <path class="edge" d="M1320,206 V840 H1010 V770"/>
+  <text class="lbl" x="1328" y="560">views</text>
 
-  <!-- Joining -->
-  <path class="edge-neu" d="M545,158 V242"/>
-  <text class="lbl-neu" x="553" y="205">to join</text>
-  <path class="edge-neu" d="M500,298 V392"/>
-  <text class="lbl-neu" x="508" y="350">has</text>
+  <!-- Event Management -->
+  <path class="edge" d="M520,205 H620"/>
+  <text class="lbl" x="550" y="197">has</text>
+  <path class="edge" d="M900,205 H800"/>
+  <text class="lbl" x="818" y="197">encodes</text>
+  <path class="edge" d="M480,240 V380"/>
+  <text class="lbl" x="488" y="316">contains</text>
 
-  <!-- Questions & Voting -->
-  <path class="edge-neu" d="M980,410 H645"/>
-  <text class="lbl-neu" x="790" y="402">cast on</text>
-  <path class="edge-neu" d="M515,448 V490"/>
-  <text class="lbl-neu" x="523" y="474">belongs to</text>
-  <path class="edge-neu" d="M1060,448 V756 H840"/>
-  <text class="lbl-neu" x="1068" y="650">feeds</text>
+  <!-- Questions & Moderation -->
+  <path class="edge" d="M430,450 V500"/>
+  <text class="lbl" x="422" y="480" text-anchor="end">tagged with</text>
+  <path class="edge" d="M590,450 V500"/>
+  <text class="lbl" x="598" y="480">member of</text>
 
-  <!-- AI Support -->
-  <path class="edge-neu" d="M620,624 V448"/>
-  <text class="lbl-neu" x="628" y="520">categorizes</text>
-  <path class="edge-neu" d="M690,652 H780 V546"/>
-  <text class="lbl-neu" x="700" y="644">groups</text>
-  <path class="edge-neu" d="M645,436 H780 V490"/>
-  <text class="lbl-neu" x="655" y="454">member of</text>
-  <path class="edge-neu" d="M640,680 V740"/>
-  <text class="lbl-neu" x="648" y="728">prioritizes</text>
+  <!-- Voting -->
+  <path class="edge" d="M860,415 H640"/>
+  <text class="lbl" x="664" y="407">cast on</text>
+  <path class="edge" d="M970,450 V500"/>
+  <text class="lbl" x="978" y="480">updates</text>
+  <path class="edge" d="M970,560 V700"/>
+  <text class="lbl" x="978" y="625">feeds</text>
+
+  <!-- AI Insights -->
+  <path class="edge" d="M430,670 V560"/>
+  <text class="lbl" x="424" y="625" text-anchor="end">categorizes</text>
+  <path class="edge" d="M600,670 V560"/>
+  <text class="lbl" x="594" y="625" text-anchor="end">groups</text>
+  <path class="edge" d="M630,670 V615 H900 V560"/>
+  <text class="lbl" x="700" y="632">prioritizes</text>
+  <path class="edge" d="M510,670 V450"/>
+  <text class="lbl" x="518" y="480">flags</text>
 
   <!-- ===== NODES ===== -->
-  <rect class="node n-people" x="40" y="102" width="170" height="56" rx="10"/>
-  <text class="title" x="125" y="136">Presenter</text>
+  <!-- Actors -->
+  <rect class="node n-actor" x="40" y="150" width="160" height="56" rx="10"/>
+  <text class="title" x="120" y="184">Presenter</text>
+  <rect class="node n-actor" x="1200" y="150" width="160" height="56" rx="10"/>
+  <text class="title" x="1280" y="184">Participant</text>
 
-  <rect class="node n-people" x="980" y="102" width="160" height="56" rx="10"/>
-  <text class="title" x="1060" y="136">Participant</text>
+  <!-- Event Management -->
+  <rect class="node n-event" x="300" y="170" width="220" height="70" rx="10"/>
+  <text class="title" x="410" y="200">Event</text>
+  <text class="sub" x="410" y="222">Open <tspan class="ar">→</tspan> Closed</text>
+  <rect class="node n-event" x="620" y="170" width="180" height="70" rx="10"/>
+  <text class="title" x="710" y="200">Join Code</text>
+  <text class="sub" x="710" y="222">6 characters</text>
+  <rect class="node n-event" x="900" y="170" width="180" height="70" rx="10"/>
+  <text class="title" x="990" y="200">QR Code</text>
+  <text class="sub" x="990" y="222">link to join page</text>
 
-  <rect class="node n-join" x="465" y="102" width="160" height="56" rx="10"/>
-  <text class="title" x="545" y="136">QR Code</text>
-  <rect class="node n-join" x="435" y="242" width="220" height="56" rx="10"/>
-  <text class="title" x="545" y="276">Event</text>
+  <!-- Questions & Moderation -->
+  <rect class="node n-qa" x="380" y="380" width="260" height="70" rx="10"/>
+  <text class="title" x="510" y="410">Question</text>
+  <text class="sub" x="510" y="432">Open <tspan class="ar">⇄</tspan> Answered · Flagged <tspan class="ar">→</tspan> Removed</text>
 
-  <rect class="node n-qa" x="445" y="392" width="200" height="56" rx="10"/>
-  <text class="title" x="545" y="426">Question</text>
-  <rect class="node n-qa" x="445" y="490" width="140" height="56" rx="10"/>
-  <text class="title" x="515" y="524">Category</text>
-  <rect class="node n-qa" x="980" y="392" width="160" height="56" rx="10"/>
-  <text class="title" x="1060" y="426">Vote</text>
+  <rect class="node n-qa" x="300" y="500" width="160" height="60" rx="10"/>
+  <text class="title" x="380" y="526">Category</text>
+  <text class="sub" x="380" y="546">Suggested <tspan class="ar">→</tspan> Confirmed</text>
+  <rect class="node n-qa" x="560" y="500" width="200" height="60" rx="10"/>
+  <text class="title" x="660" y="526">Question Group</text>
+  <text class="sub" x="660" y="546">similar questions</text>
 
-  <rect class="node n-ai" x="560" y="624" width="130" height="56" rx="10"/>
-  <text class="title" x="625" y="658">AI Model</text>
-  <rect class="node n-qa" x="700" y="490" width="160" height="56" rx="10"/>
-  <text class="title" x="780" y="524">Question Group</text>
+  <!-- Voting -->
+  <rect class="node n-vote" x="860" y="380" width="220" height="70" rx="10"/>
+  <text class="title" x="970" y="410">Vote</text>
+  <text class="sub" x="970" y="432">one per participant</text>
+  <rect class="node n-vote" x="860" y="500" width="220" height="60" rx="10"/>
+  <text class="title" x="970" y="526">Ranking</text>
+  <text class="sub" x="970" y="546">votes + AI priority</text>
 
-  <rect class="node n-people" x="620" y="740" width="220" height="56" rx="10"/>
-  <text class="title" x="730" y="774">Live Interest Chart</text>
+  <!-- AI Insights -->
+  <rect class="node n-ai" x="400" y="670" width="240" height="70" rx="10"/>
+  <text class="title" x="520" y="700">AI Model</text>
+  <text class="sub" x="520" y="722">suggests, presenter decides</text>
 
+  <!-- Live Dashboard -->
+  <rect class="node n-dash" x="860" y="700" width="240" height="70" rx="10"/>
+  <text class="title" x="980" y="730">Live Interest Chart</text>
+  <text class="sub" x="980" y="752">updates in real time</text>
 </svg>
