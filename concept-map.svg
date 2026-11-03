@@ -1,154 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 72 1400 788" width="1400" height="788" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" width="1100" height="740" font-family="'Source Sans 3', 'Source Sans Pro', 'Noto Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Live Q&A concept map. Dashed areas are bounded contexts; italic text in a concept lists its lifecycle states. -->
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0.5 L10,5 L0,9.5 L2.5,5 z" fill="#2b2b2b"/>
     </marker>
     <style>
-      .bg { fill: #0d1117; }
-      .node { fill: #161b22; stroke-width: 2; }
-      .n-actor { stroke: #e6edf3; }
-      .n-event { stroke: #58a6ff; }
-      .n-qa { stroke: #3fb950; }
-      .n-ai { stroke: #bc8cff; }
-      .n-dash { stroke: #39c5cf; }
-      .title { fill: #e6edf3; font-size: 18px; font-weight: bold; text-anchor: middle; }
-      .sub { fill: #8b949e; font-size: 12px; text-anchor: middle; }
-      .ar { font-size: 16px; }
-      .edge { fill: none; stroke: #8b949e; stroke-width: 1.8; marker-end: url(#arrow); }
-      .lbl { fill: #c9d1d9; font-size: 13px; }
-      .heading { fill: #e6edf3; font-size: 22px; font-weight: bold; }
-      .legend { fill: #8b949e; font-size: 13px; }
-      .bc { stroke-width: 1.5; stroke-dasharray: 8 5; fill-opacity: 0.08; }
-      .bc-event { fill: #58a6ff; stroke: #58a6ff; }
-      .bc-qa { fill: #3fb950; stroke: #3fb950; }
-      .bc-ai { fill: #bc8cff; stroke: #bc8cff; }
-      .bc-dash { fill: #39c5cf; stroke: #39c5cf; }
-      .bct { font-size: 15px; font-weight: bold; }
+      .ctx { stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .ctx-title { font-family: Georgia, 'Noto Serif', 'DejaVu Serif', serif; font-size: 15px; font-weight: bold; }
+      .card { fill: #ffffff; stroke-width: 1.4; }
+      .name { fill: #1a1a1a; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .sub { fill: #6b6b6b; font-size: 11.5px; font-style: italic; text-anchor: middle; }
+      .ar { font-style: normal; font-size: 13px; }
+      .edge { fill: none; stroke: #2b2b2b; stroke-width: 1.2; marker-end: url(#arrow); }
+      .lbl { fill: #2b2b2b; font-size: 12px; font-style: italic; text-anchor: middle; }
     </style>
   </defs>
+  <rect width="1100" height="740" fill="#fcfbf8"/>
 
-  <rect class="bg" y="72" width="1400" height="788"/>
+  <!-- Bounded contexts -->
+  <rect class="ctx" x="30" y="30" width="1040" height="230" rx="6" fill="#f0f4f8" stroke="#1f4e79"/>
+  <text class="ctx-title" x="32" y="21" fill="#1f4e79">Event Management</text>
+  <rect class="ctx" x="30" y="300" width="1040" height="260" rx="6" fill="#f0f5f1" stroke="#2e6b4f"/>
+  <text class="ctx-title" x="32" y="291" fill="#2e6b4f">Questions &amp; Voting</text>
+  <rect class="ctx" x="30" y="600" width="1040" height="110" rx="6" fill="#faf4ea" stroke="#9a5b13"/>
+  <text class="ctx-title" x="32" y="591" fill="#9a5b13">AI Insights</text>
 
-  <!-- Dashed boxes are bounded contexts; grey text in a concept lists its lifecycle states -->
-  <!-- ===== BOUNDED CONTEXTS ===== -->
-  <rect class="bc bc-event" x="260" y="92" width="900" height="198" rx="18"/>
-  <text class="bct" fill="#58a6ff" x="276" y="278">Event Management</text>
+  <!-- Arrows -->
+  <path class="edge" d="M190,100 L330,100"/>
+  <path class="edge" d="M520,108 L640,108"/>
+  <path class="edge" d="M890,108 L800,108"/>
+  <path class="edge" d="M720,136 L720,176"/>
+  <path class="edge" d="M920,136 L920,200 Q920,204 916,204 L800,204"/>
+  <path class="edge" d="M425,136 L425,350"/>
+  <path class="edge" d="M190,120 L266,120 Q270,120 270,124 L270,374 Q270,378 274,378 L330,378"/>
+  <path class="edge" d="M970,136 L970,322 Q970,326 966,326 L564,326 Q560,326 560,330 L560,350"/>
+  <path class="edge" d="M1010,136 L1010,374 Q1010,378 1006,378 L940,378"/>
+  <path class="edge" d="M760,378 L670,378"/>
+  <path class="edge" d="M400,406 L400,470"/>
+  <path class="edge" d="M570,406 L570,470"/>
+  <path class="edge" d="M850,406 L850,470"/>
+  <path class="edge" d="M760,498 L661,498 Q657,498 657,494 L657,406"/>
+  <path class="edge" d="M420,658 L404,658 Q400,658 400,654 L400,526"/>
+  <path class="edge" d="M485,630 L485,406"/>
+  <path class="edge" d="M560,630 L560,526"/>
+  <path class="edge" d="M700,658 L846,658 Q850,658 850,654 L850,526"/>
 
-  <rect class="bc bc-qa" x="260" y="330" width="900" height="270" rx="18"/>
-  <text class="bct" fill="#3fb950" x="276" y="352">Questions &amp; Voting</text>
+  <!-- Concepts -->
+  <rect class="card" x="50" y="80" width="140" height="56" rx="3" stroke="#1f4e79"/>
+  <text class="name" x="120" y="104">Presenter</text>
+  <text class="sub" x="120" y="122">runs the event</text>
+  <rect class="card" x="330" y="80" width="190" height="56" rx="3" stroke="#1f4e79"/>
+  <text class="name" x="425" y="104">Event</text>
+  <text class="sub" x="425" y="122">Open <tspan class="ar">⇄</tspan> Closed <tspan class="ar">→</tspan> Deleted</text>
+  <rect class="card" x="640" y="80" width="160" height="56" rx="3" stroke="#1f4e79"/>
+  <text class="name" x="720" y="104">Join Code</text>
+  <text class="sub" x="720" y="122">6 characters</text>
+  <rect class="card" x="890" y="80" width="150" height="56" rx="3" stroke="#1f4e79"/>
+  <text class="name" x="965" y="104">Participant</text>
+  <text class="sub" x="965" y="122">joins and asks</text>
+  <rect class="card" x="640" y="176" width="160" height="56" rx="3" stroke="#1f4e79"/>
+  <text class="name" x="720" y="200">QR Code</text>
+  <text class="sub" x="720" y="218">links to join page</text>
+  <rect class="card" x="330" y="350" width="340" height="56" rx="3" stroke="#2e6b4f"/>
+  <text class="name" x="500" y="374">Question</text>
+  <text class="sub" x="500" y="392">Open <tspan class="ar">⇄</tspan> Answered · Flagged <tspan class="ar">→</tspan> Removed</text>
+  <rect class="card" x="760" y="350" width="180" height="56" rx="3" stroke="#2e6b4f"/>
+  <text class="name" x="850" y="374">Vote</text>
+  <text class="sub" x="850" y="392">one per participant</text>
+  <rect class="card" x="330" y="470" width="140" height="56" rx="3" stroke="#2e6b4f"/>
+  <text class="name" x="400" y="494">Category</text>
+  <text class="sub" x="400" y="512">e.g. Exam, Logistics</text>
+  <rect class="card" x="500" y="470" width="145" height="56" rx="3" stroke="#2e6b4f"/>
+  <text class="name" x="572.5" y="494">Question Group</text>
+  <text class="sub" x="572.5" y="512">similar questions</text>
+  <rect class="card" x="760" y="470" width="180" height="56" rx="3" stroke="#2e6b4f"/>
+  <text class="name" x="850" y="494">Ranking</text>
+  <text class="sub" x="850" y="512">votes + AI priority</text>
+  <rect class="card" x="420" y="630" width="280" height="56" rx="3" stroke="#9a5b13"/>
+  <text class="name" x="560" y="654">AI Model</text>
+  <text class="sub" x="560" y="672">small local model</text>
 
-  <rect class="bc bc-ai" x="260" y="640" width="520" height="160" rx="18"/>
-  <text class="bct" fill="#bc8cff" x="276" y="788">AI Insights</text>
-
-  <rect class="bc bc-dash" x="820" y="640" width="340" height="160" rx="18"/>
-  <text class="bct" fill="#39c5cf" x="1148" y="788" text-anchor="end">Live Dashboard</text>
-
-  <!-- ===== EDGES ===== -->
-  <!-- Presenter -->
-  <path class="edge" d="M200,185 H300"/>
-  <text class="lbl" x="212" y="177">creates</text>
-  <path class="edge" d="M200,200 H300"/>
-  <text class="lbl" x="212" y="216">closes</text>
-  <path class="edge" d="M120,150 V124 H990 V170"/>
-  <text class="lbl" x="600" y="118">shares</text>
-  <path class="edge" d="M150,206 V405 H380"/>
-  <text class="lbl" x="270" y="397">answers / reopens</text>
-  <path class="edge" d="M120,206 V430 H380"/>
-  <text class="lbl" x="270" y="446">removes</text>
-  <path class="edge" d="M90,206 V705 H400"/>
-  <text class="lbl" x="180" y="697">overrides</text>
-  <path class="edge" d="M60,206 V840 H950 V770"/>
-  <text class="lbl" x="100" y="834">views</text>
-
-  <!-- Participant -->
-  <path class="edge" d="M1200,185 H1080"/>
-  <text class="lbl" x="1094" y="177">scans</text>
-  <path class="edge" d="M1220,206 V262 H710 V240"/>
-  <text class="lbl" x="830" y="256">or enters manually</text>
-  <path class="edge" d="M1250,206 V350 H510 V380"/>
-  <text class="lbl" x="1168" y="344">submits</text>
-  <path class="edge" d="M1280,206 V415 H1080"/>
-  <text class="lbl" x="1168" y="407">casts</text>
-  <path class="edge" d="M1320,206 V840 H1010 V770"/>
-  <text class="lbl" x="1328" y="560">views</text>
-
-  <!-- Event Management -->
-  <path class="edge" d="M520,205 H620"/>
-  <text class="lbl" x="550" y="197">has</text>
-  <path class="edge" d="M900,205 H800"/>
-  <text class="lbl" x="818" y="197">encodes</text>
-  <path class="edge" d="M480,240 V380"/>
-  <text class="lbl" x="488" y="316">contains</text>
-
-  <!-- Questions & Voting -->
-  <path class="edge" d="M430,450 V500"/>
-  <text class="lbl" x="422" y="480" text-anchor="end">tagged with</text>
-  <path class="edge" d="M590,450 V500"/>
-  <text class="lbl" x="598" y="480">member of</text>
-
-  <!-- Voting -->
-  <path class="edge" d="M860,415 H640"/>
-  <text class="lbl" x="664" y="407">cast on</text>
-  <path class="edge" d="M970,450 V500"/>
-  <text class="lbl" x="978" y="480">updates</text>
-  <path class="edge" d="M970,560 V700"/>
-  <text class="lbl" x="978" y="625">feeds</text>
-
-  <!-- AI Insights -->
-  <path class="edge" d="M430,670 V560"/>
-  <text class="lbl" x="424" y="625" text-anchor="end">categorizes</text>
-  <path class="edge" d="M600,670 V560"/>
-  <text class="lbl" x="594" y="625" text-anchor="end">groups</text>
-  <path class="edge" d="M630,670 V615 H900 V560"/>
-  <text class="lbl" x="700" y="632">prioritizes</text>
-  <path class="edge" d="M510,670 V450"/>
-  <text class="lbl" x="518" y="480">flags</text>
-
-  <!-- ===== NODES ===== -->
-  <!-- Actors -->
-  <rect class="node n-actor" x="40" y="150" width="160" height="56" rx="10"/>
-  <text class="title" x="120" y="184">Presenter</text>
-  <rect class="node n-actor" x="1200" y="150" width="160" height="56" rx="10"/>
-  <text class="title" x="1280" y="184">Participant</text>
-
-  <!-- Event Management -->
-  <rect class="node n-event" x="300" y="170" width="220" height="70" rx="10"/>
-  <text class="title" x="410" y="200">Event</text>
-  <text class="sub" x="410" y="222">Open <tspan class="ar">→</tspan> Closed</text>
-  <rect class="node n-event" x="620" y="170" width="180" height="70" rx="10"/>
-  <text class="title" x="710" y="200">Join Code</text>
-  <text class="sub" x="710" y="222">6 characters</text>
-  <rect class="node n-event" x="900" y="170" width="180" height="70" rx="10"/>
-  <text class="title" x="990" y="200">QR Code</text>
-  <text class="sub" x="990" y="222">link to join page</text>
-
-  <!-- Questions & Moderation -->
-  <rect class="node n-qa" x="380" y="380" width="260" height="70" rx="10"/>
-  <text class="title" x="510" y="410">Question</text>
-  <text class="sub" x="510" y="432">Open <tspan class="ar">⇄</tspan> Answered · Flagged <tspan class="ar">→</tspan> Removed</text>
-
-  <rect class="node n-qa" x="300" y="500" width="160" height="60" rx="10"/>
-  <text class="title" x="380" y="526">Category</text>
-  <text class="sub" x="380" y="546">Suggested <tspan class="ar">→</tspan> Confirmed</text>
-  <rect class="node n-qa" x="560" y="500" width="200" height="60" rx="10"/>
-  <text class="title" x="660" y="526">Question Group</text>
-  <text class="sub" x="660" y="546">similar questions</text>
-
-  <!-- Voting -->
-  <rect class="node n-qa" x="860" y="380" width="220" height="70" rx="10"/>
-  <text class="title" x="970" y="410">Vote</text>
-  <text class="sub" x="970" y="432">one per participant</text>
-  <rect class="node n-qa" x="860" y="500" width="220" height="60" rx="10"/>
-  <text class="title" x="970" y="526">Ranking</text>
-  <text class="sub" x="970" y="546">votes + AI priority</text>
-
-  <!-- AI Insights -->
-  <rect class="node n-ai" x="400" y="670" width="240" height="70" rx="10"/>
-  <text class="title" x="520" y="700">AI Model</text>
-  <text class="sub" x="520" y="722">suggests, presenter decides</text>
-
-  <!-- Live Dashboard -->
-  <rect class="node n-dash" x="860" y="700" width="240" height="70" rx="10"/>
-  <text class="title" x="980" y="730">Live Interest Chart</text>
-  <text class="sub" x="980" y="752">updates in real time</text>
+  <!-- Arrow labels, set into the line -->
+  <rect x="205.4" y="92.0" width="109.2" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="260" y="104.0">creates · closes</text>
+  <rect x="565.7" y="100.0" width="28.6" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="580" y="112.0">has</text>
+  <rect x="821.4" y="100.0" width="47.2" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="845" y="112.0">enters</text>
+  <rect x="690.2" y="148.0" width="59.6" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="720" y="160.0">shown as</text>
+  <rect x="839.5" y="196" width="41.0" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="860" y="208">scans</text>
+  <rect x="395.2" y="224" width="59.6" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="425" y="236">contains</text>
+  <rect x="212.3" y="224" width="115.4" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="270" y="236">answers · removes</text>
+  <rect x="738.3" y="318.0" width="53.4" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="765" y="330.0">submits</text>
+  <rect x="989.5" y="224" width="41.0" height="16" fill="#f0f4f8"/>
+  <text class="lbl" x="1010" y="236">casts</text>
+  <rect x="688.3" y="370.0" width="53.4" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="715" y="382.0">cast on</text>
+  <rect x="360.9" y="430.0" width="78.2" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="400" y="442.0">tagged with</text>
+  <rect x="537.1" y="430.0" width="65.8" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="570" y="442.0">member of</text>
+  <rect x="823.3" y="430.0" width="53.4" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="850" y="442.0">updates</text>
+  <rect x="684.4" y="490" width="47.2" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="708" y="502">orders</text>
+  <rect x="360.9" y="606" width="78.2" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="400" y="618">categorizes</text>
+  <rect x="464.5" y="606" width="41.0" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="485" y="618">flags</text>
+  <rect x="536.4" y="606" width="47.2" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="560" y="618">groups</text>
+  <rect x="810.9" y="606" width="78.2" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="850" y="618">prioritizes</text>
 </svg>
