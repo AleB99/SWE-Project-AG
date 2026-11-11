@@ -98,6 +98,23 @@ npm run dev
 
 ---
 
+## AI Question Categories (US13)
+
+Questions are sorted into six categories (Theory, Exercises, Exam, Organization, Feedback, Other) by a local model running in [Ollama](https://ollama.com). The prompt and categories live in `backend/app/categorizer.py`.
+
+```bash
+sudo dnf install ollama && sudo systemctl enable --now ollama   # Fedora
+ollama pull qwen3:4b
+
+cd backend
+python scripts/ask.py "When is the exam?"   # try questions by hand
+python scripts/evaluate.py plain            # accuracy on the test split of data/questions.csv
+```
+
+`OLLAMA_URL` and `OLLAMA_MODEL` change the server and model (defaults: `http://localhost:11434`, `qwen3:4b`).
+
+---
+
 ## Testing & Quality
 
 - **Backend Tests:**
