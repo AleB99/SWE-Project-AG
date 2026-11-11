@@ -14,6 +14,8 @@ class Question(BaseModel):
     text: str
     votes: int = 0
     answered: bool = False
+    # Set by the AI a few seconds after the question is submitted; None until then
+    category: str | None = None
     # True when the participant asking for the list has voted for this question
     has_voted: bool = False
 

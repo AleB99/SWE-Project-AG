@@ -148,3 +148,42 @@ button.voted:hover {
   background-color: #eef9f1;
   cursor: default;
 }
+
+/* AI category label in front of a question */
+.category {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+  background-color: #eee;
+  color: #444;
+}
+
+.category-theory { background-color: #e7f0fd; color: #1a56b0; }
+.category-exercises { background-color: #eef9f1; color: #1a7f37; }
+.category-exam { background-color: #fdecee; color: #b00020; }
+.category-organization { background-color: #fff4e0; color: #8a5300; }
+.category-feedback { background-color: #f3ebfd; color: #6b2fb3; }
+.category-other { background-color: #f0f0f0; color: #555; }
+
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.category-filter button {
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+
+.category-filter button.selected {
+  background-color: #222;
+  border-color: #222;
+  color: #fff;
+}

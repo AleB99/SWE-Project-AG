@@ -1,22 +1,46 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import categorizer
 from app.database import store
 from app.models import CLOSED_EVENT_RETENTION, Question, Session
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
+# Set at shutdown so the startup catch-up stops instead of holding the server open
+stopping = threading.Event()
 
 
 def delete_expired_events() -> int:
     """Delete events that were closed longer ago than the retention period."""
     cutoff = datetime.now(timezone.utc) - CLOSED_EVENT_RETENTION
     return store.delete_closed_before(cutoff)
+
+
+def categorize_question(question_id: int, text: str) -> None:
+    """Ask the AI for a category and save it. Leaves it empty if the AI is unavailable."""
+    category = categorizer.categorize(text)
+    if category:
+        store.set_category(question_id, category)
+
+
+def categorize_missing() -> int:
+    """Categorize questions saved while the AI was unavailable. Returns how many got one."""
+    done = 0
+    for question in store.uncategorized_questions():
+        if stopping.is_set():
+            break
+        category = categorizer.categorize(question.text)
+        if category is None:
+            break  # AI still unavailable: try again at the next start
+        done += store.set_category(question.id, category)
+    return done
 
 
 async def cleanup_loop() -> None:
@@ -27,12 +51,17 @@ async def cleanup_loop() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    stopping.clear()
     # Clean up at startup, then once an hour while the server runs
     task = asyncio.create_task(cleanup_loop())
+    # Catch up on uncategorized questions in a thread, so startup doesn't wait for the AI
+    catch_up = asyncio.create_task(asyncio.to_thread(categorize_missing))
     yield
+    stopping.set()
     task.cancel()
     with suppress(asyncio.CancelledError):
         await task
+    catch_up.cancel()
 
 
 app = FastAPI(
@@ -116,13 +145,19 @@ def delete_session(session_id: int):
 
 # Question Endpoints
 @app.post("/sessions/{session_id}/questions", response_model=Question)
-def create_question(session_id: int, text: str = Query(..., description="Question text")):
+def create_question(
+    session_id: int,
+    background_tasks: BackgroundTasks,
+    text: str = Query(..., description="Question text"),
+):
     clean_text = text.strip()
     if not clean_text:
         raise HTTPException(status_code=400, detail="Question text cannot be empty")
 
     ensure_open(get_session_or_404(session_id))
     question = store.add_question(session_id, clean_text)
+    # Runs after the response is sent, so submitting never waits for the AI
+    background_tasks.add_task(categorize_question, question.id, question.text)
     return question
 
 

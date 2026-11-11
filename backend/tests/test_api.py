@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.database import SQLiteStore, store
-from app.main import app, delete_expired_events
+from app.main import app, categorize_missing, delete_expired_events
 
 client = TestClient(app)
 
@@ -208,3 +208,82 @@ def test_participant_can_vote_only_once():
 
     # A vote without a participant ID is rejected
     assert client.post(vote_url).status_code == 422
+
+
+def test_new_question_gets_ai_category(fake_ai):
+    fake_ai.answer = "Exam"
+    s_id = client.post("/sessions?title=AI").json()["id"]
+
+    # The response comes before the AI answers, so it has no category yet
+    created = client.post(f"/sessions/{s_id}/questions?text=Is recursion on the exam?").json()
+    assert created["category"] is None
+    assert fake_ai.asked == ["Is recursion on the exam?"]
+
+    # The background task saved it, so the next refresh shows it
+    questions = client.get(f"/sessions/{s_id}/questions").json()
+    assert questions[0]["category"] == "Exam"
+
+
+def test_question_is_saved_when_ai_is_down(fake_ai):
+    fake_ai.answer = None
+    s_id = client.post("/sessions?title=AI").json()["id"]
+
+    response = client.post(f"/sessions/{s_id}/questions?text=Hello?")
+    assert response.status_code == 200
+    questions = client.get(f"/sessions/{s_id}/questions").json()
+    assert questions[0]["text"] == "Hello?"
+    assert questions[0]["category"] is None
+
+
+def test_missing_categories_are_filled_in_later(fake_ai):
+    s_id = client.post("/sessions?title=AI").json()["id"]
+    fake_ai.answer = None  # AI down while questions arrive
+    client.post(f"/sessions/{s_id}/questions?text=First")
+    client.post(f"/sessions/{s_id}/questions?text=Second")
+
+    # Still down: nothing changes
+    assert categorize_missing() == 0
+
+    fake_ai.answer = "Theory"  # AI back
+    assert categorize_missing() == 2
+    assert {q["category"] for q in client.get(f"/sessions/{s_id}/questions").json()} == {"Theory"}
+    assert categorize_missing() == 0
+
+
+def test_ai_category_does_not_overwrite_existing_one():
+    s_id = client.post("/sessions?title=AI").json()["id"]
+    q_id = client.post(f"/sessions/{s_id}/questions?text=Hi").json()["id"]
+    assert store.set_category(q_id, "Feedback") is True
+    assert store.set_category(q_id, "Other") is False
+    assert client.get(f"/sessions/{s_id}/questions").json()[0]["category"] == "Feedback"
+
+
+def test_old_database_gets_category_column(tmp_path):
+    # A database from before AI categories
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                join_code TEXT NOT NULL UNIQUE,
+                closed_at TEXT
+            );
+            CREATE TABLE questions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL,
+                text TEXT NOT NULL,
+                votes INTEGER NOT NULL DEFAULT 0,
+                answered INTEGER NOT NULL DEFAULT 0
+            );
+            INSERT INTO sessions (title, join_code) VALUES ('Legacy', 'ABC123');
+            INSERT INTO questions (session_id, text) VALUES (1, 'Old question');
+            """
+        )
+
+    old_store = SQLiteStore(path)
+    question = old_store.get_questions(1)[0]
+    assert question.text == "Old question"
+    assert question.category is None
+    assert old_store.set_category(question.id, "Other") is True

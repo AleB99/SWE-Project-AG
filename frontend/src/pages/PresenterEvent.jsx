@@ -103,6 +103,7 @@ function PresenterEvent() {
         questions={questions}
         role="presenter"
         onToggleAnswered={handleToggleAnswered}
+        showFilter
       />
     </main>
   );
