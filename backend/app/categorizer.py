@@ -33,14 +33,16 @@ CATEGORIES = {
     "Organization": (
         "logistics of this course that don't mention exams: lecture schedule and cancellations, "
         "deadlines and how to submit work, slides, recordings and materials, project groups, "
-        "course rooms, tools or software to install for the course "
+        "course rooms, office hours and meeting the teacher, which tools, software or versions "
+        "to install or use, accounts and access (GitHub, platforms), what to bring to a lab "
         "(e.g. \"Will you upload the slides?\", \"Do we hand in the report as a PDF?\")"
     ),
     "Feedback": (
         "a request or comment to the speaker about how the lecture is being given right now: "
         "speak louder, slow down, repeat or go back without naming a concept, zoom in or make "
         "text bigger, problems with the screen, projector, stream, audio or room, mistakes on "
-        "slides, suggestions for the lecture format, praise and thanks "
+        "slides, suggestions for how lectures are run (more examples, a quiz, an agenda, time for "
+        "questions, not skipping parts), praise and thanks "
         "(e.g. \"The beamer went black\", \"Can you make the font bigger?\", "
         "\"Can you repeat the last part?\")"
     ),
@@ -60,8 +62,10 @@ RULES = [
     "Screen, projector, stream, audio, font size and room problems are always Feedback, never Other.",
     "Asking how to solve, implement or fix something specific is Exercises; asking what it is or "
     "why it works is Theory.",
-    "University matters that are not about this course (student card, library, printer, "
-    "representatives) are Other, not Organization.",
+    "Asking whether a topic will be asked or is needed \"by heart\" is Exam, even without the word exam.",
+    "Practical questions about this course (tools, versions, accounts, office hours, lab equipment) "
+    "are Organization, never Other. Only university matters outside the course (student card, "
+    "library, printer, representatives) are Other.",
     "Questions may be in any language and may contain typos; judge the meaning.",
 ]
 
