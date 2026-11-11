@@ -103,6 +103,7 @@ def categorize(text: str, examples: list[tuple[str, str]] | None = None) -> str 
         "format": RESPONSE_FORMAT,
         "think": False,  # qwen3's thinking mode is slow and not needed here
         "stream": False,
+        "keep_alive": "30m",  # keep the model loaded between questions (loading takes ~5s)
         "options": {"temperature": 0},  # same question, same answer
     }
     request = urllib.request.Request(
