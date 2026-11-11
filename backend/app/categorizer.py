@@ -14,13 +14,56 @@ TIMEOUT_SECONDS = 60
 
 # The same categories for every event. The description tells the model what belongs where.
 CATEGORIES = {
-    "Theory": "explaining concepts, definitions, why or how something works",
-    "Exercises": "examples, practice problems, homework, help with solving a specific exercise or lab",
-    "Exam": "anything about exams: content, format, grading, dates, registration",
-    "Organization": "course logistics: schedule, deadlines, slides and materials, rooms, groups, tools to install",
-    "Feedback": "comments or requests about the lecture itself: pace, audio, visibility, room, mistakes on slides, thanks",
-    "Other": "off-topic, small talk, career advice, or anything that fits none of the above",
+    "Theory": (
+        "the person wants a concept explained: what something is, why or how it works, "
+        "the difference between two things, a definition, formula or theorem they name "
+        "(e.g. \"What is a closure?\", \"Why does a heap make sorting faster?\")"
+    ),
+    "Exercises": (
+        "the person wants help doing a task: a specific exercise, homework, lab or problem, "
+        "their own code or answer that doesn't work, how to implement or solve something "
+        "step by step, more examples or practice problems "
+        "(e.g. \"How do I solve exercise 4?\", \"How do I use a stack to check parentheses?\")"
+    ),
+    "Exam": (
+        "anything that mentions an exam, test, midterm, oral or grading: what will be asked, "
+        "format, allowed materials, points and grades, and also exam dates, rooms and registration "
+        "(e.g. \"Is recursion on the exam?\", \"Which classroom is the midterm in?\")"
+    ),
+    "Organization": (
+        "logistics of this course that don't mention exams: lecture schedule and cancellations, "
+        "deadlines and how to submit work, slides, recordings and materials, project groups, "
+        "course rooms, tools or software to install for the course "
+        "(e.g. \"Will you upload the slides?\", \"Do we hand in the report as a PDF?\")"
+    ),
+    "Feedback": (
+        "a request or comment to the speaker about how the lecture is being given right now: "
+        "speak louder, slow down, repeat or go back without naming a concept, zoom in or make "
+        "text bigger, problems with the screen, projector, stream, audio or room, mistakes on "
+        "slides, suggestions for the lecture format, praise and thanks "
+        "(e.g. \"The beamer went black\", \"Can you make the font bigger?\", "
+        "\"Can you repeat the last part?\")"
+    ),
+    "Other": (
+        "not about this lecture or course: small talk, jokes, greetings, career or study advice, "
+        "personal questions to the speaker, general university life (student cards, printers, "
+        "cafeteria, student representatives), messages with no clear meaning "
+        "(e.g. \"Does anyone know a good pizza place?\", \"Where can I get a new student badge?\")"
+    ),
 }
+
+# Tie-breakers for the cases the model confused most in scripts/evaluate.py
+RULES = [
+    "If it mentions an exam, test, midterm, oral or grading, choose Exam, even for dates and rooms.",
+    "\"Repeat that\", \"go back\" or \"I didn't get that\" without naming a concept is Feedback; "
+    "asking to explain a named concept is Theory.",
+    "Screen, projector, stream, audio, font size and room problems are always Feedback, never Other.",
+    "Asking how to solve, implement or fix something specific is Exercises; asking what it is or "
+    "why it works is Theory.",
+    "University matters that are not about this course (student card, library, printer, "
+    "representatives) are Other, not Organization.",
+    "Questions may be in any language and may contain typos; judge the meaning.",
+]
 
 # Makes the model answer with exactly {"category": "<one of CATEGORIES>"}
 RESPONSE_FORMAT = {
@@ -33,9 +76,12 @@ RESPONSE_FORMAT = {
 def build_prompt(examples: list[tuple[str, str]] | None = None) -> str:
     """The instructions sent to the model, optionally with (question, category) examples."""
     prompt = (
-        "You sort audience questions from a live Q&A session (lectures, talks, any subject) into categories.\n"
+        "You sort messages that the audience sends during a live lecture or talk (any subject) "
+        "into exactly one category.\n\nCategories:\n"
         + "\n".join(f"- {name}: {description}" for name, description in CATEGORIES.items())
-        + "\nPick exactly one category. Answer only with JSON."
+        + "\n\nRules for unclear cases:\n"
+        + "\n".join(f"- {rule}" for rule in RULES)
+        + '\n\nAnswer only with JSON like {"category": "Theory"}.'
     )
     if examples:
         prompt += "\n\nExamples:\n" + "\n".join(f'"{text}" -> {category}' for text, category in examples)
