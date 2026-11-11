@@ -47,6 +47,12 @@ class SQLiteStore:
                     answered INTEGER NOT NULL DEFAULT 0,
                     FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
                 );
+                CREATE TABLE IF NOT EXISTS votes (
+                    question_id INTEGER NOT NULL,
+                    participant_id TEXT NOT NULL,
+                    PRIMARY KEY (question_id, participant_id),
+                    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+                );
                 """
             )
             # Databases created before events could be closed lack this column.
@@ -59,6 +65,7 @@ class SQLiteStore:
         return Question(
             id=row["id"], session_id=row["session_id"], text=row["text"],
             votes=row["votes"], answered=bool(row["answered"]),
+            has_voted="has_voted" in row.keys() and bool(row["has_voted"]),
         )
 
     def _session_from_row(self, connection: sqlite3.Connection, row: sqlite3.Row) -> Session:
@@ -119,29 +126,54 @@ class SQLiteStore:
             ).fetchone()
             return self._question_from_row(row) if row else None
 
-    def get_questions(self, session_id: int) -> list[Question] | None:
+    def get_questions(
+        self, session_id: int, participant_id: str | None = None
+    ) -> list[Question] | None:
+        """Questions sorted by votes. With a participant_id, marks the ones they voted for."""
         with self._connect() as connection:
             if not connection.execute(
                 "SELECT 1 FROM sessions WHERE id = ?", (session_id,)
             ).fetchone():
                 return None
             rows = connection.execute(
-                "SELECT * FROM questions WHERE session_id = ? ORDER BY votes DESC, id ASC",
-                (session_id,),
+                """
+                SELECT q.*, EXISTS(
+                    SELECT 1 FROM votes v
+                    WHERE v.question_id = q.id AND v.participant_id = ?
+                ) AS has_voted
+                FROM questions q
+                WHERE q.session_id = ?
+                ORDER BY q.votes DESC, q.id ASC
+                """,
+                (participant_id or "", session_id),
             ).fetchall()
             return [self._question_from_row(row) for row in rows]
 
-    def vote_question(self, session_id: int, question_id: int) -> Question | None:
+    def vote_question(
+        self, session_id: int, question_id: int, participant_id: str
+    ) -> tuple[Question | None, bool]:
+        """Record one participant's vote. Returns (question, counted);
+        counted is False when this participant had already voted for it."""
         with self._connect() as connection:
-            connection.execute(
-                "UPDATE questions SET votes = votes + 1 WHERE id = ? AND session_id = ?",
-                (question_id, session_id),
-            )
-            row = connection.execute(
-                "SELECT * FROM questions WHERE id = ? AND session_id = ?",
+            exists = connection.execute(
+                "SELECT 1 FROM questions WHERE id = ? AND session_id = ?",
                 (question_id, session_id),
             ).fetchone()
-            return self._question_from_row(row) if row else None
+            if not exists:
+                return None, False
+            cursor = connection.execute(
+                "INSERT OR IGNORE INTO votes (question_id, participant_id) VALUES (?, ?)",
+                (question_id, participant_id),
+            )
+            counted = cursor.rowcount == 1
+            if counted:
+                connection.execute(
+                    "UPDATE questions SET votes = votes + 1 WHERE id = ?", (question_id,)
+                )
+            row = connection.execute(
+                "SELECT *, 1 AS has_voted FROM questions WHERE id = ?", (question_id,)
+            ).fetchone()
+            return self._question_from_row(row), counted
 
     def mark_question_answered(self, session_id: int, question_id: int, answered: bool) -> Question | None:
         with self._connect() as connection:

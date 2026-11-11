@@ -134,3 +134,17 @@ header h1 a {
 .btn-danger:hover {
   background-color: #fdecee;
 }
+
+.message.success {
+  background-color: #eef9f1;
+  border-left-color: #1a7f37;
+  color: #1a7f37;
+}
+
+button.voted,
+button.voted:hover {
+  color: #1a7f37;
+  border-color: #1a7f37;
+  background-color: #eef9f1;
+  cursor: default;
+}

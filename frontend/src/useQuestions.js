@@ -1,14 +1,15 @@
-// Loads an event's questions and refreshes them every 5 seconds
+// Loads an event's questions and refreshes them every 5 seconds.
+// With a participantId, each question also says whether that participant voted for it.
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 
-export function useQuestions(eventId) {
+export function useQuestions(eventId, participantId) {
   const [questions, setQuestions] = useState([]);
 
   const reload = useCallback(() => {
     if (!eventId) return;
-    api.getQuestions(eventId).then(setQuestions).catch(() => {});
-  }, [eventId]);
+    api.getQuestions(eventId, participantId).then(setQuestions).catch(() => {});
+  }, [eventId, participantId]);
 
   useEffect(() => {
     reload();

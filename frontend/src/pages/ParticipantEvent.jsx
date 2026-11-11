@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
+import { getParticipantId } from "../participant";
 import { useQuestions } from "../useQuestions";
 import QuestionForm from "../components/QuestionForm";
 import QuestionList from "../components/QuestionList";
@@ -11,7 +12,9 @@ function ParticipantEvent() {
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [questions, reload] = useQuestions(event?.id);
+  const [participantId] = useState(getParticipantId);
+  const [notice, setNotice] = useState("");
+  const [questions, reload] = useQuestions(event?.id, participantId);
   const eventId = event?.id;
 
   useEffect(() => {
@@ -42,13 +45,24 @@ function ParticipantEvent() {
     }
   }
 
+  // Hide the vote confirmation after a few seconds
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   async function handleVote(questionId) {
     try {
-      await api.vote(event.id, questionId);
-      reload();
-    } catch {
-      setMessage("Could not vote.");
+      await api.vote(event.id, questionId, participantId);
+      setMessage("");
+      setNotice("Your vote was registered ✓");
+    } catch (error) {
+      setMessage(
+        error.status === 409 ? "You already voted for this question." : "Could not vote."
+      );
     }
+    reload();
   }
 
   const leaveButton = (
@@ -84,6 +98,7 @@ function ParticipantEvent() {
           ask or vote.
         </p>
       )}
+      {notice && <p className="message success">{notice}</p>}
       {message && <p className="message">{message}</p>}
       {!isClosed && <QuestionForm onAsk={handleAsk} />}
       <QuestionList

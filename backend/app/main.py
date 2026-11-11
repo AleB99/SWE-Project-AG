@@ -127,18 +127,32 @@ def create_question(session_id: int, text: str = Query(..., description="Questio
 
 
 @app.get("/sessions/{session_id}/questions", response_model=list[Question])
-def get_questions(session_id: int):
+def get_questions(
+    session_id: int,
+    participant_id: str | None = Query(
+        None, max_length=64, description="Marks the questions this participant voted for"
+    ),
+):
     get_session_or_404(session_id)
-    return store.get_questions(session_id)
+    return store.get_questions(session_id, participant_id)
 
 
 # Vote & Answer Endpoints
 @app.post("/sessions/{session_id}/questions/{question_id}/vote", response_model=Question)
-def vote_question(session_id: int, question_id: int):
+def vote_question(
+    session_id: int,
+    question_id: int,
+    participant_id: str = Query(
+        ..., min_length=1, max_length=64, description="Anonymous ID of the voting participant"
+    ),
+):
     session = get_session_or_404(session_id)
     ensure_open(session)
     get_question_or_404(session, question_id)
-    return store.vote_question(session_id, question_id)
+    question, counted = store.vote_question(session_id, question_id, participant_id)
+    if not counted:
+        raise HTTPException(status_code=409, detail="You already voted for this question")
+    return question
 
 
 @app.patch("/sessions/{session_id}/questions/{question_id}/answered", response_model=Question)

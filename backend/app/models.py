@@ -14,6 +14,8 @@ class Question(BaseModel):
     text: str
     votes: int = 0
     answered: bool = False
+    # True when the participant asking for the list has voted for this question
+    has_voted: bool = False
 
 
 class Session(BaseModel):

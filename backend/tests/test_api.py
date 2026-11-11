@@ -76,8 +76,8 @@ def test_questions_flow():
     q2 = q2_res.json()
 
     # Vote on q2 twice
-    client.post(f"/sessions/{s_id}/questions/{q2['id']}/vote")
-    vote_res = client.post(f"/sessions/{s_id}/questions/{q2['id']}/vote")
+    client.post(f"/sessions/{s_id}/questions/{q2['id']}/vote?participant_id=p1")
+    vote_res = client.post(f"/sessions/{s_id}/questions/{q2['id']}/vote?participant_id=p2")
     assert vote_res.json()["votes"] == 2
 
     # Get questions - q2 should come first due to votes
@@ -125,7 +125,8 @@ def test_close_and_reopen_event():
     assert closed["closed_at"] is not None
     assert closed["deletes_at"] is not None
     assert client.post(f"/sessions/{s_id}/questions?text=Late").status_code == 409
-    assert client.post(f"/sessions/{s_id}/questions/{question['id']}/vote").status_code == 409
+    vote_url = f"/sessions/{s_id}/questions/{question['id']}/vote?participant_id=p1"
+    assert client.post(vote_url).status_code == 409
 
     # Questions stay readable while closed
     assert len(client.get(f"/sessions/{s_id}/questions").json()) == 1
@@ -177,3 +178,33 @@ def test_old_database_gets_closed_at_column(tmp_path):
     session = old_store.get_session_by_code("ABC123")
     assert session.title == "Legacy"
     assert session.closed_at is None
+
+
+def test_participant_can_vote_only_once():
+    s_id = client.post("/sessions?title=Votes").json()["id"]
+    q_id = client.post(f"/sessions/{s_id}/questions?text=Hello").json()["id"]
+    vote_url = f"/sessions/{s_id}/questions/{q_id}/vote"
+
+    # First vote counts and is confirmed
+    first = client.post(f"{vote_url}?participant_id=alice")
+    assert first.status_code == 200
+    assert first.json()["votes"] == 1
+    assert first.json()["has_voted"] is True
+
+    # Second vote from the same participant is refused and not counted
+    again = client.post(f"{vote_url}?participant_id=alice")
+    assert again.status_code == 409
+    assert again.json()["detail"] == "You already voted for this question"
+
+    # Someone else can still vote
+    assert client.post(f"{vote_url}?participant_id=bob").json()["votes"] == 2
+
+    # The question list tells each participant whether they voted
+    alice_view = client.get(f"/sessions/{s_id}/questions?participant_id=alice").json()
+    carol_view = client.get(f"/sessions/{s_id}/questions?participant_id=carol").json()
+    assert alice_view[0]["has_voted"] is True
+    assert carol_view[0]["has_voted"] is False
+    assert alice_view[0]["votes"] == 2
+
+    # A vote without a participant ID is rejected
+    assert client.post(vote_url).status_code == 422

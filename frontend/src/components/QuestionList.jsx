@@ -19,7 +19,12 @@ function QuestionList({ questions, role, onVote, onToggleAnswered }) {
               </div>
 
               <div className="actions">
-                {role === "participant" && onVote && (
+                {role === "participant" && q.has_voted && (
+                  <button className="voted" disabled>
+                    Voted ✓
+                  </button>
+                )}
+                {role === "participant" && !q.has_voted && onVote && (
                   <button onClick={() => onVote(q.id)}>Vote</button>
                 )}
                 {role === "presenter" && (
