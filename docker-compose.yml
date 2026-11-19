@@ -1,0 +1,57 @@
+# Runs the whole app: docker compose up --build   (or: podman-compose up --build)
+# Then open http://localhost:8080
+#
+# So phones can join via the QR code, pass this computer's network address:
+#   LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') docker compose up --build
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    environment:
+      LIVEQA_PUBLIC_HOST: ${LIVEQA_PUBLIC_HOST:-}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      LIVEQA_DB_PATH: /data/liveqa.db
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+    volumes:
+      - liveqa-data:/data
+    # Starts without waiting for the model download: questions asked meanwhile
+    # get their category within a minute once the model is ready
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  # The local AI model server (only reachable by the backend)
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Downloads the model once (~2.5 GB); later starts find it in the volume and finish quickly
+  ollama-pull:
+    image: docker.io/ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:4b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  liveqa-data:
+  ollama-models:

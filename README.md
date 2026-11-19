@@ -41,12 +41,36 @@ SWE-Project-AG/
 │   ├── package.json          # Node scripts & dependencies
 │   └── vite.config.js        # Vite build & API proxy configuration
 ├── documentation/            # Concept map, Definition of Done, glossary
+├── docker-compose.yml        # Runs everything in containers
 └── README.md
 ```
 
 ---
 
-## Quick Start
+## Run with Docker
+
+Runs frontend, backend and the AI model in containers. Needs Docker with Compose (or Podman with `podman-compose`).
+
+```bash
+# Pass this computer's network address so phones can join via the QR code
+LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') docker compose up --build -d
+```
+
+- **Web App:** [http://localhost:8080](http://localhost:8080)
+- The first start downloads the AI model (~2.5 GB). The app works meanwhile; categories appear within a minute once the model is ready.
+- Events and questions are kept in the `liveqa-data` volume, the model in `ollama-models`.
+- Stop with `docker compose down` (add `-v` to also delete the data and the model).
+
+| Container | What it does |
+|---|---|
+| `frontend` | nginx serving the built React app; forwards `/api` to the backend |
+| `backend` | FastAPI + SQLite database |
+| `ollama` | Local AI model server, only reachable by the backend |
+| `ollama-pull` | Downloads the model once, then exits |
+
+---
+
+## Quick Start (development)
 
 ### 1. Backend (FastAPI)
 

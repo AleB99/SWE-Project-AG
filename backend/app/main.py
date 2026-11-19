@@ -13,7 +13,8 @@ from app.database import store
 from app.models import CLOSED_EVENT_RETENTION, Question, Session
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
-# Set at shutdown so the startup catch-up stops instead of holding the server open
+CATCH_UP_INTERVAL_SECONDS = 60
+# Set at shutdown so a running catch-up stops instead of holding the server open
 stopping = threading.Event()
 
 
@@ -31,14 +32,14 @@ def categorize_question(question_id: int, text: str) -> None:
 
 
 def categorize_missing() -> int:
-    """Categorize questions saved while the AI was unavailable. Returns how many got one."""
+    """Categorize questions that have no category yet. Returns how many got one."""
     done = 0
     for question in store.uncategorized_questions():
         if stopping.is_set():
             break
         category = categorizer.categorize(question.text)
         if category is None:
-            break  # AI still unavailable: try again at the next start
+            break  # AI still unavailable: try again next round
         done += store.set_category(question.id, category)
     return done
 
@@ -49,19 +50,27 @@ async def cleanup_loop() -> None:
         await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
 
 
+async def catch_up_loop() -> None:
+    # Questions saved while the AI was unavailable (e.g. the model was still
+    # downloading) get their category once it's back. Runs in a thread so the
+    # server never waits for the AI.
+    while True:
+        await asyncio.to_thread(categorize_missing)
+        await asyncio.sleep(CATCH_UP_INTERVAL_SECONDS)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     stopping.clear()
     # Clean up at startup, then once an hour while the server runs
-    task = asyncio.create_task(cleanup_loop())
-    # Catch up on uncategorized questions in a thread, so startup doesn't wait for the AI
-    catch_up = asyncio.create_task(asyncio.to_thread(categorize_missing))
+    tasks = [asyncio.create_task(cleanup_loop()), asyncio.create_task(catch_up_loop())]
     yield
     stopping.set()
-    task.cancel()
-    with suppress(asyncio.CancelledError):
-        await task
-    catch_up.cancel()
+    for task in tasks:
+        task.cancel()
+    for task in tasks:
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 app = FastAPI(
