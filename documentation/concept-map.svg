@@ -46,8 +46,7 @@
   <path class="edge" d="M420,646 L394,646 Q390,646 390,642 L390,542"/>
   <path class="edge planned" d="M492,630 L492,406"/>
   <path class="edge planned" d="M560,630 L560,526"/>
-  <path class="edge" d="M250,674 L420,674"/>
-  <path class="edge planned" d="M700,658 L846,658 Q850,658 850,654 L850,526"/>
+    <path class="edge planned" d="M700,658 L846,658 Q850,658 850,654 L850,526"/>
 
   <!-- Concepts -->
   <rect class="card" x="50" y="80" width="140" height="56" rx="3" stroke="#1f4e79"/>
@@ -84,9 +83,6 @@
   <rect class="card" x="420" y="630" width="280" height="56" rx="3" stroke="#9a5b13"/>
   <text class="name" x="560" y="654">AI Model</text>
   <text class="sub" x="560" y="672">qwen3:4b in Ollama, runs locally</text>
-  <rect class="card" x="60" y="630" width="190" height="56" rx="3" stroke="#9a5b13"/>
-  <text class="name" x="155" y="654">Categorizer</text>
-  <text class="sub" x="155" y="672">anti-corruption layer</text>
 
   <!-- Arrow labels, set into the line -->
   <rect x="205.4" y="92.0" width="109.2" height="16" fill="#f0f4f8"/>
@@ -125,8 +121,6 @@
   <text class="lbl" x="560" y="618">groups</text>
   <rect x="810.9" y="606" width="78.2" height="16" fill="#faf4ea"/>
   <text class="lbl" x="850" y="618">prioritizes</text>
-  <rect x="318" y="666" width="34" height="16" fill="#faf4ea"/>
-  <text class="lbl" x="335" y="678">asks</text>
 
   <!-- Legend -->
   <rect class="card planned" x="30" y="728" width="34" height="18" rx="3" stroke="#6b6b6b"/>
