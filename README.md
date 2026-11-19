@@ -2,7 +2,7 @@
 
 A real-time question-and-answer platform where presenters can create interactive sessions and participants can submit questions and upvote in real time.
 
-![Concept Map](concept-map.svg)
+![Concept Map](documentation/concept-map.svg)
 
 ---
 
@@ -40,7 +40,7 @@ SWE-Project-AG/
 │   ├── index.html            # HTML shell
 │   ├── package.json          # Node scripts & dependencies
 │   └── vite.config.js        # Vite build & API proxy configuration
-├── concept-map.svg           # High-level architecture map
+├── documentation/            # Concept map, Definition of Done, glossary
 └── README.md
 ```
 
