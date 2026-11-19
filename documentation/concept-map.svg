@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" width="1100" height="740" font-family="'Source Sans 3', 'Source Sans Pro', 'Noto Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
-  <!-- Live Q&A concept map. Dashed areas are bounded contexts; italic text in a concept lists its lifecycle states. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 770" width="1100" height="770" font-family="'Source Sans 3', 'Source Sans Pro', 'Noto Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Live Q&A concept map. Dashed areas are bounded contexts; italic text in a concept lists its lifecycle states.
+       Dashed cards and arrows are planned, not built yet. -->
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0,0.5 L10,5 L0,9.5 L2.5,5 z" fill="#2b2b2b"/>
@@ -13,9 +14,11 @@
       .ar { font-style: normal; font-size: 13px; }
       .edge { fill: none; stroke: #2b2b2b; stroke-width: 1.2; marker-end: url(#arrow); }
       .lbl { fill: #2b2b2b; font-size: 12px; font-style: italic; text-anchor: middle; }
+      .planned { stroke-dasharray: 5 3; }
+      .legend { fill: #6b6b6b; font-size: 12px; }
     </style>
   </defs>
-  <rect width="1100" height="740" fill="#fcfbf8"/>
+  <rect width="1100" height="770" fill="#fcfbf8"/>
 
   <!-- Bounded contexts -->
   <rect class="ctx" x="30" y="30" width="1040" height="230" rx="6" fill="#f0f4f8" stroke="#1f4e79"/>
@@ -36,14 +39,15 @@
   <path class="edge" d="M970,136 L970,322 Q970,326 966,326 L564,326 Q560,326 560,330 L560,350"/>
   <path class="edge" d="M1010,136 L1010,374 Q1010,378 1006,378 L940,378"/>
   <path class="edge" d="M760,378 L670,378"/>
-  <path class="edge" d="M400,406 L400,470"/>
-  <path class="edge" d="M570,406 L570,470"/>
+  <path class="edge" d="M390,406 L390,470"/>
+  <path class="edge planned" d="M570,406 L570,470"/>
   <path class="edge" d="M850,406 L850,470"/>
   <path class="edge" d="M760,498 L661,498 Q657,498 657,494 L657,406"/>
-  <path class="edge" d="M420,658 L404,658 Q400,658 400,654 L400,526"/>
-  <path class="edge" d="M485,630 L485,406"/>
-  <path class="edge" d="M560,630 L560,526"/>
-  <path class="edge" d="M700,658 L846,658 Q850,658 850,654 L850,526"/>
+  <path class="edge" d="M420,646 L394,646 Q390,646 390,642 L390,542"/>
+  <path class="edge planned" d="M492,630 L492,406"/>
+  <path class="edge planned" d="M560,630 L560,526"/>
+  <path class="edge" d="M250,674 L420,674"/>
+  <path class="edge planned" d="M700,658 L846,658 Q850,658 850,654 L850,526"/>
 
   <!-- Concepts -->
   <rect class="card" x="50" y="80" width="140" height="56" rx="3" stroke="#1f4e79"/>
@@ -63,22 +67,26 @@
   <text class="sub" x="720" y="218">links to join page</text>
   <rect class="card" x="330" y="350" width="340" height="56" rx="3" stroke="#2e6b4f"/>
   <text class="name" x="500" y="374">Question</text>
-  <text class="sub" x="500" y="392">Open <tspan class="ar">⇄</tspan> Answered · Flagged <tspan class="ar">→</tspan> Removed</text>
+  <text class="sub" x="500" y="392">Open <tspan class="ar">⇄</tspan> Answered <tspan class="ar">→</tspan> Removed · Flagged (planned)</text>
   <rect class="card" x="760" y="350" width="180" height="56" rx="3" stroke="#2e6b4f"/>
   <text class="name" x="850" y="374">Vote</text>
   <text class="sub" x="850" y="392">one per participant</text>
-  <rect class="card" x="330" y="470" width="140" height="56" rx="3" stroke="#2e6b4f"/>
-  <text class="name" x="400" y="494">Category</text>
-  <text class="sub" x="400" y="512">e.g. Exam, Logistics</text>
-  <rect class="card" x="500" y="470" width="145" height="56" rx="3" stroke="#2e6b4f"/>
+  <rect class="card" x="300" y="470" width="180" height="72" rx="3" stroke="#2e6b4f"/>
+  <text class="name" x="390" y="491">Category</text>
+  <text class="sub" x="390" y="509">Theory · Exercises · Exam</text>
+  <text class="sub" x="390" y="525">Organization · Feedback · Other</text>
+  <rect class="card planned" x="503" y="470" width="140" height="56" rx="3" stroke="#2e6b4f"/>
   <text class="name" x="572.5" y="494">Question Group</text>
   <text class="sub" x="572.5" y="512">similar questions</text>
   <rect class="card" x="760" y="470" width="180" height="56" rx="3" stroke="#2e6b4f"/>
   <text class="name" x="850" y="494">Ranking</text>
-  <text class="sub" x="850" y="512">votes + AI priority</text>
+  <text class="sub" x="850" y="512">by votes · AI priority planned</text>
   <rect class="card" x="420" y="630" width="280" height="56" rx="3" stroke="#9a5b13"/>
   <text class="name" x="560" y="654">AI Model</text>
-  <text class="sub" x="560" y="672">small local model</text>
+  <text class="sub" x="560" y="672">qwen3:4b in Ollama, runs locally</text>
+  <rect class="card" x="60" y="630" width="190" height="56" rx="3" stroke="#9a5b13"/>
+  <text class="name" x="155" y="654">Categorizer</text>
+  <text class="sub" x="155" y="672">anti-corruption layer</text>
 
   <!-- Arrow labels, set into the line -->
   <rect x="205.4" y="92.0" width="109.2" height="16" fill="#f0f4f8"/>
@@ -101,20 +109,26 @@
   <text class="lbl" x="1010" y="236">casts</text>
   <rect x="688.3" y="370.0" width="53.4" height="16" fill="#f0f5f1"/>
   <text class="lbl" x="715" y="382.0">cast on</text>
-  <rect x="360.9" y="430.0" width="78.2" height="16" fill="#f0f5f1"/>
-  <text class="lbl" x="400" y="442.0">tagged with</text>
+  <rect x="350.9" y="430.0" width="78.2" height="16" fill="#f0f5f1"/>
+  <text class="lbl" x="390" y="442.0">tagged with</text>
   <rect x="537.1" y="430.0" width="65.8" height="16" fill="#f0f5f1"/>
   <text class="lbl" x="570" y="442.0">member of</text>
   <rect x="823.3" y="430.0" width="53.4" height="16" fill="#f0f5f1"/>
   <text class="lbl" x="850" y="442.0">updates</text>
   <rect x="684.4" y="490" width="47.2" height="16" fill="#f0f5f1"/>
   <text class="lbl" x="708" y="502">orders</text>
-  <rect x="360.9" y="606" width="78.2" height="16" fill="#faf4ea"/>
-  <text class="lbl" x="400" y="618">categorizes</text>
-  <rect x="464.5" y="606" width="41.0" height="16" fill="#faf4ea"/>
-  <text class="lbl" x="485" y="618">flags</text>
+  <rect x="350.9" y="606" width="78.2" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="390" y="618">categorizes</text>
+  <rect x="471.5" y="606" width="41.0" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="492" y="618">flags</text>
   <rect x="536.4" y="606" width="47.2" height="16" fill="#faf4ea"/>
   <text class="lbl" x="560" y="618">groups</text>
   <rect x="810.9" y="606" width="78.2" height="16" fill="#faf4ea"/>
   <text class="lbl" x="850" y="618">prioritizes</text>
+  <rect x="318" y="666" width="34" height="16" fill="#faf4ea"/>
+  <text class="lbl" x="335" y="678">asks</text>
+
+  <!-- Legend -->
+  <rect class="card planned" x="30" y="728" width="34" height="18" rx="3" stroke="#6b6b6b"/>
+  <text class="legend" x="74" y="741">Dashed card or arrow: planned, not built yet</text>
 </svg>
