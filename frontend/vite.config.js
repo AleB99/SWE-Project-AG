@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 
 // Finds this computer's address on the local network (e.g. 192.168.1.20),
 // so QR codes work on phones. Set LIVEQA_PUBLIC_HOST to override it.
+// It is looked up on every request, so switching networks needs no restart.
 function findLanAddress() {
   if (process.env.LIVEQA_PUBLIC_HOST) return process.env.LIVEQA_PUBLIC_HOST
   const skip = /^(lo|docker|br-|virbr|veth|podman|tailscale|tun|wg)/
@@ -15,12 +16,28 @@ function findLanAddress() {
   return ''
 }
 
+// Serves the current address at /lan-host (dev server and `vite preview`)
+function lanHostEndpoint() {
+  const handler = (req, res, next) => {
+    if (req.url !== '/lan-host') return next()
+    res.setHeader('Content-Type', 'application/json')
+    res.setHeader('Cache-Control', 'no-store')
+    res.end(JSON.stringify({ host: findLanAddress() }))
+  }
+  return {
+    name: 'lan-host-endpoint',
+    configureServer(server) {
+      server.middlewares.use(handler)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(handler)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-  define: {
-    'import.meta.env.VITE_LAN_HOST': JSON.stringify(findLanAddress()),
-  },
+  plugins: [react(), lanHostEndpoint()],
   server: {
     // Listen on the local network too, not just this computer
     host: true,

@@ -12,7 +12,6 @@ function App() {
         <h1>
           <Link to="/">Live Q&amp;A</Link>
         </h1>
-        <p>Real-time Q&amp;A and voting</p>
       </header>
 
       <Routes>
