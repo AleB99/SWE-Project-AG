@@ -5,10 +5,22 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Test reports and coverage
+.coverage
+htmlcov/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 
 # Environment variables and secrets
 .env
-.env.local
+.env.*
+!.env.example
 
 # Frontend dependencies and build output
 node_modules/
@@ -26,6 +38,16 @@ yarn-debug.log*
 .idea/
 .DS_Store
 *.swp
+Thumbs.db
+
+# Personal Claude Code settings
+.claude/settings.local.json
 
 # Local SQLite database
 *.db
+*.db-journal
+*.sqlite3
+
+# Course slides (copyrighted, large) - kept locally only
+slides/
+/*.pdf
