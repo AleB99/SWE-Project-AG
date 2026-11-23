@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
+import { addJoinedEventId } from "../joinedEvents";
 import { getParticipantId } from "../participant";
 import { useQuestions } from "../useQuestions";
 import QuestionForm from "../components/QuestionForm";
@@ -20,7 +21,10 @@ function ParticipantEvent() {
   useEffect(() => {
     api
       .joinEvent(code)
-      .then(setEvent)
+      .then((joined) => {
+        addJoinedEventId(joined.id);
+        setEvent(joined);
+      })
       .catch(() => setMessage("Event not found. Please check the code."));
   }, [code]);
 
@@ -83,24 +87,29 @@ function ParticipantEvent() {
   const isClosed = Boolean(event.closed_at);
 
   return (
-    <main>
-      <section className="box">
-        <h2>{event.title}</h2>
-        <p>
-          Role: <strong>participant</strong>
-        </p>
-        {leaveButton}
-      </section>
+    <main className="layout">
+      <div className="side">
+        <section className="box">
+          <h2>{event.title}</h2>
+          <p>
+            Role: <strong>participant</strong>
+          </p>
+          <p>
+            Join code: <strong>{event.join_code}</strong>
+          </p>
+          {leaveButton}
+        </section>
 
-      {isClosed && (
-        <p className="message">
-          This event is closed. You can still read the questions, but you can no longer
-          ask or vote.
-        </p>
-      )}
-      {notice && <p className="message success">{notice}</p>}
-      {message && <p className="message">{message}</p>}
-      {!isClosed && <QuestionForm onAsk={handleAsk} />}
+        {isClosed && (
+          <p className="message">
+            This event is closed. You can still read the questions, but you can no longer
+            ask or vote.
+          </p>
+        )}
+        {notice && <p className="message success">{notice}</p>}
+        {message && <p className="message">{message}</p>}
+        {!isClosed && <QuestionForm onAsk={handleAsk} />}
+      </div>
       <QuestionList
         questions={questions}
         role="participant"

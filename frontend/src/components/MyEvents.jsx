@@ -1,10 +1,10 @@
-// Events created in this browser, so the presenter can switch between them
-function MyEvents({ events, onOpen }) {
+// A list of events remembered in this browser: created ones or joined ones
+function MyEvents({ events, onOpen, title = "My Events", action = "Open" }) {
   if (events.length === 0) return null;
 
   return (
     <section className="box">
-      <h2>My Events</h2>
+      <h2>{title}</h2>
       <ul className="event-list">
         {events.map((event) => (
           <li key={event.id}>
@@ -15,7 +15,7 @@ function MyEvents({ events, onOpen }) {
                 {event.closed_at && " · Closed"}
               </small>
             </div>
-            <button onClick={() => onOpen(event)}>Open</button>
+            <button onClick={() => onOpen(event)}>{action}</button>
           </li>
         ))}
       </ul>

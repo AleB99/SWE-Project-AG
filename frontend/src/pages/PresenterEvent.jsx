@@ -72,33 +72,35 @@ function PresenterEvent() {
   const isClosed = Boolean(event.closed_at);
 
   return (
-    <main>
-      <section className="box">
-        <h2>{event.title}</h2>
-        <p>
-          Role: <strong>presenter</strong> | Status:{" "}
-          <strong>{isClosed ? "closed" : "open"}</strong>
-        </p>
-        <div className="actions">
-          {backButton}
-          <button className="btn-small" onClick={handleToggleClosed}>
-            {isClosed ? "Reopen Event" : "Close Event"}
-          </button>
-          <button className="btn-small btn-danger" onClick={handleDelete}>
-            Delete Now
-          </button>
-        </div>
-      </section>
+    <main className="layout">
+      <div className="side">
+        <section className="box">
+          <h2>{event.title}</h2>
+          <p>
+            Role: <strong>presenter</strong> | Status:{" "}
+            <strong>{isClosed ? "closed" : "open"}</strong>
+          </p>
+          <div className="actions">
+            {backButton}
+            <button className="btn-small" onClick={handleToggleClosed}>
+              {isClosed ? "Reopen Event" : "Close Event"}
+            </button>
+            <button className="btn-small btn-danger" onClick={handleDelete}>
+              Delete Now
+            </button>
+          </div>
+        </section>
 
-      {isClosed && (
-        <p className="message">
-          This event is closed: participants can read questions but can no longer ask
-          or vote. It will be deleted on {formatDate(event.deletes_at)}. Reopen it to
-          keep it.
-        </p>
-      )}
-      {message && <p className="message">{message}</p>}
-      {!isClosed && <EventShare session={event} />}
+        {isClosed && (
+          <p className="message">
+            This event is closed: participants can read questions but can no longer ask
+            or vote. It will be deleted on {formatDate(event.deletes_at)}. Reopen it to
+            keep it.
+          </p>
+        )}
+        {message && <p className="message">{message}</p>}
+        {!isClosed && <EventShare session={event} />}
+      </div>
       <QuestionList
         questions={questions}
         role="presenter"

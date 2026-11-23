@@ -17,7 +17,7 @@ function QuestionList({ questions, role, onVote, onToggleAnswered, showFilter })
     : questions;
 
   return (
-    <section className="box">
+    <section className="box questions-panel">
       <h3>Questions ({questions.length})</h3>
 
       {showFilter && usedCategories.length > 0 && (
