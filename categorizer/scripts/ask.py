@@ -1,6 +1,6 @@
 """Try the categorizer by hand.
 
-Usage (from backend/):  python scripts/ask.py "your question" ["another question" ...]
+Usage (from categorizer/):  python scripts/ask.py "your question" ["another question" ...]
                         python scripts/ask.py     (type questions, empty line to quit)
 """
 import sys

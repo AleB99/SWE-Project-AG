@@ -1,6 +1,6 @@
-"""Sorts questions into categories with a local Ollama model (US13).
+"""HTTP client for the categorizer service (US13).
 
-Set OLLAMA_URL and OLLAMA_MODEL to use a different server or model.
+Set CATEGORIZER_URL to use a different server.
 """
 from __future__ import annotations
 
@@ -8,113 +8,20 @@ import json
 import os
 import urllib.request
 
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3:4b")
-TIMEOUT_SECONDS = 60
-
-# The same categories for every event. The description tells the model what belongs where.
-CATEGORIES = {
-    "Theory": (
-        "the person wants a concept explained: what something is, why or how it works, "
-        "the difference between two things, a definition, formula or theorem they name "
-        "(e.g. \"What is a closure?\", \"Why does a heap make sorting faster?\")"
-    ),
-    "Exercises": (
-        "the person wants help doing a task: a specific exercise, homework, lab or problem, "
-        "their own code or answer that doesn't work, how to implement or solve something "
-        "step by step, more examples or practice problems "
-        "(e.g. \"How do I solve exercise 4?\", \"How do I use a stack to check parentheses?\")"
-    ),
-    "Exam": (
-        "anything that mentions an exam, test, midterm, oral or grading: what will be asked, "
-        "format, allowed materials, points and grades, and also exam dates, rooms and registration "
-        "(e.g. \"Is recursion on the exam?\", \"Which classroom is the midterm in?\")"
-    ),
-    "Organization": (
-        "logistics of this course that don't mention exams: lecture schedule and cancellations, "
-        "deadlines and how to submit work, slides, recordings and materials, project groups, "
-        "course rooms, office hours and meeting the teacher, which tools, software or versions "
-        "to install or use, accounts and access (GitHub, platforms), what to bring to a lab "
-        "(e.g. \"Will you upload the slides?\", \"Do we hand in the report as a PDF?\")"
-    ),
-    "Feedback": (
-        "a request or comment to the speaker about how the lecture is being given right now: "
-        "speak louder, slow down, repeat or go back without naming a concept, zoom in or make "
-        "text bigger, problems with the screen, projector, stream, audio or room, mistakes on "
-        "slides, suggestions for how lectures are run (more examples, a quiz, an agenda, time for "
-        "questions, not skipping parts), praise and thanks "
-        "(e.g. \"The beamer went black\", \"Can you make the font bigger?\", "
-        "\"Can you repeat the last part?\")"
-    ),
-    "Other": (
-        "not about this lecture or course: small talk, jokes, greetings, career or study advice, "
-        "personal questions to the speaker, general university life (student cards, printers, "
-        "cafeteria, student representatives), messages with no clear meaning "
-        "(e.g. \"Does anyone know a good pizza place?\", \"Where can I get a new student badge?\")"
-    ),
-}
-
-# Tie-breakers for the cases the model confused most in scripts/evaluate.py
-RULES = [
-    "If it mentions an exam, test, midterm, oral or grading, choose Exam, even for dates and rooms.",
-    "\"Repeat that\", \"go back\" or \"I didn't get that\" without naming a concept is Feedback; "
-    "asking to explain a named concept is Theory.",
-    "Screen, projector, stream, audio, font size and room problems are always Feedback, never Other.",
-    "Asking how to solve, implement or fix something specific is Exercises; asking what it is or "
-    "why it works is Theory.",
-    "Asking whether a topic will be asked or is needed \"by heart\" is Exam, even without the word exam.",
-    "Practical questions about this course (tools, versions, accounts, office hours, lab equipment) "
-    "are Organization, never Other. Only university matters outside the course (student card, "
-    "library, printer, representatives) are Other.",
-    "Questions may be in any language and may contain typos; judge the meaning.",
-]
-
-# Makes the model answer with exactly {"category": "<one of CATEGORIES>"}
-RESPONSE_FORMAT = {
-    "type": "object",
-    "properties": {"category": {"type": "string", "enum": list(CATEGORIES)}},
-    "required": ["category"],
-}
+CATEGORIZER_URL = os.environ.get("CATEGORIZER_URL", "http://localhost:8001")
+# Longer than the service's own 60s model timeout, so the service answers first
+TIMEOUT_SECONDS = 65
 
 
-def build_prompt(examples: list[tuple[str, str]] | None = None) -> str:
-    """The instructions sent to the model, optionally with (question, category) examples."""
-    prompt = (
-        "You sort messages that the audience sends during a live lecture or talk (any subject) "
-        "into exactly one category.\n\nCategories:\n"
-        + "\n".join(f"- {name}: {description}" for name, description in CATEGORIES.items())
-        + "\n\nRules for unclear cases:\n"
-        + "\n".join(f"- {rule}" for rule in RULES)
-        + '\n\nAnswer only with JSON like {"category": "Theory"}.'
-    )
-    if examples:
-        prompt += "\n\nExamples:\n" + "\n".join(f'"{text}" -> {category}' for text, category in examples)
-    return prompt
-
-
-def categorize(text: str, examples: list[tuple[str, str]] | None = None) -> str | None:
-    """Return the question's category, or None if the model can't be reached or answers badly."""
-    payload = {
-        "model": OLLAMA_MODEL,
-        "messages": [
-            {"role": "system", "content": build_prompt(examples)},
-            {"role": "user", "content": text},
-        ],
-        "format": RESPONSE_FORMAT,
-        "think": False,  # qwen3's thinking mode is slow and not needed here
-        "stream": False,
-        "keep_alive": "30m",  # keep the model loaded between questions (loading takes ~5s)
-        "options": {"temperature": 0},  # same question, same answer
-    }
+def categorize(text: str) -> str | None:
+    """Return the question's category, or None if the service is unavailable."""
     request = urllib.request.Request(
-        f"{OLLAMA_URL}/api/chat",
-        data=json.dumps(payload).encode(),
+        f"{CATEGORIZER_URL}/categorize",
+        data=json.dumps({"text": text}).encode(),
         headers={"Content-Type": "application/json"},
     )
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            answer = json.loads(json.load(response)["message"]["content"])
-    except (OSError, ValueError, KeyError, TypeError):
+            return json.load(response).get("category")
+    except (OSError, ValueError, AttributeError):  # HTTP errors are OSErrors too
         return None
-    category = answer.get("category") if isinstance(answer, dict) else None
-    return category if category in CATEGORIES else None

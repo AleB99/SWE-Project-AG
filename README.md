@@ -13,6 +13,7 @@ SWE-Project-AG/
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
+│   │   ├── categorizer.py    # HTTP client for the categorizer service
 │   │   ├── database.py       # In-memory store & repository
 │   │   ├── main.py           # FastAPI endpoints & CORS
 │   │   └── models.py         # Pydantic models (Session, Question)
@@ -21,6 +22,14 @@ SWE-Project-AG/
 │   │   └── test_api.py       # Automated API test suite
 │   ├── pytest.ini            # Pytest configuration
 │   └── requirements.txt      # Python dependencies
+├── categorizer/              # Standalone AI service (HTTP/JSON, no database)
+│   ├── app/
+│   │   ├── categorizer.py    # Prompt, categories & Ollama call
+│   │   └── main.py           # POST /categorize
+│   ├── data/questions.csv    # Labeled questions for evaluation
+│   ├── scripts/              # ask.py & evaluate.py
+│   ├── tests/
+│   └── Dockerfile
 ├── frontend/
 │   ├── public/               # Static assets & icons
 │   ├── src/
@@ -49,7 +58,7 @@ SWE-Project-AG/
 
 ## Run with Docker
 
-Runs frontend, backend and the AI model in containers. Needs Docker with Compose (or Podman with `podman-compose`).
+Runs frontend, backend, the categorizer and the AI model in containers. Needs Docker with Compose (or Podman with `podman-compose`).
 
 ```bash
 # Pass this computer's network address so phones can join via the QR code
@@ -65,7 +74,8 @@ LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') docker compose up --build -
 |---|---|
 | `frontend` | nginx serving the built React app; forwards `/api` to the backend |
 | `backend` | FastAPI + SQLite database |
-| `ollama` | Local AI model server, only reachable by the backend |
+| `categorizer` | Stateless FastAPI service that sorts questions into categories; the backend calls it over HTTP/JSON |
+| `ollama` | Local AI model server, only used by the categorizer |
 | `ollama-pull` | Downloads the model once, then exits |
 
 ---
@@ -105,6 +115,18 @@ npm run dev
 
 - **Web App:** [http://localhost:5173](http://localhost:5173)
 
+### 3. Categorizer (optional, for AI categories)
+
+```bash
+cd categorizer
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8001
+```
+
+The backend finds it at `http://localhost:8001`; set `CATEGORIZER_URL` to change that. Without it the app still works, and questions get their category once it is running.
+
 ---
 
 ## API Overview
@@ -124,13 +146,24 @@ npm run dev
 
 ## AI Question Categories (US13)
 
-Questions are sorted into six categories (Theory, Exercises, Exam, Organization, Feedback, Other) by a local model running in [Ollama](https://ollama.com). The prompt and categories live in `backend/app/categorizer.py`.
+Questions are sorted into six categories (Theory, Exercises, Exam, Organization, Feedback, Other) by a local model running in [Ollama](https://ollama.com). The prompt and categories live in `categorizer/app/categorizer.py`.
+
+The categorizer is its own container with no database access. The backend sends it the question text and stores the answer:
+
+```text
+POST /categorize
+{"text": "When is the exam?"}
+
+200 {"category": "Exam"}
+422 invalid request
+503 {"detail": "The AI model is unavailable"}
+```
 
 ```bash
 sudo dnf install ollama && sudo systemctl enable --now ollama   # Fedora
 ollama pull qwen3:4b
 
-cd backend
+cd categorizer
 python scripts/ask.py "When is the exam?"   # try questions by hand
 python scripts/evaluate.py plain            # accuracy on the test split of data/questions.csv
 ```
@@ -144,6 +177,10 @@ python scripts/evaluate.py plain            # accuracy on the test split of data
 - **Backend Tests:**
   ```bash
   cd backend && pytest tests
+  ```
+- **Categorizer Tests:**
+  ```bash
+  cd categorizer && pytest tests
   ```
 - **Frontend Linting & Build:**
   ```bash

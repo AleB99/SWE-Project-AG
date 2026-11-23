@@ -34,7 +34,7 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 | Term | Meaning |
 |---|---|
 | **AI Model** | A small language model (`qwen3:4b`) running locally in Ollama. No question text leaves the computer. |
-| **Categorizer** | The part of the backend that asks the AI Model for a Category (`backend/app/categorizer.py`). It keeps all Ollama details out of the rest of the app. |
+| **Categorizer** | A separate service in its own container that asks the AI Model for a Category (`categorizer/`). The backend calls it over HTTP with JSON. It has no database access and keeps all Ollama details out of the rest of the app. |
 | **Category** | The topic of a Question, chosen by the AI Model a few seconds after it is submitted. Always one of six: **Theory**, **Exercises**, **Exam**, **Organization**, **Feedback**, **Other**. Empty while the AI is working or unavailable. |
 | **Category Filter** | Buttons on the Presenter page that show only the Questions of one Category. |
 | **Question Group** *(planned)* | Several similar Questions grouped together by the AI Model, so the Presenter can answer them at once. |

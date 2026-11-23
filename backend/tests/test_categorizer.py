@@ -1,54 +1,49 @@
-"""Categorizer tests with a fake Ollama server, so they run without the model."""
+"""Tests for the client that calls the categorizer service, with a fake HTTP layer."""
 import io
 import json
+import urllib.error
 
 import pytest
 
 from app import categorizer
 
 
-def fake_ollama(monkeypatch, content=None, error=None):
-    """Make urlopen return `content` as the model's answer (or raise `error`). Returns the sent requests."""
+def fake_service(monkeypatch, body=None, error=None):
+    """Make urlopen return `body` (or raise `error`). Returns the sent requests."""
     sent = []
 
     def fake_urlopen(request, timeout):
-        sent.append(json.loads(request.data))
+        sent.append(request)
         if error:
             raise error
-        return io.BytesIO(json.dumps({"message": {"content": content}}).encode())
+        return io.BytesIO(body.encode())
 
     monkeypatch.setattr(categorizer.urllib.request, "urlopen", fake_urlopen)
     return sent
 
 
-def test_prompt_lists_every_category():
-    prompt = categorizer.build_prompt()
-    for name, description in categorizer.CATEGORIES.items():
-        assert f"- {name}: {description}" in prompt
-    assert "Examples" not in prompt
-
-
-def test_prompt_with_examples():
-    prompt = categorizer.build_prompt([("When is the exam?", "Exam")])
-    assert '"When is the exam?" -> Exam' in prompt
-
-
-def test_categorize_returns_model_answer(monkeypatch):
-    sent = fake_ollama(monkeypatch, '{"category": "Theory"}')
+def test_categorize_posts_json_and_returns_category(monkeypatch):
+    sent = fake_service(monkeypatch, '{"category": "Theory"}')
     assert categorizer.categorize("What is recursion?") == "Theory"
 
-    request = sent[0]
-    assert request["messages"][1] == {"role": "user", "content": "What is recursion?"}
-    assert request["format"]["properties"]["category"]["enum"] == list(categorizer.CATEGORIES)
-    assert request["think"] is False
+    assert sent[0].full_url == f"{categorizer.CATEGORIZER_URL}/categorize"
+    assert sent[0].get_method() == "POST"
+    assert sent[0].get_header("Content-type") == "application/json"
+    assert json.loads(sent[0].data) == {"text": "What is recursion?"}
 
 
-@pytest.mark.parametrize("content", ['{"category": "Cooking"}', "not json", '["Theory"]', "{}"])
-def test_categorize_rejects_bad_answers(monkeypatch, content):
-    fake_ollama(monkeypatch, content)
+@pytest.mark.parametrize("body", ["not json", '["Theory"]', "{}"])
+def test_categorize_returns_none_on_bad_response(monkeypatch, body):
+    fake_service(monkeypatch, body)
     assert categorizer.categorize("What is recursion?") is None
 
 
-def test_categorize_returns_none_when_ollama_is_down(monkeypatch):
-    fake_ollama(monkeypatch, error=ConnectionRefusedError())
+def test_categorize_returns_none_when_model_is_unavailable(monkeypatch):
+    error = urllib.error.HTTPError("http://categorizer", 503, "Unavailable", {}, io.BytesIO())
+    fake_service(monkeypatch, error=error)
+    assert categorizer.categorize("What is recursion?") is None
+
+
+def test_categorize_returns_none_when_service_is_down(monkeypatch):
+    fake_service(monkeypatch, error=ConnectionRefusedError())
     assert categorizer.categorize("What is recursion?") is None

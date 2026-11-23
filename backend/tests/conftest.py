@@ -28,7 +28,7 @@ def fake_ai(monkeypatch, request):
         answer = None
         asked = []
 
-        def categorize(self, text, examples=None):
+        def categorize(self, text):
             self.asked.append(text)
             return self.answer
 

@@ -19,17 +19,26 @@ services:
     build: ./backend
     environment:
       LIVEQA_DB_PATH: /data/liveqa.db
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+      CATEGORIZER_URL: http://categorizer:8000
     volumes:
       - liveqa-data:/data
     # Starts without waiting for the model download: questions asked meanwhile
     # get their category within a minute once the model is ready
     depends_on:
+      - categorizer
+    restart: unless-stopped
+
+  # Sorts questions into categories over HTTP/JSON (only reachable inside this network)
+  categorizer:
+    build: ./categorizer
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+    depends_on:
       - ollama
     restart: unless-stopped
 
-  # The local AI model server (only reachable by the backend)
+  # The local AI model server (only used by the categorizer)
   ollama:
     image: docker.io/ollama/ollama:latest
     volumes:

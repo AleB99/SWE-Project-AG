@@ -1,6 +1,6 @@
 """Measure the categorizer's accuracy on the test questions in data/questions.csv.
 
-Usage (from backend/):  python scripts/evaluate.py [plain|examples]
+Usage (from categorizer/):  python scripts/evaluate.py [plain|examples]
   plain     only the category descriptions (default)
   examples  also puts 4 example questions per category from the train split in the prompt
 """
@@ -11,8 +11,8 @@ import sys
 import time
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BACKEND))
+SERVICE_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SERVICE_ROOT))
 from app.categorizer import CATEGORIES, OLLAMA_MODEL, categorize  # noqa: E402
 
 EXAMPLES_PER_CATEGORY = 4
@@ -29,7 +29,7 @@ def pick_examples(train: list[dict]) -> list[tuple[str, str]]:
 
 
 def main(mode: str) -> None:
-    rows = list(csv.DictReader(open(BACKEND / "data" / "questions.csv", encoding="utf-8")))
+    rows = list(csv.DictReader(open(SERVICE_ROOT / "data" / "questions.csv", encoding="utf-8")))
     train = [r for r in rows if r["split"] == "train"]
     test = [r for r in rows if r["split"] == "test"]
     examples = pick_examples(train) if mode == "examples" else None
