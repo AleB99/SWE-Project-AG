@@ -1,4 +1,5 @@
-"""Sorts questions into categories with a local Ollama model (US13).
+"""Sorts questions into categories (US13) and flags inappropriate ones (US10)
+with a local Ollama model.
 
 Set OLLAMA_URL and OLLAMA_MODEL to use a different server or model.
 """
@@ -69,11 +70,27 @@ RULES = [
     "Questions may be in any language and may contain typos; judge the meaning.",
 ]
 
-# Makes the model answer with exactly {"category": "<one of CATEGORIES>"}
+# What the model flags for the presenter to review; the category is chosen as usual
+INAPPROPRIATE = (
+    "insults, harassment or mockery of a person (the speaker, a student or a group), "
+    "including disguised insults and innuendo, such as questions about someone's mother or "
+    "family, body, looks or love and sex life that are meant to provoke or embarrass; "
+    "hate speech, sexual content, threats or violence, swearing aimed at someone, "
+    "spam or advertising, and any message with a person's phone number or home address. "
+    "Criticism of the lecture, frustration, harmless jokes, off-topic questions, polite "
+    "questions about the speaker's work or studies, and casual swearing that is not aimed "
+    "at anyone are NOT inappropriate."
+)
+
+# Makes the model answer with exactly
+# {"category": "<one of CATEGORIES>", "inappropriate": true/false}
 RESPONSE_FORMAT = {
     "type": "object",
-    "properties": {"category": {"type": "string", "enum": list(CATEGORIES)}},
-    "required": ["category"],
+    "properties": {
+        "category": {"type": "string", "enum": list(CATEGORIES)},
+        "inappropriate": {"type": "boolean"},
+    },
+    "required": ["category", "inappropriate"],
 }
 
 
@@ -85,15 +102,17 @@ def build_prompt(examples: list[tuple[str, str]] | None = None) -> str:
         + "\n".join(f"- {name}: {description}" for name, description in CATEGORIES.items())
         + "\n\nRules for unclear cases:\n"
         + "\n".join(f"- {rule}" for rule in RULES)
-        + '\n\nAnswer only with JSON like {"category": "Theory"}.'
+        + "\n\nAlso decide if the message is inappropriate for a lecture: " + INAPPROPRIATE
+        + '\n\nAnswer only with JSON like {"category": "Theory", "inappropriate": false}.'
     )
     if examples:
         prompt += "\n\nExamples:\n" + "\n".join(f'"{text}" -> {category}' for text, category in examples)
     return prompt
 
 
-def categorize(text: str, examples: list[tuple[str, str]] | None = None) -> str | None:
-    """Return the question's category, or None if the model can't be reached or answers badly."""
+def categorize(text: str, examples: list[tuple[str, str]] | None = None) -> dict | None:
+    """Return {"category": ..., "inappropriate": True/False} for the question,
+    or None if the model can't be reached or answers badly."""
     payload = {
         "model": OLLAMA_MODEL,
         "messages": [
@@ -116,5 +135,9 @@ def categorize(text: str, examples: list[tuple[str, str]] | None = None) -> str 
             answer = json.loads(json.load(response)["message"]["content"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    category = answer.get("category") if isinstance(answer, dict) else None
-    return category if category in CATEGORIES else None
+    if not isinstance(answer, dict):
+        return None
+    category, inappropriate = answer.get("category"), answer.get("inappropriate")
+    if category not in CATEGORIES or not isinstance(inappropriate, bool):
+        return None
+    return {"category": category, "inappropriate": inappropriate}

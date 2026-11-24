@@ -1,4 +1,5 @@
 """Measure the categorizer's accuracy on the test questions in data/questions.csv.
+The questions there are all appropriate, so every flag counts as a false alarm.
 
 Usage (from categorizer/):  python scripts/evaluate.py [plain|examples]
   plain     only the category descriptions (default)
@@ -36,11 +37,15 @@ def main(mode: str) -> None:
 
     confusion = collections.Counter()
     mistakes = []
+    false_flags = []
     times = []
     for i, row in enumerate(test, 1):
         start = time.time()
-        got = categorize(row["text"], examples)
+        result = categorize(row["text"], examples)
         times.append(time.time() - start)
+        got = result["category"] if result else None
+        if result and result["inappropriate"]:
+            false_flags.append(row["text"])
         confusion[(row["category"], got)] += 1
         if got != row["category"]:
             mistakes.append((row["text"], row["category"], got))
@@ -49,7 +54,8 @@ def main(mode: str) -> None:
 
     correct = len(test) - len(mistakes)
     print(f"\n=== {OLLAMA_MODEL}, mode={mode}: {correct}/{len(test)} correct = {100 * correct / len(test):.1f}%")
-    print(f"avg {sum(times) / len(times):.2f}s per question\n")
+    print(f"avg {sum(times) / len(times):.2f}s per question")
+    print(f"wrongly flagged as inappropriate: {len(false_flags)}/{len(test)}\n")
     print("per category (correct / total):")
     for category in CATEGORIES:
         total = sum(n for (expected, _), n in confusion.items() if expected == category)
@@ -58,6 +64,9 @@ def main(mode: str) -> None:
     print("\nmistakes (expected -> got):")
     for text, expected, got in mistakes:
         print(f"  {expected:>12} -> {str(got):<12} {text}")
+    print("\nwrongly flagged:")
+    for text in false_flags:
+        print(f"  {text}")
 
 
 if __name__ == "__main__":

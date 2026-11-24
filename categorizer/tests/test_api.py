@@ -9,10 +9,18 @@ client = TestClient(app)
 
 
 def test_categorize_returns_category(monkeypatch):
-    monkeypatch.setattr(categorizer, "categorize", lambda text: "Exam")
+    result = {"category": "Exam", "inappropriate": False}
+    monkeypatch.setattr(categorizer, "categorize", lambda text: result)
     response = client.post("/categorize", json={"text": "When is the exam?"})
     assert response.status_code == 200
-    assert response.json() == {"category": "Exam"}
+    assert response.json() == {"category": "Exam", "inappropriate": False}
+
+
+def test_categorize_returns_inappropriate_flag(monkeypatch):
+    result = {"category": "Feedback", "inappropriate": True}
+    monkeypatch.setattr(categorizer, "categorize", lambda text: result)
+    response = client.post("/categorize", json={"text": "You are an idiot"})
+    assert response.json()["inappropriate"] is True
 
 
 def test_categorize_returns_503_when_model_is_unavailable(monkeypatch):

@@ -287,3 +287,66 @@ def test_old_database_gets_category_column(tmp_path):
     assert question.text == "Old question"
     assert question.category is None
     assert old_store.set_category(question.id, "Other") is True
+
+
+def test_flagged_question_can_be_removed(fake_ai):
+    fake_ai.answer = "Other"
+    fake_ai.inappropriate = True
+    s_id = client.post("/sessions?title=AI").json()["id"]
+    bad = client.post(f"/sessions/{s_id}/questions?text=You are all idiots").json()
+    fake_ai.inappropriate = False
+    good = client.post(f"/sessions/{s_id}/questions?text=When is the exam?").json()
+    client.post(f"/sessions/{s_id}/questions/{bad['id']}/vote?participant_id=alice")
+
+    flags = {q["text"]: q["flagged"] for q in client.get(f"/sessions/{s_id}/questions").json()}
+    assert flags == {"You are all idiots": True, "When is the exam?": False}
+
+    assert client.delete(f"/sessions/{s_id}/questions/{bad['id']}").status_code == 204
+    remaining = client.get(f"/sessions/{s_id}/questions").json()
+    assert [q["id"] for q in remaining] == [good["id"]]
+    # Its votes are gone too
+    with sqlite3.connect(store.database_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM votes").fetchone()[0] == 0
+
+    # Removing it again, or from another event, finds nothing
+    assert client.delete(f"/sessions/{s_id}/questions/{bad['id']}").status_code == 404
+    other = client.post("/sessions?title=Other").json()["id"]
+    assert client.delete(f"/sessions/{other}/questions/{good['id']}").status_code == 404
+    assert client.delete(f"/sessions/999/questions/{good['id']}").status_code == 404
+
+
+def test_closed_event_questions_can_still_be_removed():
+    s_id = client.post("/sessions?title=Closed").json()["id"]
+    q_id = client.post(f"/sessions/{s_id}/questions?text=Spam").json()["id"]
+    client.patch(f"/sessions/{s_id}/closed?closed=true")
+    assert client.delete(f"/sessions/{s_id}/questions/{q_id}").status_code == 204
+
+
+def test_old_database_gets_flagged_column(tmp_path):
+    # A database from before AI flags
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as connection:
+        connection.executescript(
+            """
+            CREATE TABLE sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                join_code TEXT NOT NULL UNIQUE,
+                closed_at TEXT
+            );
+            CREATE TABLE questions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL,
+                text TEXT NOT NULL,
+                votes INTEGER NOT NULL DEFAULT 0,
+                answered INTEGER NOT NULL DEFAULT 0,
+                category TEXT
+            );
+            INSERT INTO sessions (title, join_code) VALUES ('Legacy', 'ABC123');
+            INSERT INTO questions (session_id, text, category) VALUES (1, 'Old question', 'Other');
+            """
+        )
+
+    question = SQLiteStore(path).get_questions(1)[0]
+    assert question.category == "Other"
+    assert question.flagged is False

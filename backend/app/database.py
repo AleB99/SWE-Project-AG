@@ -46,6 +46,7 @@ class SQLiteStore:
                     votes INTEGER NOT NULL DEFAULT 0,
                     answered INTEGER NOT NULL DEFAULT 0,
                     category TEXT,
+                    flagged INTEGER NOT NULL DEFAULT 0,
                     FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
                 );
                 CREATE TABLE IF NOT EXISTS votes (
@@ -64,12 +65,18 @@ class SQLiteStore:
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(questions)")}
             if "category" not in columns:
                 connection.execute("ALTER TABLE questions ADD COLUMN category TEXT")
+            # ...and databases created before AI flags lack this one.
+            if "flagged" not in columns:
+                connection.execute(
+                    "ALTER TABLE questions ADD COLUMN flagged INTEGER NOT NULL DEFAULT 0"
+                )
 
     @staticmethod
     def _question_from_row(row: sqlite3.Row) -> Question:
         return Question(
             id=row["id"], session_id=row["session_id"], text=row["text"],
             votes=row["votes"], answered=bool(row["answered"]), category=row["category"],
+            flagged=bool(row["flagged"]),
             has_voted="has_voted" in row.keys() and bool(row["has_voted"]),
         )
 
@@ -192,14 +199,24 @@ class SQLiteStore:
             ).fetchone()
             return self._question_from_row(row) if row else None
 
-    def set_category(self, question_id: int, category: str) -> bool:
-        """Save the AI category, unless the question already has one. Returns True if saved."""
+    def set_category(self, question_id: int, category: str, flagged: bool = False) -> bool:
+        """Save the AI category and flag, unless the question already has a category.
+        Returns True if saved."""
         with self._connect() as connection:
             cursor = connection.execute(
-                "UPDATE questions SET category = ? WHERE id = ? AND category IS NULL",
-                (category, question_id),
+                "UPDATE questions SET category = ?, flagged = ? WHERE id = ? AND category IS NULL",
+                (category, int(flagged), question_id),
             )
             return cursor.rowcount == 1
+
+    def delete_question(self, session_id: int, question_id: int) -> bool:
+        """Delete a question and its votes. Returns False if it didn't exist."""
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "DELETE FROM questions WHERE id = ? AND session_id = ?",
+                (question_id, session_id),
+            )
+            return cursor.rowcount > 0
 
     def uncategorized_questions(self) -> list[Question]:
         """Questions still waiting for a category, oldest first."""

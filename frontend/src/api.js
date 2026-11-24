@@ -31,6 +31,8 @@ export const api = {
       `/sessions/${eventId}/questions/${questionId}/vote?participant_id=${encodeURIComponent(participantId)}`,
       { method: "POST" }
     ),
+  deleteQuestion: (eventId, questionId) =>
+    request(`/sessions/${eventId}/questions/${questionId}`, { method: "DELETE" }),
   setAnswered: (eventId, questionId, answered) =>
     request(
       `/sessions/${eventId}/questions/${questionId}/answered?answered=${answered}`,

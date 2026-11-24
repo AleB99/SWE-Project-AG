@@ -1,4 +1,5 @@
-// Presenter page for one event: QR code, questions, close/reopen, delete
+// Presenter page for one event: QR code, questions, close/reopen, delete,
+// and removing (AI-flagged) questions
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
@@ -29,6 +30,18 @@ function PresenterEvent() {
     } catch {
       setMessage("Could not update question.");
     }
+  }
+
+  async function handleRemove(question) {
+    const ok = window.confirm(`Remove the question "${question.text}"? This cannot be undone.`);
+    if (!ok) return;
+    try {
+      await api.deleteQuestion(event.id, question.id);
+      setMessage("");
+    } catch {
+      setMessage("Could not remove question.");
+    }
+    reload();
   }
 
   async function handleToggleClosed() {
@@ -105,6 +118,7 @@ function PresenterEvent() {
         questions={questions}
         role="presenter"
         onToggleAnswered={handleToggleAnswered}
+        onRemove={handleRemove}
         showFilter
       />
     </main>

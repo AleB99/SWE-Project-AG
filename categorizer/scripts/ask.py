@@ -1,4 +1,4 @@
-"""Try the categorizer by hand.
+"""Try the categorizer and the inappropriate flag by hand.
 
 Usage (from categorizer/):  python scripts/ask.py "your question" ["another question" ...]
                         python scripts/ask.py     (type questions, empty line to quit)
@@ -13,8 +13,12 @@ from app.categorizer import OLLAMA_MODEL, categorize  # noqa: E402
 
 def show(text: str) -> None:
     start = time.time()
-    category = categorize(text) or "(no answer - is Ollama running?)"
-    print(f"{category:<13} ({time.time() - start:.1f}s)  {text}")
+    result = categorize(text)
+    if result is None:
+        answer = "(no answer - is Ollama running?)"
+    else:
+        answer = result["category"] + (" FLAGGED" if result["inappropriate"] else "")
+    print(f"{answer:<21} ({time.time() - start:.1f}s)  {text}")
 
 
 if __name__ == "__main__":

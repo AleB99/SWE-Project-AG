@@ -17,7 +17,8 @@ import pytest  # noqa: E402
 @pytest.fixture(autouse=True)
 def fake_ai(monkeypatch, request):
     """Replace the AI with a fake so tests never call Ollama.
-    Tests set fake_ai.answer to choose the category (None = AI unavailable).
+    Tests set fake_ai.answer to choose the category (None = AI unavailable)
+    and fake_ai.inappropriate to flag the question.
     test_categorizer.py tests the real function, so it is left alone there."""
     from app import categorizer
 
@@ -26,11 +27,14 @@ def fake_ai(monkeypatch, request):
 
     class FakeAI:
         answer = None
+        inappropriate = False
         asked = []
 
         def categorize(self, text):
             self.asked.append(text)
-            return self.answer
+            if self.answer is None:
+                return None
+            return {"category": self.answer, "inappropriate": self.inappropriate}
 
     fake = FakeAI()
     fake.asked = []

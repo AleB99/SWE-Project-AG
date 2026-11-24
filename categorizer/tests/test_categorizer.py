@@ -25,6 +25,7 @@ def test_prompt_lists_every_category():
     prompt = categorizer.build_prompt()
     for name, description in categorizer.CATEGORIES.items():
         assert f"- {name}: {description}" in prompt
+    assert categorizer.INAPPROPRIATE in prompt
     assert "Examples" not in prompt
 
 
@@ -34,16 +35,31 @@ def test_prompt_with_examples():
 
 
 def test_categorize_returns_model_answer(monkeypatch):
-    sent = fake_ollama(monkeypatch, '{"category": "Theory"}')
-    assert categorizer.categorize("What is recursion?") == "Theory"
+    sent = fake_ollama(monkeypatch, '{"category": "Theory", "inappropriate": false}')
+    assert categorizer.categorize("What is recursion?") == {
+        "category": "Theory", "inappropriate": False
+    }
 
     request = sent[0]
     assert request["messages"][1] == {"role": "user", "content": "What is recursion?"}
     assert request["format"]["properties"]["category"]["enum"] == list(categorizer.CATEGORIES)
+    assert request["format"]["required"] == ["category", "inappropriate"]
     assert request["think"] is False
 
 
-@pytest.mark.parametrize("content", ['{"category": "Cooking"}', "not json", '["Theory"]', "{}"])
+def test_categorize_returns_inappropriate_flag(monkeypatch):
+    fake_ollama(monkeypatch, '{"category": "Feedback", "inappropriate": true}')
+    assert categorizer.categorize("You are useless") == {
+        "category": "Feedback", "inappropriate": True
+    }
+
+
+@pytest.mark.parametrize("content", [
+    '{"category": "Cooking", "inappropriate": false}',
+    '{"category": "Theory"}',
+    '{"category": "Theory", "inappropriate": "no"}',
+    "not json", '["Theory"]', "{}",
+])
 def test_categorize_rejects_bad_answers(monkeypatch, content):
     fake_ollama(monkeypatch, content)
     assert categorizer.categorize("What is recursion?") is None

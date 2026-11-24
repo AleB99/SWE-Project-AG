@@ -262,6 +262,36 @@ button.voted:hover {
   color: #fff;
 }
 
+/* Questions the AI flagged as inappropriate (presenter only) */
+.question-list li.flagged {
+  background-color: #fdecee;
+  border-left: 3px solid #b00020;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.flag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
+  background-color: #b00020;
+  color: #fff;
+}
+
+.category-filter button.filter-flagged {
+  color: #b00020;
+  border-color: #b00020;
+}
+
+.category-filter button.filter-flagged.selected {
+  background-color: #b00020;
+  color: #fff;
+}
+
 /* Compact rows, so more questions fit without scrolling */
 .question-list li {
   padding: 5px 0;

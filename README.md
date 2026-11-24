@@ -24,7 +24,7 @@ SWE-Project-AG/
 │   └── requirements.txt      # Python dependencies
 ├── categorizer/              # Standalone AI service (HTTP/JSON, no database)
 │   ├── app/
-│   │   ├── categorizer.py    # Prompt, categories & Ollama call
+│   │   ├── categorizer.py    # Prompt, categories, inappropriate flag & Ollama call
 │   │   └── main.py           # POST /categorize
 │   ├── data/questions.csv    # Labeled questions for evaluation
 │   ├── scripts/              # ask.py & evaluate.py
@@ -74,7 +74,7 @@ LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') docker compose up --build -
 |---|---|
 | `frontend` | nginx serving the built React app; forwards `/api` to the backend |
 | `backend` | FastAPI + SQLite database |
-| `categorizer` | Stateless FastAPI service that sorts questions into categories; the backend calls it over HTTP/JSON |
+| `categorizer` | Stateless FastAPI service that sorts questions into categories and flags inappropriate ones; the backend calls it over HTTP/JSON |
 | `ollama` | Local AI model server, only used by the categorizer |
 | `ollama-pull` | Downloads the model once, then exits |
 
@@ -141,12 +141,13 @@ The backend finds it at `http://localhost:8001`; set `CATEGORIZER_URL` to change
 | `GET` | `/sessions/{id}/questions` | List questions for a session (ordered by votes descending) |
 | `POST` | `/sessions/{id}/questions/{q_id}/vote` | Upvote a question |
 | `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark question as answered or reopen |
+| `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question and its votes (e.g. an inappropriate one) |
 
 ---
 
 ## AI Question Categories (US13)
 
-Questions are sorted into six categories (Theory, Exercises, Exam, Organization, Feedback, Other) by a local model running in [Ollama](https://ollama.com). The prompt and categories live in `categorizer/app/categorizer.py`.
+Questions are sorted into six categories (Theory, Exercises, Exam, Organization, Feedback, Other) by a local model running in [Ollama](https://ollama.com). In the same call the model also flags **inappropriate** questions (insults, harassment, hate, sexual content, threats, spam, private data). Flagged questions are highlighted only for the presenter, who can remove them; the flag never removes anything on its own. The prompt, categories and flag rules live in `categorizer/app/categorizer.py`.
 
 The categorizer is its own container with no database access. The backend sends it the question text and stores the answer:
 
@@ -154,7 +155,7 @@ The categorizer is its own container with no database access. The backend sends 
 POST /categorize
 {"text": "When is the exam?"}
 
-200 {"category": "Exam"}
+200 {"category": "Exam", "inappropriate": false}
 422 invalid request
 503 {"detail": "The AI model is unavailable"}
 ```
@@ -165,7 +166,7 @@ ollama pull qwen3:4b
 
 cd categorizer
 python scripts/ask.py "When is the exam?"   # try questions by hand
-python scripts/evaluate.py plain            # accuracy on the test split of data/questions.csv
+python scripts/evaluate.py plain            # accuracy and false flags on the test split of data/questions.csv
 ```
 
 `OLLAMA_URL` and `OLLAMA_MODEL` change the server and model (defaults: `http://localhost:11434`, `qwen3:4b`).

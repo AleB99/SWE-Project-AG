@@ -23,8 +23,10 @@ def fake_service(monkeypatch, body=None, error=None):
 
 
 def test_categorize_posts_json_and_returns_category(monkeypatch):
-    sent = fake_service(monkeypatch, '{"category": "Theory"}')
-    assert categorizer.categorize("What is recursion?") == "Theory"
+    sent = fake_service(monkeypatch, '{"category": "Theory", "inappropriate": true}')
+    assert categorizer.categorize("What is recursion?") == {
+        "category": "Theory", "inappropriate": True
+    }
 
     assert sent[0].full_url == f"{categorizer.CATEGORIZER_URL}/categorize"
     assert sent[0].get_method() == "POST"
@@ -32,7 +34,12 @@ def test_categorize_posts_json_and_returns_category(monkeypatch):
     assert json.loads(sent[0].data) == {"text": "What is recursion?"}
 
 
-@pytest.mark.parametrize("body", ["not json", '["Theory"]', "{}"])
+@pytest.mark.parametrize("body", [
+    "not json", '["Theory"]', "{}",
+    '{"category": "Theory"}',
+    '{"category": 5, "inappropriate": false}',
+    '{"category": "Theory", "inappropriate": "no"}',
+])
 def test_categorize_returns_none_on_bad_response(monkeypatch, body):
     fake_service(monkeypatch, body)
     assert categorizer.categorize("What is recursion?") is None

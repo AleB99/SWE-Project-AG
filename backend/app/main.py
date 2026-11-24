@@ -25,10 +25,10 @@ def delete_expired_events() -> int:
 
 
 def categorize_question(question_id: int, text: str) -> None:
-    """Ask the AI for a category and save it. Leaves it empty if the AI is unavailable."""
-    category = categorizer.categorize(text)
-    if category:
-        store.set_category(question_id, category)
+    """Ask the AI for a category and flag and save them. Leaves them empty if the AI is unavailable."""
+    result = categorizer.categorize(text)
+    if result:
+        store.set_category(question_id, result["category"], result["inappropriate"])
 
 
 def categorize_missing() -> int:
@@ -37,10 +37,10 @@ def categorize_missing() -> int:
     for question in store.uncategorized_questions():
         if stopping.is_set():
             break
-        category = categorizer.categorize(question.text)
-        if category is None:
+        result = categorizer.categorize(question.text)
+        if result is None:
             break  # AI still unavailable: try again next round
-        done += store.set_category(question.id, category)
+        done += store.set_category(question.id, result["category"], result["inappropriate"])
     return done
 
 
@@ -208,3 +208,11 @@ def mark_question_answered(
     session = get_session_or_404(session_id)
     get_question_or_404(session, question_id)
     return store.mark_question_answered(session_id, question_id, answered)
+
+
+@app.delete("/sessions/{session_id}/questions/{question_id}", status_code=204)
+def delete_question(session_id: int, question_id: int):
+    """Remove a question, e.g. one the AI flagged as inappropriate (US10)."""
+    get_session_or_404(session_id)
+    if not store.delete_question(session_id, question_id):
+        raise HTTPException(status_code=404, detail="Question not found")

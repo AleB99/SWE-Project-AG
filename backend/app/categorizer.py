@@ -1,4 +1,4 @@
-"""HTTP client for the categorizer service (US13).
+"""HTTP client for the categorizer service (US13, US10).
 
 Set CATEGORIZER_URL to use a different server.
 """
@@ -13,8 +13,9 @@ CATEGORIZER_URL = os.environ.get("CATEGORIZER_URL", "http://localhost:8001")
 TIMEOUT_SECONDS = 65
 
 
-def categorize(text: str) -> str | None:
-    """Return the question's category, or None if the service is unavailable."""
+def categorize(text: str) -> dict | None:
+    """Return {"category": ..., "inappropriate": True/False},
+    or None if the service is unavailable or answers badly."""
     request = urllib.request.Request(
         f"{CATEGORIZER_URL}/categorize",
         data=json.dumps({"text": text}).encode(),
@@ -22,6 +23,12 @@ def categorize(text: str) -> str | None:
     )
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            return json.load(response).get("category")
-    except (OSError, ValueError, AttributeError):  # HTTP errors are OSErrors too
+            answer = json.load(response)
+    except (OSError, ValueError):  # HTTP errors are OSErrors too
         return None
+    if not isinstance(answer, dict):
+        return None
+    category, inappropriate = answer.get("category"), answer.get("inappropriate")
+    if not isinstance(category, str) or not isinstance(inappropriate, bool):
+        return None
+    return {"category": category, "inappropriate": inappropriate}
