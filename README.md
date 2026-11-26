@@ -1,191 +1,113 @@
-# Live Q&A: Interactive Voting and Real-time Sessions
+# Live Q&A
 
-A real-time question-and-answer platform where presenters can create interactive sessions and participants can submit questions and upvote in real time.
+A live question-and-answer app for lectures. The presenter creates an event and shows a QR code; the audience joins from their phones, asks questions and upvotes them. A local AI model sorts every question into a category and flags inappropriate ones.
 
 ![Concept Map](documentation/concept-map.svg)
 
----
+## Features
 
-## Project Structure
+- **Presenter:** create events, show join code + QR code, see how many participants are online, filter questions by category, mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
+- **Participant:** join by code, QR code or link, ask questions, vote once per question, rejoin from the home page
+- **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an *inappropriate* flag that only the presenter sees
+- Everything updates live (every 2 seconds), no reload needed
+
+## Architecture
 
 ```text
-SWE-Project-AG/
-├── backend/
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── categorizer.py    # HTTP client for the categorizer service
-│   │   ├── database.py       # In-memory store & repository
-│   │   ├── main.py           # FastAPI endpoints & CORS
-│   │   └── models.py         # Pydantic models (Session, Question)
-│   ├── tests/
-│   │   ├── __init__.py
-│   │   └── test_api.py       # Automated API test suite
-│   ├── pytest.ini            # Pytest configuration
-│   └── requirements.txt      # Python dependencies
-├── categorizer/              # Standalone AI service (HTTP/JSON, no database)
-│   ├── app/
-│   │   ├── categorizer.py    # Prompt, categories, inappropriate flag & Ollama call
-│   │   └── main.py           # POST /categorize
-│   ├── data/questions.csv    # Labeled questions for evaluation
-│   ├── scripts/              # ask.py & evaluate.py
-│   ├── tests/
-│   └── Dockerfile
-├── frontend/
-│   ├── public/               # Static assets & icons
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── liveaskApi.js # API client for FastAPI backend
-│   │   ├── components/
-│   │   │   ├── CreateSession.jsx # Presenter session creator & QR code
-│   │   │   ├── Header.jsx        # Navigation and session badges
-│   │   │   ├── JoinSession.jsx   # Participant join form (URL & manual)
-│   │   │   ├── QuestionForm.jsx  # Question submission form
-│   │   │   ├── QuestionItem.jsx  # Individual question & vote actions
-│   │   │   └── QuestionList.jsx  # Filterable question feed
-│   │   ├── App.css           # Modern application styles
-│   │   ├── App.jsx           # Main orchestrator & live polling
-│   │   ├── index.css         # CSS reset & design tokens
-│   │   └── main.jsx          # React DOM entrypoint
-│   ├── index.html            # HTML shell
-│   ├── package.json          # Node scripts & dependencies
-│   └── vite.config.js        # Vite build & API proxy configuration
-├── documentation/            # Concept map, Definition of Done, glossary
-├── docker-compose.yml        # Runs everything in containers
-└── README.md
+browser ──▶ frontend ──/api──▶ backend ──HTTP/JSON──▶ categorizer ──▶ ollama
+            nginx + React       FastAPI + SQLite      FastAPI, no DB     qwen3:4b
 ```
 
----
-
-## Run with Docker
-
-Runs frontend, backend, the categorizer and the AI model in containers. Needs Docker with Compose (or Podman with `podman-compose`).
-
-```bash
-# Pass this computer's network address so phones can join via the QR code
-LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') docker compose up --build -d
-```
-
-- **Web App:** [http://localhost:8080](http://localhost:8080)
-- The first start downloads the AI model (~2.5 GB). The app works meanwhile; categories appear within a minute once the model is ready.
-- Events and questions are kept in the `liveqa-data` volume, the model in `ollama-models`.
-- Stop with `docker compose down` (add `-v` to also delete the data and the model).
-
-| Container | What it does |
+| Folder | What's inside |
 |---|---|
-| `frontend` | nginx serving the built React app; forwards `/api` to the backend |
-| `backend` | FastAPI + SQLite database |
-| `categorizer` | Stateless FastAPI service that sorts questions into categories and flags inappropriate ones; the backend calls it over HTTP/JSON |
-| `ollama` | Local AI model server, only used by the categorizer |
-| `ollama-pull` | Downloads the model once, then exits |
+| `frontend/` | React app. `src/pages/` has the three pages (Home, PresenterEvent, ParticipantEvent), `src/api.js` is the only file that calls the backend |
+| `backend/` | API and database. `app/main.py` endpoints, `app/database.py` all SQL, `app/categorizer.py` client for the categorizer |
+| `categorizer/` | AI microservice. `app/categorizer.py` holds the prompt, categories and flag rules |
+| `documentation/` | Concept map, [glossary](documentation/glossary.md), [Definition of Done](documentation/definition-of-done.md) |
 
----
+## Run it
 
-## Quick Start (development)
-
-### 1. Backend (FastAPI)
+Needs Podman with `podman-compose` (or Docker with `docker compose`). From the project root:
 
 ```bash
-cd backend
+LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
+```
 
-# Create & activate Python virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
+Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's network address in the QR code, so phones on the same Wi-Fi can join.
 
-# Install dependencies
+- **First start** downloads the AI model (~2.5 GB). The app works meanwhile; categories appear once the model is ready.
+- **After a reboot** the containers are stopped: run `podman-compose up -d` again.
+- **After changing code** run the full command again (`--build` rebuilds the images).
+- **Stop:** `podman-compose down`. Data is kept in volumes; `down -v` deletes all events and the model.
+- **The AI answers on the CPU:** a few seconds per question, 10-20 s for the first one while the model loads.
+
+## Development
+
+Without containers, with live reload. Run each part in its own terminal, starting from the project root. Needs Python 3.12+, Node 20+ and [Ollama](https://ollama.com) (`ollama pull qwen3:4b`).
+
+```bash
+# Backend: http://localhost:8000 (API docs at /docs)
+cd backend && python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Run backend development server
 uvicorn app.main:app --reload --port 8000
+
+# Categorizer: http://localhost:8001 (optional; without it questions just get no category)
+cd categorizer && ../backend/.venv/bin/uvicorn app.main:app --reload --port 8001
+
+# Frontend: http://localhost:5173
+cd frontend && npm install && npm run dev
 ```
 
-- **API URL:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
-- **Interactive OpenAPI/Swagger Docs:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+The dev setup uses its own database (`backend/liveqa.db`), separate from the Docker one.
 
-### 2. Frontend (React + Vite)
+| Variable | Used by | Default |
+|---|---|---|
+| `LIVEQA_DB_PATH` | backend | `backend/liveqa.db` |
+| `CATEGORIZER_URL` | backend | `http://localhost:8001` |
+| `OLLAMA_URL` / `OLLAMA_MODEL` | categorizer | `http://localhost:11434` / `qwen3:4b` |
+| `LIVEQA_PUBLIC_HOST` | frontend | auto-detected (dev), needed in Docker |
+
+## Tests
+
+Each line from the project root:
 
 ```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Run Vite dev server (proxies API requests to :8000)
-npm run dev
+cd backend && .venv/bin/pytest                        # API and database
+cd categorizer && ../backend/.venv/bin/pytest         # categorizer (fake model, no Ollama needed)
+cd frontend && npm run lint && npm run build
 ```
 
-- **Web App:** [http://localhost:5173](http://localhost:5173)
-
-### 3. Categorizer (optional, for AI categories)
+Try the real model:
 
 ```bash
 cd categorizer
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8001
+python3 scripts/ask.py "When is the exam?"    # category + flag for any question
+python3 scripts/evaluate.py plain             # accuracy on 336 labeled test questions (takes a while)
 ```
 
-The backend finds it at `http://localhost:8001`; set `CATEGORIZER_URL` to change that. Without it the app still works, and questions get their category once it is running.
+## API
 
----
+Backend (in Docker under `/api`, e.g. `http://localhost:8080/api/sessions`). In the code an event is still called a *session*.
 
-## API Overview
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Does |
 |---|---|---|
-| `POST` | `/sessions?title=...` | Create a new session with an auto-generated 6-character code |
-| `GET` | `/sessions` | List all sessions |
-| `GET` | `/sessions/{id}` | Get session details |
-| `GET` | `/join/{code}` | Join session by join code (case-insensitive) |
-| `POST` | `/sessions/{id}/questions?text=...` | Submit a question to a session |
-| `GET` | `/sessions/{id}/questions` | List questions for a session (ordered by votes descending); with `participant_id`, also counts that participant as online |
-| `GET` | `/sessions/{id}/participants` | Participants online now (seen in the last 10 s) |
-| `POST` | `/sessions/{id}/participants/{participant_id}/leave` | Sent when a participant page closes, so the count drops at once |
-| `POST` | `/sessions/{id}/questions/{q_id}/vote` | Upvote a question |
-| `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark question as answered or reopen |
-| `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question and its votes (e.g. an inappropriate one) |
+| `POST` | `/sessions?title=...` | Create an event (gets a 6-character join code) |
+| `GET` | `/sessions` · `/sessions/{id}` | List events / get one |
+| `GET` | `/join/{code}` | Find an event by join code |
+| `PATCH` | `/sessions/{id}/closed?closed=true` | Close or reopen |
+| `DELETE` | `/sessions/{id}` | Delete with all questions |
+| `POST` | `/sessions/{id}/questions?text=...` | Ask a question (AI category follows a few seconds later) |
+| `GET` | `/sessions/{id}/questions?participant_id=...` | Questions, most votes first; the ID marks your votes and counts you as online |
+| `POST` | `/sessions/{id}/questions/{q_id}/vote?participant_id=...` | Vote (409 if already voted) |
+| `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark answered or reopen |
+| `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question |
+| `GET` | `/sessions/{id}/participants` | `{"online": n}`, participants seen in the last 10 s |
+| `POST` | `/sessions/{id}/participants/{participant_id}/leave` | Sent when a participant page closes |
 
----
-
-## AI Question Categories (US13)
-
-Questions are sorted into six categories (Theory, Exercises, Exam, Organization, Feedback, Other) by a local model running in [Ollama](https://ollama.com). In the same call the model also flags **inappropriate** questions (insults, harassment, hate, sexual content, threats, spam, private data). Flagged questions are highlighted only for the presenter, who can remove them; the flag never removes anything on its own. The prompt, categories and flag rules live in `categorizer/app/categorizer.py`.
-
-The categorizer is its own container with no database access. The backend sends it the question text and stores the answer:
+Categorizer (only reachable by the backend):
 
 ```text
-POST /categorize
-{"text": "When is the exam?"}
-
+POST /categorize   {"text": "When is the exam?"}
 200 {"category": "Exam", "inappropriate": false}
-422 invalid request
-503 {"detail": "The AI model is unavailable"}
+422 invalid request · 503 AI model unavailable (the backend retries every minute)
 ```
-
-```bash
-sudo dnf install ollama && sudo systemctl enable --now ollama   # Fedora
-ollama pull qwen3:4b
-
-cd categorizer
-python scripts/ask.py "When is the exam?"   # try questions by hand
-python scripts/evaluate.py plain            # accuracy and false flags on the test split of data/questions.csv
-```
-
-`OLLAMA_URL` and `OLLAMA_MODEL` change the server and model (defaults: `http://localhost:11434`, `qwen3:4b`).
-
----
-
-## Testing & Quality
-
-- **Backend Tests:**
-  ```bash
-  cd backend && pytest tests
-  ```
-- **Categorizer Tests:**
-  ```bash
-  cd categorizer && pytest tests
-  ```
-- **Frontend Linting & Build:**
-  ```bash
-  cd frontend && npm run lint && npm run build
-  ```
