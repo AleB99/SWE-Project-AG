@@ -28,6 +28,18 @@ function ParticipantEvent() {
       .catch(() => setMessage("Event not found. Please check the code."));
   }, [code]);
 
+  // Tell the presenter's count when this page goes away: leaving, closing the
+  // tab, or navigating elsewhere (US18)
+  useEffect(() => {
+    if (!eventId) return;
+    const leave = () => api.leaveEvent(eventId, participantId);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [eventId, participantId]);
+
   // Re-check the event every 5 seconds so a close by the presenter shows up here
   useEffect(() => {
     if (!eventId) return;

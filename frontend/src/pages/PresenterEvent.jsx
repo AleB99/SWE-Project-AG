@@ -1,5 +1,5 @@
-// Presenter page for one event: QR code, questions, close/reopen, delete,
-// and removing (AI-flagged) questions
+// Presenter page for one event: QR code, participant count, questions,
+// close/reopen, delete, and removing (AI-flagged) questions
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
@@ -15,6 +15,8 @@ function PresenterEvent() {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [questions, reload] = useQuestions(event?.id);
+  const [participants, setParticipants] = useState(null);
+  const eventId = event?.id;
 
   useEffect(() => {
     api
@@ -22,6 +24,19 @@ function PresenterEvent() {
       .then(setEvent)
       .catch(() => setMessage("Event not found."));
   }, [id]);
+
+  // Refresh the audience size every 2 seconds, like the questions (US18)
+  useEffect(() => {
+    if (!eventId) return;
+    const load = () =>
+      api
+        .getParticipantCount(eventId)
+        .then(setParticipants)
+        .catch(() => {});
+    load();
+    const interval = setInterval(load, 2000);
+    return () => clearInterval(interval);
+  }, [eventId]);
 
   async function handleToggleAnswered(questionId, answered) {
     try {
@@ -88,7 +103,14 @@ function PresenterEvent() {
     <main className="layout">
       <div className="side">
         <section className="box">
-          <h2>{event.title}</h2>
+          <div className="box-header">
+            <h2>{event.title}</h2>
+            {participants && (
+              <div className="participant-count">
+                <strong>{participants.online}</strong> online
+              </div>
+            )}
+          </div>
           <p>
             Role: <strong>presenter</strong> | Status:{" "}
             <strong>{isClosed ? "closed" : "open"}</strong>

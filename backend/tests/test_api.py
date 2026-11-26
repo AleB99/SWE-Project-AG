@@ -350,3 +350,57 @@ def test_old_database_gets_flagged_column(tmp_path):
     question = SQLiteStore(path).get_questions(1)[0]
     assert question.category == "Other"
     assert question.flagged is False
+
+
+def test_participant_count():
+    s_id = client.post("/sessions?title=Audience").json()["id"]
+    count_url = f"/sessions/{s_id}/participants"
+    assert client.get(count_url).json() == {"online": 0}
+
+    # Participant pages refresh the question list with their ID
+    for participant in ["alice", "bob", "alice"]:
+        client.get(f"/sessions/{s_id}/questions?participant_id={participant}")
+    # The presenter's page refreshes without an ID and is not counted
+    client.get(f"/sessions/{s_id}/questions")
+    assert client.get(count_url).json() == {"online": 2}
+
+    # Other events are counted separately
+    other = client.post("/sessions?title=Other").json()["id"]
+    client.get(f"/sessions/{other}/questions?participant_id=carol")
+    assert client.get(count_url).json() == {"online": 2}
+    assert client.get(f"/sessions/{other}/participants").json() == {"online": 1}
+
+    assert client.get("/sessions/999/participants").status_code == 404
+
+
+def test_participants_go_offline_when_their_page_stops_refreshing():
+    s_id = client.post("/sessions?title=Audience").json()["id"]
+    client.get(f"/sessions/{s_id}/questions?participant_id=alice")
+
+    now = datetime.now(timezone.utc)
+    assert store.count_participants(s_id, now - timedelta(seconds=30)).online == 1
+    # Seen from a moment where alice's last refresh is too old
+    assert store.count_participants(s_id, now + timedelta(seconds=1)).online == 0
+
+
+def test_participants_are_deleted_with_their_event():
+    s_id = client.post("/sessions?title=Audience").json()["id"]
+    client.get(f"/sessions/{s_id}/questions?participant_id=alice")
+    client.delete(f"/sessions/{s_id}")
+    with sqlite3.connect(store.database_path) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM participants").fetchone()[0] == 0
+
+
+def test_participant_leaving_goes_offline_at_once():
+    s_id = client.post("/sessions?title=Audience").json()["id"]
+    for participant in ["alice", "bob"]:
+        client.get(f"/sessions/{s_id}/questions?participant_id={participant}")
+
+    assert client.post(f"/sessions/{s_id}/participants/alice/leave").status_code == 204
+    assert client.get(f"/sessions/{s_id}/participants").json() == {"online": 1}
+
+    # Coming back counts as online again
+    client.get(f"/sessions/{s_id}/questions?participant_id=alice")
+    assert client.get(f"/sessions/{s_id}/participants").json() == {"online": 2}
+
+    assert client.post("/sessions/999/participants/alice/leave").status_code == 404

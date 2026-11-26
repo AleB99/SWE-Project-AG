@@ -24,6 +24,7 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 |---|---|
 | **Question** | A message a Participant submits to an Event. It has a text, a number of votes, an answered flag and a Category. |
 | **Vote (Upvote)** | A Participant's signal that a Question is important. Each Participant can vote **once** per Question. |
+| **Participant Count** | Shown to the Presenter (US18): how many Participants are **online** (their event page is open). Updates live: leaving or closing the page counts at once; a page that vanishes silently (phone locked, lost connection) stops counting after 10 seconds. |
 | **Participant ID** | An anonymous random ID stored in the Participant's browser. It is used only to allow one vote per Question; it is not linked to a person. |
 | **Answered** | A Question the Presenter has marked as addressed. It can be reopened. |
 | **Ranking** | The order of the Question list: most votes first; Questions with the same votes keep their submission order (oldest first). |

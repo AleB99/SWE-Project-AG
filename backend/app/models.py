@@ -6,6 +6,11 @@ from pydantic import BaseModel, Field, computed_field
 
 # Closed events are deleted automatically this long after closing.
 CLOSED_EVENT_RETENTION = timedelta(days=7)
+# A participant counts as online if their page refreshed within this time (US18).
+# Participant pages refresh every 2 seconds, so this survives a few missed refreshes.
+# Leaving the page normally reports it right away; this only catches pages that
+# vanish silently (a phone locking, a lost connection).
+ONLINE_WINDOW = timedelta(seconds=10)
 
 
 class Question(BaseModel):
@@ -34,3 +39,9 @@ class Session(BaseModel):
     def deletes_at(self) -> datetime | None:
         """When a closed event will be deleted automatically."""
         return self.closed_at + CLOSED_EVENT_RETENTION if self.closed_at else None
+
+
+class ParticipantCount(BaseModel):
+    """How big the audience of an event is (US18)."""
+    # Participants whose page is open right now
+    online: int

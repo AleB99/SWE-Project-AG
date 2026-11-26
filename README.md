@@ -138,7 +138,9 @@ The backend finds it at `http://localhost:8001`; set `CATEGORIZER_URL` to change
 | `GET` | `/sessions/{id}` | Get session details |
 | `GET` | `/join/{code}` | Join session by join code (case-insensitive) |
 | `POST` | `/sessions/{id}/questions?text=...` | Submit a question to a session |
-| `GET` | `/sessions/{id}/questions` | List questions for a session (ordered by votes descending) |
+| `GET` | `/sessions/{id}/questions` | List questions for a session (ordered by votes descending); with `participant_id`, also counts that participant as online |
+| `GET` | `/sessions/{id}/participants` | Participants online now (seen in the last 10 s) |
+| `POST` | `/sessions/{id}/participants/{participant_id}/leave` | Sent when a participant page closes, so the count drops at once |
 | `POST` | `/sessions/{id}/questions/{q_id}/vote` | Upvote a question |
 | `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark question as answered or reopen |
 | `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question and its votes (e.g. an inappropriate one) |

@@ -5,12 +5,18 @@ import threading
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import categorizer
 from app.database import store
-from app.models import CLOSED_EVENT_RETENTION, Question, Session
+from app.models import (
+    CLOSED_EVENT_RETENTION,
+    ONLINE_WINDOW,
+    ParticipantCount,
+    Question,
+    Session,
+)
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
 CATCH_UP_INTERVAL_SECONDS = 60
@@ -174,11 +180,30 @@ def create_question(
 def get_questions(
     session_id: int,
     participant_id: str | None = Query(
-        None, max_length=64, description="Marks the questions this participant voted for"
+        None, max_length=64,
+        description="Marks the questions this participant voted for and counts them as online",
     ),
 ):
     get_session_or_404(session_id)
+    # Participant pages refresh this list every 2 seconds, which tells us who is online
+    if participant_id:
+        store.touch_participant(session_id, participant_id)
     return store.get_questions(session_id, participant_id)
+
+
+@app.get("/sessions/{session_id}/participants", response_model=ParticipantCount)
+def count_participants(session_id: int):
+    """How many participants have the event open right now (US18)."""
+    get_session_or_404(session_id)
+    online_since = datetime.now(timezone.utc) - ONLINE_WINDOW
+    return store.count_participants(session_id, online_since)
+
+
+@app.post("/sessions/{session_id}/participants/{participant_id}/leave", status_code=204)
+def leave_session(session_id: int, participant_id: str = Path(..., max_length=64)):
+    """Sent by a participant's page when it closes, so the count drops at once (US18)."""
+    get_session_or_404(session_id)
+    store.mark_participant_left(session_id, participant_id)
 
 
 # Vote & Answer Endpoints

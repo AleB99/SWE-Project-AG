@@ -6,7 +6,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.models import Question, Session
+from app.models import ParticipantCount, Question, Session
 
 
 # Set LIVEQA_DB_PATH to use a different database file (the tests do this).
@@ -47,6 +47,13 @@ class SQLiteStore:
                     answered INTEGER NOT NULL DEFAULT 0,
                     category TEXT,
                     flagged INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+                );
+                CREATE TABLE IF NOT EXISTS participants (
+                    session_id INTEGER NOT NULL,
+                    participant_id TEXT NOT NULL,
+                    last_seen TEXT NOT NULL,
+                    PRIMARY KEY (session_id, participant_id),
                     FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
                 );
                 CREATE TABLE IF NOT EXISTS votes (
@@ -208,6 +215,38 @@ class SQLiteStore:
                 (category, int(flagged), question_id),
             )
             return cursor.rowcount == 1
+
+    def touch_participant(self, session_id: int, participant_id: str) -> None:
+        """Remember that this participant has the event open right now."""
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO participants (session_id, participant_id, last_seen) VALUES (?, ?, ?)
+                ON CONFLICT (session_id, participant_id) DO UPDATE SET last_seen = excluded.last_seen
+                """,
+                (session_id, participant_id, now),
+            )
+
+    def mark_participant_left(self, session_id: int, participant_id: str) -> None:
+        """Count this participant as offline right away."""
+        with self._connect() as connection:
+            connection.execute(
+                "DELETE FROM participants WHERE session_id = ? AND participant_id = ?",
+                (session_id, participant_id),
+            )
+
+    def count_participants(self, session_id: int, online_since: datetime) -> ParticipantCount:
+        """Participants seen since `online_since`."""
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT COUNT(*) AS online FROM participants
+                WHERE last_seen >= ? AND session_id = ?
+                """,
+                (online_since.astimezone(timezone.utc).isoformat(), session_id),
+            ).fetchone()
+            return ParticipantCount(online=row["online"])
 
     def delete_question(self, session_id: int, question_id: int) -> bool:
         """Delete a question and its votes. Returns False if it didn't exist."""

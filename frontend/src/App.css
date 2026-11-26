@@ -262,6 +262,31 @@ button.voted:hover {
   color: #fff;
 }
 
+/* Title on the left, something small (e.g. the audience size) on the right */
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.box-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Audience size on the presenter page (US18) */
+.participant-count {
+  flex: none;
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.participant-count strong {
+  font-size: 22px;
+}
+
 /* Questions the AI flagged as inappropriate (presenter only) */
 .question-list li.flagged {
   background-color: #fdecee;
