@@ -18,12 +18,60 @@ browser ──▶ frontend ──/api──▶ backend ──HTTP/JSON──▶ 
             nginx + React       FastAPI + SQLite      FastAPI, no DB     qwen3:4b
 ```
 
-| Folder | What's inside |
-|---|---|
-| `frontend/` | React app. `src/pages/` has the three pages (Home, PresenterEvent, ParticipantEvent), `src/api.js` is the only file that calls the backend |
-| `backend/` | API and database. `app/main.py` endpoints, `app/database.py` all SQL, `app/categorizer.py` client for the categorizer |
-| `categorizer/` | AI microservice. `app/categorizer.py` holds the prompt, categories and flag rules |
-| `documentation/` | Concept map, [glossary](documentation/glossary.md), [Definition of Done](documentation/definition-of-done.md) |
+## Project structure
+
+```text
+SWE-Project-AG/
+├── docker-compose.yml          # runs all containers
+├── frontend/                   # React app, served by nginx in Docker
+│   ├── nginx.conf.template     # serves the app, forwards /api to the backend
+│   ├── vite.config.js          # dev server, forwards /api to :8000
+│   └── src/
+│       ├── App.jsx             # page routes
+│       ├── api.js              # every call to the backend
+│       ├── pages/
+│       │   ├── Home.jsx              # create / join, My Events, Joined Events
+│       │   ├── PresenterEvent.jsx    # QR code, online count, manage questions
+│       │   └── ParticipantEvent.jsx  # ask and vote
+│       ├── components/         # forms, QuestionList, EventShare (QR), MyEvents
+│       ├── useQuestions.js     # reloads questions every 2 s
+│       ├── participant.js      # anonymous browser ID (one vote per question)
+│       ├── myEvents.js         # events created in this browser
+│       ├── joinedEvents.js     # events joined in this browser
+│       └── categories.js       # category names, same as the categorizer
+├── backend/                    # FastAPI + SQLite
+│   ├── app/
+│   │   ├── main.py             # endpoints, background cleanup and AI catch-up
+│   │   ├── database.py         # all SQL and the tables below
+│   │   ├── models.py           # response shapes (Session, Question, ...)
+│   │   └── categorizer.py      # HTTP client for the categorizer service
+│   └── tests/                  # API tests with a fake AI
+├── categorizer/                # AI microservice, no database
+│   ├── app/
+│   │   ├── main.py             # POST /categorize
+│   │   └── categorizer.py      # prompt, categories, flag rules, Ollama call
+│   ├── scripts/                # ask.py (try questions), evaluate.py (accuracy)
+│   ├── data/questions.csv      # 1,116 labeled questions for evaluation
+│   └── tests/
+└── documentation/              # concept map, glossary, Definition of Done
+```
+
+## Database
+
+SQLite, one file (`/data/liveqa.db` in Docker, `backend/liveqa.db` in development). Created and upgraded automatically on startup by `backend/app/database.py`. Deleting an event deletes its questions, votes and participants (`ON DELETE CASCADE`).
+
+```text
+sessions ──1:n──▶ questions ──1:n──▶ votes
+    │
+    └─────1:n──▶ participants
+```
+
+| Table | Columns | Notes |
+|---|---|---|
+| `sessions` | `id` PK, `title`, `join_code` unique, `closed_at` | One row per event. `closed_at` is empty while open; closed events are deleted 7 days later |
+| `questions` | `id` PK, `session_id` FK, `text`, `votes`, `answered`, `category`, `flagged` | `category` and `flagged` are filled in by the AI a few seconds after asking |
+| `votes` | `question_id` FK + `participant_id` (together the PK) | The key makes a second vote by the same person impossible |
+| `participants` | `session_id` FK + `participant_id` (together the PK), `last_seen` | Updated on every refresh, online if seen in the last 10 s; deleted when the participant leaves |
 
 ## Run it
 
