@@ -8,7 +8,7 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 
 - **Presenter:** create events, show join code + QR code, see how many participants are online, filter questions by category, mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
 - **Participant:** join by code, QR code or link, ask questions, vote once per question, rejoin from the home page
-- **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an _inappropriate_ flag that only the presenter sees
+- **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an _inappropriate_ flag that only the presenter sees: insults, harassment, hate, sexual content, threats, spam, and sharing or asking for personal data (phone number, address, private social media, age, relationship). The flag never removes anything; the presenter decides
 - Everything updates live (every 2 seconds), no reload needed
 
 ## Services
@@ -29,12 +29,14 @@ Each service is its own container with its **own SQLite database** and talks to 
 
 | Container | Owns | Does |
 |---|---|---|
-| `gateway` | – | API gateway for browsers: routes each path to its service, blocks internal-only endpoints |
-| `frontend` | – | serves the React website |
+| `gateway` | – | nginx, the API gateway for browsers: routes each path to its service, blocks internal-only endpoints |
+| `frontend` | – | nginx serving the built React website (a second nginx, only for files) |
 | `event` | `events.db` | create, find by join code, close/reopen, delete events; deletes closed events after 7 days |
 | `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the categorizer |
 | `user` | `users.db` | who is online in which event (presenter's count); participants are anonymous |
 | `categorizer` | – | AI category + inappropriate flag for a question text |
+| `ollama` | `ollama-models` volume | runs the `qwen3:4b` model for the categorizer |
+| `ollama-pull` | – | one-time helper: downloads the model if missing, then exits (`Exited (0)` is normal) |
 
 ## Project structure
 
@@ -115,13 +117,22 @@ Needs Podman with `podman-compose` (or Docker with `docker compose`). From the p
 LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
 ```
 
-Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's network address in the QR code, so phones on the same Wi-Fi can join.
+Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's network address in the QR code, so phones on the same Wi-Fi can join at `http://<that address>:8080`.
 
 - **First start** downloads the AI model (~2.5 GB). The app works meanwhile; categories appear once the model is ready.
 - **After a reboot** the containers are stopped: run `podman-compose up -d` again.
 - **After changing code** run the full command again (`--build` rebuilds the images).
 - **Stop:** `podman-compose down`. Data is kept in volumes; `down -v` deletes all events and the model.
 - **The AI answers on the CPU:** a few seconds per question, 10-20 s for the first one while the model loads.
+- **Phones can't connect?** Public or university Wi-Fi often blocks devices from reaching each other. Use a phone hotspot (then run the command again so the QR code gets the new address) or Tailscale (`http://<tailscale-ip>:8080`).
+
+**Where the data is.** Each database lives in a volume, so it survives rebuilds; only `podman-compose down -v` deletes it. With rootless Podman the files are plain SQLite files you can open in any SQLite viewer (read-only while the app runs):
+
+```text
+~/.local/share/containers/storage/volumes/swe-project-ag_event-data/_data/events.db
+~/.local/share/containers/storage/volumes/swe-project-ag_question-data/_data/questions.db
+~/.local/share/containers/storage/volumes/swe-project-ag_user-data/_data/users.db
+```
 
 ## Deploy each container
 
@@ -193,6 +204,8 @@ Each line from the project root. Every service fakes the others, so no other ser
 for s in event-service question-service user-service categorizer; do (cd backend/$s && ../../.venv/bin/pytest -q); done
 cd frontend && npm run lint && npm run build
 ```
+
+Try one service by hand: start it alone (see Development) and open its `/docs` page, e.g. http://localhost:8002/docs for the question service; services it needs but can't reach answer 503. Stop a container while the app runs (`podman stop swe-project-ag_event_1`) to see the others cope and recover.
 
 Try the real model:
 
