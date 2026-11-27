@@ -32,9 +32,9 @@ server {
         proxy_pass $question_service;
     }
 
-    # /api/sessions/{id}/participants... and /api/users/... -> user service.
+    # /api/sessions/{id}/participants... -> user service.
     # Its only DELETE (remove an event's participants) is internal too.
-    location ~ ^/api/(sessions/\d+/participants(/|$)|users/) {
+    location ~ ^/api/sessions/\d+/participants(/|$) {
         if ($request_method = DELETE) {
             return 403;
         }

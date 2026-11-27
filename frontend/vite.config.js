@@ -49,7 +49,7 @@ export default defineConfig({
         target: 'http://127.0.0.1:8002', // question service
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
-      '^/api/(sessions/\\d+/participants|users/)': {
+      '^/api/sessions/\\d+/participants': {
         target: 'http://127.0.0.1:8003', // user service
         rewrite: (path) => path.replace(/^\/api/, ''),
       },

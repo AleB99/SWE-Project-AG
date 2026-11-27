@@ -33,7 +33,7 @@ Each service is its own container with its **own SQLite database** and talks to 
 | `frontend` | – | serves the React website |
 | `event` | `events.db` | create, find by join code, close/reopen, delete events; deletes closed events after 7 days |
 | `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the categorizer |
-| `user` | `users.db` | anonymous users and who is online in which event (presenter's count) |
+| `user` | `users.db` | who is online in which event (presenter's count); participants are anonymous |
 | `categorizer` | – | AI category + inappropriate flag for a question text |
 
 ## Project structure
@@ -55,7 +55,7 @@ SWE-Project-AG/
 │       │   └── ParticipantEvent.jsx  # ask, vote, "I'm online" every 2 s
 │       ├── components/         # forms, QuestionList, EventShare (QR), MyEvents
 │       ├── useQuestions.js     # reloads questions every 2 s
-│       ├── participant.js      # anonymous browser ID = user ID
+│       ├── participant.js      # anonymous browser ID (votes, online count)
 │       ├── myEvents.js         # events created in this browser
 │       ├── joinedEvents.js     # events joined in this browser
 │       └── categories.js       # category names, same as the categorizer
@@ -74,7 +74,7 @@ SWE-Project-AG/
 │   ├── user-service/           # FastAPI + users.db
 │   │   └── app/
 │   │       ├── main.py         # endpoints, orphan cleanup
-│   │       ├── database.py     # users + participants tables
+│   │       ├── database.py     # participants table
 │   │       └── events.py       # client for the event service
 │   └── categorizer/            # AI microservice, no database
 │       ├── app/
@@ -93,20 +93,19 @@ Three SQLite files, one per service (in Docker: `/data/<name>.db` on the volumes
 
 ```text
 events.db                questions.db                       users.db
-sessions                 questions ──1:n──▶ votes           users ──1:n──▶ participants
-   ▲                        │ session_id                                    │ session_id
-   └────────── by ID only ──┴────────────────────────────────────────────────┘
+sessions                 questions ──1:n──▶ votes           participants
+   ▲                        │ session_id                    │ session_id
+   └────────── by ID only ──┴───────────────────────────────┘
 ```
 
-Inside one database there are real foreign keys (`votes → questions`, `participants → users`). Between databases there are only IDs: `session_id` points to an event in another service. So when an event is deleted, the event service tells the question and user services to delete its data; if that message gets lost, they find and remove leftovers themselves within an hour.
+Inside one database there are real foreign keys (`votes → questions`). Between databases there are only IDs: `session_id` points to an event in another service. So when an event is deleted, the event service tells the question and user services to delete its data; if that message gets lost, they find and remove leftovers themselves within an hour.
 
 | Database | Table | Columns | Notes |
 |---|---|---|---|
 | `events.db` | `sessions` | `id` PK, `title`, `join_code` unique, `closed_at` | One row per event. `closed_at` is empty while open; closed events are deleted 7 days later |
 | `questions.db` | `questions` | `id` PK, `session_id`, `text`, `votes`, `answered`, `category`, `flagged` | `category` and `flagged` are filled in by the AI a few seconds after asking |
 | `questions.db` | `votes` | `question_id` FK + `participant_id` (together the PK) | The key makes a second vote by the same person impossible |
-| `users.db` | `users` | `id` PK, `created_at`, `last_seen` | One row per browser (anonymous ID made by the browser); created on its first visit to an event |
-| `users.db` | `participants` | `session_id` + `user_id` FK (together the PK), `last_seen` | Online if seen in the last 10 s; deleted when the user leaves the event |
+| `users.db` | `participants` | `session_id` + `participant_id` (together the PK), `last_seen` | One row per browser per event; online if seen in the last 10 s; deleted when the participant leaves |
 
 ## Run it
 
@@ -220,10 +219,9 @@ All through the gateway under `/api` (e.g. `http://localhost:8080/api/sessions`)
 | question | `POST` | `/sessions/{id}/questions/{q_id}/vote?participant_id=...` | Vote (409 if already voted) |
 | question | `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark answered or reopen |
 | question | `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question |
-| user | `PUT` | `/sessions/{id}/participants/{user_id}` | "I'm online", sent every 2 s by a participant page |
-| user | `POST` | `/sessions/{id}/participants/{user_id}/leave` | Sent when a participant page closes |
+| user | `PUT` | `/sessions/{id}/participants/{participant_id}` | "I'm online", sent every 2 s by a participant page |
+| user | `POST` | `/sessions/{id}/participants/{participant_id}/leave` | Sent when a participant page closes |
 | user | `GET` | `/sessions/{id}/participants` | `{"online": n}`, participants seen in the last 10 s |
-| user | `GET` | `/users/{user_id}` | An anonymous user (`id`, `created_at`, `last_seen`) |
 
 Internal only (the gateway answers 403): `DELETE /sessions/{id}/questions` and `DELETE /sessions/{id}/participants`, called by the event service when an event is deleted.
 

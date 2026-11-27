@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from pydantic import BaseModel
 
@@ -9,14 +9,6 @@ from pydantic import BaseModel
 # Leaving the page normally reports it right away; this only catches pages that
 # vanish silently (a phone locking, a lost connection).
 ONLINE_WINDOW = timedelta(seconds=10)
-
-
-class User(BaseModel):
-    """An anonymous user: one browser. The ID is made up by the browser itself."""
-
-    id: str
-    created_at: datetime
-    last_seen: datetime
 
 
 class ParticipantCount(BaseModel):
