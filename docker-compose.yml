@@ -57,9 +57,11 @@ services:
       timeout: 5s
     restart: unless-stopped
 
-  # The local AI model server (only used by the categorizer)
+  # The local AI model server (only used by the categorizer).
+  # Pinned to a tested release, so every install runs the same Ollama;
+  # change both image lines together to upgrade.
   ollama:
-    image: docker.io/ollama/ollama:latest
+    image: docker.io/ollama/ollama:0.40.16
     volumes:
       - ollama-models:/root/.ollama
     healthcheck:
@@ -71,7 +73,7 @@ services:
 
   # Downloads the model once (~2.5 GB); later starts find it in the volume and finish quickly
   ollama-pull:
-    image: docker.io/ollama/ollama:latest
+    image: docker.io/ollama/ollama:0.40.16
     environment:
       OLLAMA_HOST: http://ollama:11434
     entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:4b}"]
