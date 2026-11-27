@@ -14,18 +14,23 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 ## Services
 
 ```text
-browser ─▶ frontend (nginx = website + API gateway, port 8080)
+browser ─▶ gateway (nginx, port 8080, the only public container)
              ├─ /api/sessions/{id}/questions…     ─▶ question ──▶ categorizer ──▶ ollama
              ├─ /api/sessions/{id}/participants…  ─▶ user
-             └─ /api/… (events, join codes)       ─▶ event
+             ├─ /api/… (events, join codes)       ─▶ event
+             └─ everything else (the website)     ─▶ frontend (nginx, static files)
+
+services call each other directly, never through the gateway:
            question, user ──"does the event exist / is it open?"──▶ event
            event ──"event deleted, remove its data"──▶ question, user
 ```
 
 Each service is its own container with its **own SQLite database** and talks to the others only over HTTP/JSON.
 
-| Service | Owns | Does |
+| Container | Owns | Does |
 |---|---|---|
+| `gateway` | – | API gateway for browsers: routes each path to its service, blocks internal-only endpoints |
+| `frontend` | – | serves the React website |
 | `event` | `events.db` | create, find by join code, close/reopen, delete events; deletes closed events after 7 days |
 | `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the categorizer |
 | `user` | `users.db` | anonymous users and who is online in which event (presenter's count) |
@@ -36,8 +41,10 @@ Each service is its own container with its **own SQLite database** and talks to 
 ```text
 SWE-Project-AG/
 ├── docker-compose.yml          # runs all containers
-├── frontend/                   # React app, served by nginx in Docker
-│   ├── nginx.conf.template     # API gateway: sends each /api path to its service
+├── gateway/                    # nginx API gateway, the only public container
+│   └── nginx.conf.template     # sends each /api path to its service, the rest to frontend
+├── frontend/                   # React app, served by its own nginx in Docker
+│   ├── nginx.conf.template     # serves the built website (no API routing)
 │   ├── vite.config.js          # dev server, same routing as the gateway
 │   └── src/
 │       ├── App.jsx             # page routes
@@ -122,7 +129,8 @@ Every service is its own image and starts on its own, on any host. If a service 
 
 | Image | Port | Settings (`-e`, defaults are the Compose names) | Talks to | Without them… |
 |---|---|---|---|---|
-| `liveqa-frontend` | 80 | `EVENT_URL`, `QUESTION_URL`, `USER_URL`, `LIVEQA_PUBLIC_HOST` | event, question, user | serves the app; `/api` answers 502 |
+| `liveqa-gateway` | 80 | `FRONTEND_URL`, `EVENT_URL`, `QUESTION_URL`, `USER_URL` | frontend, event, question, user | starts anyway; that path answers 502/504 |
+| `liveqa-frontend` | 80 | `LIVEQA_PUBLIC_HOST` | – | – |
 | `liveqa-event` | 8000 | `QUESTION_SERVICE_URL`, `USER_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | question, user | works; their leftovers are cleaned up later |
 | `liveqa-question` | 8000 | `EVENT_SERVICE_URL`, `CATEGORIZER_URL`, `LIVEQA_DB_PATH`; volume on `/data` | event, categorizer | 503 without event; no category without categorizer (filled in later) |
 | `liveqa-user` | 8000 | `EVENT_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | event | 503 for new participants |
@@ -135,6 +143,7 @@ All except Ollama have `GET /health`. Build the images (or `podman-compose build
 for s in event question user; do podman build -t liveqa-$s $s-service; done
 podman build -t liveqa-categorizer categorizer
 podman build -t liveqa-frontend frontend
+podman build -t liveqa-gateway gateway
 
 podman run -d --name ollama -p 11434:11434 -v ollama-models:/root/.ollama docker.io/ollama/ollama:0.40.16
 podman exec ollama ollama pull qwen3:4b        # once, ~2.5 GB
@@ -144,11 +153,12 @@ podman run -d -p 8000:8000 -v event-data:/data \
 podman run -d -p 8002:8000 -v question-data:/data \
   -e EVENT_SERVICE_URL=http://<event-host>:8000 -e CATEGORIZER_URL=http://<categorizer-host>:8001 liveqa-question
 podman run -d -p 8003:8000 -v user-data:/data -e EVENT_SERVICE_URL=http://<event-host>:8000 liveqa-user
-podman run -d -p 8080:80 -e EVENT_URL=http://<event-host>:8000 \
-  -e QUESTION_URL=http://<question-host>:8002 -e USER_URL=http://<user-host>:8003 liveqa-frontend
+podman run -d -p 8081:80 -e LIVEQA_PUBLIC_HOST=<public-host> liveqa-frontend
+podman run -d -p 8080:80 -e FRONTEND_URL=http://<frontend-host>:8081 -e EVENT_URL=http://<event-host>:8000 \
+  -e QUESTION_URL=http://<question-host>:8002 -e USER_URL=http://<user-host>:8003 liveqa-gateway
 ```
 
-Only the frontend needs to be public; the others only have to be reachable by the services that call them.
+Only the gateway needs to be public; the others only have to be reachable by whoever calls them (the gateway, or another service).
 
 ## Development
 

@@ -9,7 +9,7 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 | Term | Meaning |
 |---|---|
 | **Service** | One part of the backend in its own container with its own database, talking to the others only over HTTP/JSON: **event service** (events), **question service** (questions and votes), **user service** (users and who is online), and the **Categorizer**. |
-| **API Gateway** | nginx in the frontend container: the single entry point (port 8080). It sends every `/api/...` request to the right service by its path and blocks internal-only endpoints. |
+| **API Gateway** | Its own nginx container (`gateway/`), the single entry point for browsers (port 8080). It sends every `/api/...` request to the right service by its path, everything else to the frontend container, and blocks internal-only endpoints. Services never use it: they call each other directly. |
 
 ## Event Management
 

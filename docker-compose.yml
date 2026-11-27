@@ -8,21 +8,35 @@
 # container" in the README for its settings.
 
 services:
-  # Website + API gateway: the only container reachable from outside
-  frontend:
-    build: ./frontend
-    image: liveqa-frontend
+  # API gateway (nginx): the only container reachable from outside. Only for calls
+  # from browsers; the services below call each other directly by name.
+  gateway:
+    build: ./gateway
+    image: liveqa-gateway
     ports:
       - "8080:80"
     environment:
+      FRONTEND_URL: http://frontend:80
       EVENT_URL: http://event:8000
       QUESTION_URL: http://question:8000
       USER_URL: http://user:8000
-      LIVEQA_PUBLIC_HOST: ${LIVEQA_PUBLIC_HOST:-}
     depends_on:
+      - frontend
       - event
       - question
       - user
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+    restart: unless-stopped
+
+  # The website (React app served by nginx); reached through the gateway
+  frontend:
+    build: ./frontend
+    image: liveqa-frontend
+    environment:
+      LIVEQA_PUBLIC_HOST: ${LIVEQA_PUBLIC_HOST:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
       interval: 30s
