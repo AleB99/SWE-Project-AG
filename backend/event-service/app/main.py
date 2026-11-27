@@ -94,5 +94,5 @@ def set_session_closed(
 def delete_session(session_id: int, background_tasks: BackgroundTasks):
     if not store.delete_session(session_id):
         raise HTTPException(status_code=404, detail="Session not found")
-    # After the response: the question and user services delete the event's data
+    # After the response: the question service deletes the event's questions
     background_tasks.add_task(notify.event_deleted, session_id)

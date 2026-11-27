@@ -5,12 +5,10 @@ WORKDIR /app
 # Settings, all overridable with -e when the container is started:
 #   LIVEQA_DB_PATH        SQLite file (mount a volume on /data to keep it)
 #   QUESTION_SERVICE_URL  told when an event is deleted
-#   USER_SERVICE_URL      told when an event is deleted
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     LIVEQA_DB_PATH=/data/events.db \
-    QUESTION_SERVICE_URL=http://question:8000 \
-    USER_SERVICE_URL=http://user:8000
+    QUESTION_SERVICE_URL=http://question:8000
 VOLUME /data
 
 COPY requirements.txt .

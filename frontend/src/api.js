@@ -18,17 +18,6 @@ export const api = {
   setClosed: (id, closed) =>
     request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
   joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`),
-  getParticipantCount: (eventId) => request(`/sessions/${eventId}/participants`),
-  // "I'm here": sent every 2 seconds by a participant's page (user service)
-  heartbeat: (eventId, participantId) =>
-    request(`/sessions/${eventId}/participants/${encodeURIComponent(participantId)}`, {
-      method: "PUT",
-    }),
-  // Uses sendBeacon, which still gets sent while the page is closing
-  leaveEvent: (eventId, participantId) =>
-    navigator.sendBeacon(
-      `/api/sessions/${eventId}/participants/${encodeURIComponent(participantId)}/leave`
-    ),
   getQuestions: (eventId, participantId) =>
     request(
       `/sessions/${eventId}/questions` +

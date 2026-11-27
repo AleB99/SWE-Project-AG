@@ -7,9 +7,8 @@ server {
     set $frontend ${FRONTEND_URL};
     set $event_service ${EVENT_URL};
     set $question_service ${QUESTION_URL};
-    set $user_service ${USER_URL};
 
-    # Deleting all of an event's questions/participants is internal (event service only)
+    # Deleting all of an event's questions is internal (event service only)
     location ~ ^/api/sessions/\d+/questions$ {
         if ($request_method = DELETE) {
             return 403;
@@ -21,14 +20,6 @@ server {
     location ~ ^/api/sessions/\d+/questions/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $question_service;
-    }
-
-    location ~ ^/api/sessions/\d+/participants(/|$) {
-        if ($request_method = DELETE) {
-            return 403;
-        }
-        rewrite ^/api/(.*)$ /$1 break;
-        proxy_pass $user_service;
     }
 
     location /api/ {

@@ -19,12 +19,10 @@ services:
       FRONTEND_URL: http://frontend:80
       EVENT_URL: http://event:8000
       QUESTION_URL: http://question:8000
-      USER_URL: http://user:8000
     depends_on:
       - frontend
       - event
       - question
-      - user
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
       interval: 30s
@@ -43,14 +41,13 @@ services:
       timeout: 5s
     restart: unless-stopped
 
-  # Events and join codes; tells question + user when an event is deleted
+  # Events and join codes; tells question when an event is deleted
   event:
     build: ./backend/event-service
     image: liveqa-event
     environment:
       LIVEQA_DB_PATH: /data/events.db
       QUESTION_SERVICE_URL: http://question:8000
-      USER_SERVICE_URL: http://user:8000
     volumes:
       - event-data:/data
     healthcheck:
@@ -73,21 +70,6 @@ services:
     # get their category within a minute once the model is ready
     depends_on:
       - categorizer
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
-      interval: 30s
-      timeout: 5s
-    restart: unless-stopped
-
-  # Anonymous users and who is online; asks event (does it exist?)
-  user:
-    build: ./backend/user-service
-    image: liveqa-user
-    environment:
-      LIVEQA_DB_PATH: /data/users.db
-      EVENT_SERVICE_URL: http://event:8000
-    volumes:
-      - user-data:/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
       interval: 30s
@@ -138,5 +120,4 @@ services:
 volumes:
   event-data:
   question-data:
-  user-data:
   ollama-models:

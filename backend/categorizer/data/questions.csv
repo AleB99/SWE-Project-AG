@@ -1,1117 +1,337 @@
-text,category,split
-Will we get partial points for pseudocode in the exam?,Exam,test
-Can we bring our own laptop to the exam?,Exam,train
-What is eventual consistency?,Theory,test
-Is the project kickoff next week?,Organization,test
-Can we use external libraries in the project?,Organization,test
-when is the deadline again,Organization,test
-Puoi fare un altro esempio di limite?,Exercises,train
-do we need to know this for the exam,Exam,train
-The room is too cold,Feedback,test
-Do we need to memorize the Krebs cycle for the exam?,Exam,train
-What's an event loop?,Theory,test
-The Q&A at the end is really useful,Feedback,train
-Dove carichiamo i compiti?,Organization,test
-How many coding exercises are in the exam?,Exam,train
-When will the project groups be announced?,Organization,test
-Why does entropy always increase in an isolated system?,Theory,train
-what is a pointer to a pointer,Theory,train
-How do I stop procrastinating?,Other,test
-Can you show how to use map and filter in the exercise?,Exercises,train
-How does a compiler turn code into machine code?,Theory,train
-Is the lab mandatory?,Organization,test
-What does idempotent mean?,Theory,train
-Sei su GitHub?,Other,train
-Come si implementa una pila nell'esercizio?,Exercises,test
-Where can I find the course syllabus?,Organization,test
-Is the lab exam separate from the theory exam?,Exam,train
-How many exam sessions are there per year?,Exam,train
-How many exercises like today's will be on the test?,Exam,train
-Can you explain with more examples next time?,Feedback,train
-Do you have more practice questions on supply and demand graphs?,Exercises,train
-Who made this app?,Other,train
-hey,Other,train
-Will the chemistry exam include balancing equations?,Exam,train
-Is the earth flat?,Other,train
-Can you do one more example of a JOIN with three tables?,Exercises,train
-Will there be a debugging question in the exam?,Exam,train
-Can you face the audience when you talk?,Feedback,train
-Can I park my bike inside?,Other,test
-How does photosynthesis work?,Theory,test
-Please post the questions you answered for those online,Feedback,train
-How do I resolve the merge conflict in the git exercise?,Exercises,train
-How do I write the pseudocode for selection sort?,Exercises,train
-Will the oral exam be in person or online?,Exam,train
-"In exercise 6, should the function return a list or print the values?",Exercises,train
-The stream is lagging a lot,Feedback,test
-Cos'è un puntatore?,Theory,train
-Quando esce il prossimo compito?,Organization,train
-Puoi scrivere più grande?,Feedback,test
-is there class next week,Organization,train
-What is technical debt?,Theory,train
-I can't keep up with taking notes,Feedback,test
-What does the JVM actually do?,Theory,test
-"The heating is off, it's freezing",Feedback,train
-Vai troppo veloce,Feedback,train
-Do we get partial credit if the code doesn't compile?,Exam,train
-Can you use the microphone for the questions from the audience?,Feedback,train
-What's your favorite book?,Other,train
-When do we get the assignment for next week?,Organization,train
-"In the exercise on threads, why do I get different output every time?",Exercises,train
-What is the difference between a list and a tuple in Python?,Theory,train
-Ci sarà una simulazione d'esame?,Exam,train
-cant hear anything,Feedback,train
-What is an enum and when is it useful?,Theory,train
-Why is the determinant zero for a singular matrix?,Theory,train
-I think there's a typo on the slide,Feedback,train
-I didn't understand anything in the last 10 minutes,Feedback,train
-"In exercise 7, how do I override toString?",Exercises,train
-Is the textbook mandatory?,Organization,train
-Can we see the schedule for the rest of the semester?,Organization,train
-can we do another example like the last one,Exercises,train
-Will the problem sets be posted online?,Organization,train
-What is a coroutine?,Theory,test
-Does anyone know a good pizza place nearby?,Other,train
-How should we split the work in the group exercise?,Exercises,train
-What is opportunity cost?,Theory,test
-Puoi fare un altro esempio di ciclo for?,Exercises,train
-Is the exam on the whole program or only the second half?,Exam,train
-How do I find the eigenvalues in exercise 3?,Exercises,test
-Will there be office hours during the exam period?,Organization,train
-Could you explain that again with less jargon?,Feedback,test
-How does a transistor work?,Theory,test
-What is the grading scale for the project?,Exam,test
-When will the exam results be published?,Exam,train
-Where did you get your shirt?,Other,test
-Puoi rispiegare il teorema di Pitagora?,Theory,train
-Will the exam include a question on recursion like today?,Exam,train
-How do I implement the binary tree insertion from the worksheet?,Exercises,train
-Is the elevator broken again?,Other,train
-Is there a mailing list for the course?,Organization,test
-How do I implement the observer pattern in the homework?,Exercises,test
-Can you increase the font size in the IDE?,Feedback,train
-Should I buy the new iPhone?,Other,train
-What is SQL injection?,Theory,train
-How do I calculate the confidence interval in problem 6?,Exercises,train
-Fa troppo caldo in aula,Feedback,train
-Could you speak a bit louder please?,Feedback,test
-When is the field trip?,Organization,train
-How many questions will the exam have?,Exam,train
-Can we see our corrected exam?,Exam,train
-How do I solve the differential equation from the homework?,Exercises,train
-When is the project presentation?,Organization,train
-The laser pointer is hard to see,Feedback,train
-What does it mean for a matrix to be orthogonal?,Theory,test
-mic is off,Feedback,train
-Come si risolve l'integrale dell'esercizio 5?,Exercises,test
-Could we have a short break?,Feedback,train
-Can we use the Python documentation during the exam?,Exam,test
-What is a stored procedure?,Theory,train
-Do I need to know the time complexity of every algorithm for the exam?,Exam,test
-Can you show an example output for the exercise so we can check?,Exercises,train
-Will the exam ask us to draw UML diagrams?,Exam,train
-What is tail recursion?,Theory,test
-Dove trovo il codice della lezione di oggi?,Organization,train
-What is a merge conflict and why does it happen?,Theory,train
-can you redo the last example on the board,Exercises,train
-We can't hear you in the back,Feedback,test
-Will the exam include questions on the React part?,Exam,train
-In che aula è il laboratorio?,Organization,train
-Which company would you recommend working for?,Other,train
-this app is cool,Other,train
-Which room is the lab in?,Organization,train
-Is anyone selling tickets for the concert?,Other,train
-Thanks for staying after class to answer questions,Feedback,test
-Is the gym open on Sundays?,Other,train
-Why does my answer to exercise 1 differ from the solution sheet?,Exercises,train
-What IDE should we use for the course?,Organization,train
-How do I implement the anagram check from the worksheet?,Exercises,train
-The IDE window is too small on the projector,Feedback,train
-What is the difference between mass and weight?,Theory,test
-"The lecture notes are really helpful, thank you",Feedback,train
-Where is the review session?,Organization,train
-What is a regular expression actually matching?,Theory,train
-Can the deadline be moved because of the other exam?,Organization,test
-Will the exam questions be similar to the homework?,Exam,test
-How is the lab report graded?,Exam,test
-Is it true that you worked at Google?,Other,test
-Will we have to write code on paper in the exam?,Exam,test
-Will the exam test theory or mostly coding?,Exam,train
-Come scrivo la query SQL dell'esercizio 4?,Exercises,train
-Can we go through the homework on sorting algorithms together?,Exercises,test
-What is the difference between agile and waterfall?,Theory,test
-How does a binary search tree stay balanced?,Theory,train
-Do you recommend any YouTube channels?,Other,test
-What time is the assignment due?,Organization,test
-How long should the presentation be?,Organization,train
-Grazie per gli esempi!,Feedback,train
-What's the best keyboard for programmers?,Other,train
-Is there a printed copy of the notes?,Organization,train
-What happens in memory when we create a new object?,Theory,test
-The noise from the hallway is very loud,Feedback,test
-The projector is very blurry,Feedback,train
-Can we do one more conditional probability example?,Exercises,train
-Will the physics exam include formulas or do we need to memorize them?,Exam,train
-What's LeetCode and is it useful?,Other,train
-Is the exam harder than the practice test?,Exam,test
-Can you open the window please?,Feedback,test
-why do we need hash maps if we have arrays,Theory,train
-Chi ha vinto la partita ieri?,Other,test
-did the deadline move,Organization,train
-Are we allowed to bring a cheat sheet to the exam?,Exam,train
-Where are you from?,Other,train
-Quando sono gli orari di ricevimento?,Organization,train
-The pace was better than last week,Feedback,test
-Why does the central limit theorem work?,Theory,train
-Quando sarà la prossima lezione?,Organization,test
-Are we having class on Friday?,Organization,train
-test,Other,test
-What score do I need to pass the course?,Exam,train
-"You're typing too fast, I can't follow the code",Feedback,test
-What's your favorite programming language?,Other,test
-Can you show how to invert the 3x3 matrix in exercise 4?,Exercises,train
-where do i find the solutions to the practice problems,Exercises,train
-Can you write the formula again?,Feedback,train
-Can we see the full solution for the series exercise?,Exercises,train
-How do I find the maximum in an array without using max()?,Exercises,train
-Please leave the code on screen a bit longer,Feedback,test
-What is the difference between unit testing and integration testing?,Theory,train
-is git on the exam,Exam,train
-Can you show an example of a LEFT JOIN with NULL values?,Exercises,test
-Can you repeat the question that was asked?,Feedback,train
-Why do we close files after opening them?,Theory,test
-"I got 42 for exercise 2, is that right?",Exercises,train
-Tabs or spaces?,Other,train
-How do I set up the virtual environment for the exercise?,Exercises,test
-Ci sono altri esercizi sulla ricorsione?,Exercises,train
-"Thanks, the live coding really helped",Feedback,test
-What's the difference between P and NP?,Theory,train
-Are there questions on the exam about the project we did?,Exam,test
-Please wait a bit before changing slides,Feedback,train
-The recording from last week has no sound,Feedback,train
-What is the purpose of a constructor?,Theory,train
-Is the deadline at midnight or at the start of the lecture?,Organization,train
-Can we use a different programming language for the project?,Organization,train
-What is a vector space?,Theory,train
-Should I get a job or do a master's?,Other,train
-Il microfono non funziona,Feedback,test
-What is the difference between a stack and a queue?,Theory,train
-What is the difference between a compiler error and a runtime error?,Theory,train
-Who wants to start a study group for another course?,Other,test
-What's the hardest bug you ever fixed?,Other,train
-Come si fa il ciclo while dell'esercizio 6?,Exercises,train
-How do I free the memory in the C exercise without a segfault?,Exercises,train
-Could the exercises be a bit easier at the start?,Feedback,train
-What is the difference between JSON and XML?,Theory,train
-Will the project topics be assigned or can we choose?,Organization,test
-Will you be available after class today?,Organization,train
-Will the exam have questions like the exercises we did in class?,Exam,train
-What does ACID mean for transactions?,Theory,train
-Do we need to know threading for the exam?,Exam,test
-Is the chemistry practical part of the final grade?,Exam,train
-Can you explain normalization in databases again?,Theory,train
-How should I write the commit messages for the lab exercise?,Exercises,train
-Le lezioni vengono registrate?,Organization,train
-What is the Liskov substitution principle?,Theory,train
-How do I connect to the database in the lab exercise?,Exercises,train
-Will we have to write SQL by hand in the exam?,Exam,test
-How do I write a function that checks if a number is prime efficiently?,Exercises,train
-"Can you go over exercise 9 again, I got lost at the second loop",Exercises,test
-How do I write the SQL query for exercise 7 with the GROUP BY?,Exercises,train
-is the midterm hard,Exam,train
-The microphone is not working,Feedback,train
-How does paging work in an operating system?,Theory,train
-How do I make the API in exercise 5 return JSON?,Exercises,train
-Can we upvote this question to the top lol,Other,train
-How do I fix 'undefined is not a function' in the JavaScript exercise?,Exercises,train
-Should we send the report in PDF?,Organization,train
-What is the difference between concurrency and parallelism?,Theory,train
-The subtitles in the recording are wrong,Feedback,train
-The lab instructions are missing a step,Feedback,train
-How do I reverse a linked list in exercise 4?,Exercises,train
-nice,Other,test
-What is backtracking?,Theory,train
-What does the 'final' keyword do?,Theory,train
-How do we contest an exam grade?,Exam,train
-How does a cookie differ from a session?,Theory,train
-Will the materials stay available after the course ends?,Organization,test
-Will the oral include questions on our code?,Exam,train
-Will the presentation count towards the grade?,Exam,train
-Can we push the project to a private repo?,Organization,train
-Could you slow down when you type the code?,Feedback,train
-What is virtual memory?,Theory,train
-How do enzymes speed up reactions?,Theory,train
-Has anyone seen my umbrella?,Other,train
-What does stateless mean for an HTTP API?,Theory,train
-How do I add a button that calls the API in the React exercise?,Exercises,test
-How do I mock the API call in exercise 4?,Exercises,train
-"In the CSS exercise, how do I center the div?",Exercises,train
-Qualcuno ha visto il mio quaderno?,Other,train
-Will the exam be harder than the mock exam?,Exam,train
-Can you show the steps for the Punnett square exercise?,Exercises,test
-How do I compute the electric field in exercise 3?,Exercises,train
-How does a garbage collector know an object is unused?,Theory,train
-How do I write the regex for exercise 8?,Exercises,train
-How big should the project groups be?,Organization,train
-When does the course end?,Organization,test
-Is the theory part of the exam multiple choice?,Exam,test
-"My bubble sort in exercise 1 never stops, what's wrong?",Exercises,train
-Thanks for answering all the questions!,Feedback,train
-Cos'è una funzione ricorsiva?,Theory,test
-lol,Other,train
-Why is the speed of light constant?,Theory,train
-What is a buffer?,Theory,train
-Do syntax errors cost points in the exam?,Exam,train
-Is it true that the building is haunted?,Other,train
-What is the difference between a library and a framework?,Theory,train
-Puoi parlare più forte?,Feedback,test
-Is anyone going to the party tonight?,Other,train
-How do I read a file line by line in exercise 6?,Exercises,train
-Any tips for living in this city?,Other,train
-What is the difference between a series and a sequence?,Theory,train
-Can you show the SQL for the exercise on finding duplicates?,Exercises,test
-Can you skip the basics? We covered this last week,Feedback,train
-Is the lab project presented during the oral exam?,Exam,test
-Who do I contact if I can't access the repository?,Organization,train
-Is the group project graded individually?,Exam,train
-Can you explain again what a derivative means?,Theory,test
-What is the difference between a process and a thread?,Theory,train
-Is the deadline for the first assignment this Friday?,Organization,test
-"Lost keys in room B2, please contact me",Other,train
-Is the coding part timed?,Exam,train
-Can you show an example of a unit test for the calculator exercise?,Exercises,train
-What is the difference between optimistic and pessimistic locking?,Theory,test
-Could you do another trace table example?,Exercises,train
-is the lecture recorded today,Organization,train
-There is a lot of noise from the construction outside,Feedback,train
-What is coupling and cohesion?,Theory,test
-why is e so special in math,Theory,train
-Do we need to install Git before the lab?,Organization,train
-Is the course in English or Italian?,Organization,train
-Will we get the exam questions in English or Italian?,Exam,train
-Will there be a question on hash tables?,Exam,test
-Where can we find extra exercises on pointers?,Exercises,train
-Is there a lecture next Tuesday?,Organization,train
-Could you solve another probability problem like the dice one?,Exercises,test
-Who is the contact person for the project?,Organization,test
-Why would I use the factory pattern?,Theory,train
-What is the difference between SQL and NoSQL databases?,Theory,train
-is the exam open book,Exam,train
-Qual è il miglior linguaggio di programmazione?,Other,train
-Will you ask about complexity analysis in the oral?,Exam,train
-Who's coming to the hackathon?,Other,test
-Can you show how to read input from the keyboard for the lab?,Exercises,test
-More diagrams would help to understand the algorithms,Feedback,test
-Quanto vale il progetto nel voto finale?,Exam,train
-Is there a student discount for Spotify?,Other,train
-Buongiorno!,Other,train
-What is a race condition?,Theory,train
-Can you go back one slide?,Feedback,train
-What is the MVC pattern?,Theory,test
-Puoi ingrandire il codice?,Feedback,test
-What do you think of the new MacBook?,Other,test
-Can you show an example answer for the reading comprehension exercise?,Exercises,test
-Will the statistics exam allow formula sheets?,Exam,test
-Will the next lecture be in the big hall?,Organization,train
-What is type inference?,Theory,test
-How do I calculate the molar mass in exercise 1?,Exercises,train
-Why is quicksort faster than bubble sort?,Theory,train
-Come si risolve l'esercizio 3?,Exercises,test
-Who is asking all these questions?,Other,test
-Who is the best programmer in history?,Other,test
-What is a market equilibrium?,Theory,train
-Can you explain supply and demand again?,Theory,train
-What is the difference between null and undefined in JavaScript?,Theory,test
-Che differenza c'è tra classe e oggetto?,Theory,train
-Where do we pick up the lab kit?,Organization,train
-How do I write the FizzBuzz exercise in one loop?,Exercises,train
-Is my loop correct for exercise 5 or should I use a while loop?,Exercises,train
-What is the difference between little endian and big endian?,Theory,train
-Quanti punti vale l'orale?,Exam,train
-hi everyone,Other,test
-Are there practice problems for this chapter?,Exercises,test
-Will the course website be updated with the new dates?,Organization,train
-How many monitors do you use?,Other,train
-Can you stop scrolling so fast?,Feedback,train
-Possiamo portare appunti all'esame?,Exam,train
-How do I compute the present value in exercise 2?,Exercises,train
-Can I submit the homework one day late?,Organization,train
-Which laptop should I buy for programming?,Other,test
-Can you explain step 3 of the solution of exercise 4?,Exercises,train
-What is a user story?,Theory,train
-What is cross-site scripting?,Theory,test
-Will AI replace programmers?,Other,train
-More examples like today please,Feedback,train
-Can you do another example of integration by parts?,Exercises,train
-What does the static keyword mean in Java?,Theory,train
-What is the CAP theorem?,Theory,train
-I'm bored,Other,train
-Will the exam include the lecture on testing?,Exam,train
-It would help to see the solution after we try,Feedback,train
-What do you think about AI taking our jobs?,Other,test
-Do you have practice problems on Big O?,Exercises,train
-How do you stay motivated?,Other,train
-Is the exam in Java or Python?,Exam,train
-When is the second exam session?,Exam,train
-Can you explain the difference between compiled and interpreted languages?,Theory,train
-"My merge sort from the lab doesn't sort the last element, why?",Exercises,train
-Are you a cat person?,Other,test
-How many lectures are left?,Organization,train
-"The live demo was great, thanks",Feedback,train
-Il laboratorio di mercoledì si fa?,Organization,train
-will there be sql on the exam,Exam,test
-How do I fix the infinite loop in my exercise?,Exercises,train
-Could you go through problem 5 again more slowly?,Exercises,train
-Can you show how to count characters with a dictionary?,Exercises,train
-How does string interning work?,Theory,train
-How does a decorator work in Python?,Theory,train
-Can you explain the solution to last week's homework?,Exercises,train
-How much does each exercise weigh in the exam?,Exam,train
-Is a mechanical keyboard worth it?,Other,train
-Will there be extra lessons before the exam?,Organization,train
-Will the exam be on the computers in the lab or on paper?,Exam,test
-When do we have to tell you our project group?,Organization,test
-"My solution for exercise 2 gives an IndexOutOfBounds error, what's wrong?",Exercises,train
-When is the next lab session?,Organization,train
-Can you explain what a Turing machine is?,Theory,test
-Did everyone receive the email about the room change?,Organization,test
-What is a finite state machine?,Theory,train
-Should we include the tests in the submission?,Organization,test
-Come ci iscriviamo all'esame?,Exam,train
-"There's a bug in the code on the slide, line 4",Feedback,train
-The proof went too fast for me,Feedback,train
-Are the grades of the midterm already out?,Exam,train
-Is the git part examined?,Exam,train
-Are the slides enough to prepare for the exam?,Exam,test
-xD,Other,train
-ok boomer,Other,test
-Do we have to sign an attendance sheet?,Organization,train
-Did you already upload the exercises for this week?,Organization,train
-Can you lower the blinds? There's glare on the screen,Feedback,train
-Gli esercizi bonus contano nel voto finale?,Exam,train
-How do I solve the matrix rotation exercise?,Exercises,train
-Will there be a question on linked lists?,Exam,train
-What is a JWT token?,Theory,train
-How can I make exercise 3 work with negative numbers too?,Exercises,train
-"In the homework, can we use built-in sort or do we write our own?",Exercises,test
-Can we use a dictionary during the language exam?,Exam,train
-no,Other,train
-What is an adjacency matrix?,Theory,test
-Can I delete my question?,Other,train
-What time does the review session start?,Organization,test
-what does a matrix inverse mean geometrically,Theory,train
-slow down pls,Feedback,train
-How does HTTPS keep the data secret?,Theory,test
-Can you share your screen again? It froze,Feedback,train
-How do I return two values from the function in exercise 3?,Exercises,test
-Do you like cats or dogs?,Other,train
-How many hours do you sleep?,Other,test
-Is OOP the main focus of the exam?,Exam,test
-Do you know a good dentist nearby?,Other,train
-Can you show another example of a Taylor series expansion?,Exercises,train
-why is recursion slower than loops sometimes,Theory,train
-Do we need a GitHub account for the course?,Organization,test
-Where can I find the recording of last week's lecture?,Organization,train
-The lab instructions were confusing,Feedback,train
-Where is the room for the oral exam?,Exam,test
-How much time do we have for each exam question?,Exam,test
-When do we get the graded homework back?,Organization,test
-What is a transaction isolation level?,Theory,test
-Anyone selling a used bike?,Other,train
-Will the slides be on Moodle or on the website?,Organization,test
-What is a spanning tree?,Theory,train
-Who won the football match yesterday?,Other,test
-Ci saranno domande sulla ricorsione all'esame?,Exam,test
-What's your favorite IDE?,Other,train
-What is sharding?,Theory,train
-I'd like more live coding and fewer slides,Feedback,train
-How does two's complement represent negative numbers?,Theory,test
-How do I get a license for the IDE?,Organization,train
-What is a context switch?,Theory,train
-How does a priority queue work internally?,Theory,train
-How do I compute the limit in problem 3 using L'Hopital?,Exercises,test
-How do I solve integral number 5 from the homework?,Exercises,train
-Thanks for the extra examples,Feedback,train
-Do we need to install PostgreSQL before next week?,Organization,test
-What is duck typing?,Theory,train
-Can you send the slides by email?,Organization,test
-Why do metals conduct electricity?,Theory,train
-The GitHub link on the slide is broken,Feedback,train
-How do I compute the derivative in problem 4?,Exercises,train
-How do I test my solution for the homework before submitting?,Exercises,train
-Can you write the solution of the palindrome exercise on the board?,Exercises,test
-"The chat is too noisy, can you mute everyone?",Feedback,test
-What is the singleton pattern for?,Theory,train
-What does the volatile keyword do?,Theory,train
-Is the programming exam on our own laptops?,Exam,train
-Why is merge sort O(n log n)?,Theory,test
-Are git commands part of the exam?,Exam,train
-Where do I find the Zoom link?,Organization,train
-What music do you listen to while coding?,Other,test
-Will the exam test the JavaScript part?,Exam,test
-Do I need to pass the project before taking the exam?,Exam,test
-How do I write a function that flattens a nested list?,Exercises,train
-How do I solve the limit in exercise 7?,Exercises,test
-How do I write the Dockerfile for the lab exercise?,Exercises,train
-Will the exam include integrals like these?,Exam,test
-How many points do we need to get a 30?,Exam,train
-When is the lab report due?,Organization,test
-What's your opinion on crypto?,Other,test
-Will we have to explain our code in the oral exam?,Exam,train
-Should I learn web development or data science?,Other,train
-"It's very hot in the room, can we open a window?",Feedback,train
-Are there questions on data structures in the exam?,Exam,train
-Is it better to study in the morning or at night?,Other,train
-Why do we need pointers in C?,Theory,train
-Will the lab computers have Docker installed?,Organization,train
-Is the coffee machine on the second floor working?,Other,train
-Is anyone else hungry?,Other,train
-Do you drink coffee or tea?,Other,test
-123,Other,train
-Could you write bigger on the board?,Feedback,test
-The video you showed was very interesting,Feedback,train
-The board is not visible from the left side,Feedback,train
-Can you post more exercises like the ones we did today?,Exercises,test
-Che ore sono?,Other,train
-Qual è la differenza tra una lista e un array?,Theory,train
-What's the passing grade?,Exam,train
-Is there a waiting list for the lab?,Organization,test
-yes,Other,train
-"Grazie, lezione molto chiara!",Feedback,train
-What is the difference between a min-heap and a max-heap?,Theory,train
-How do I compute the complexity of the nested loops in exercise 3?,Exercises,train
-Is the course schedule on the website up to date?,Organization,train
-How do I start problem 2 on the worksheet?,Exercises,train
-What is OAuth?,Theory,train
-Puoi mostrare la soluzione dell'esercizio sulle liste?,Exercises,train
-What is serialization?,Theory,train
-Do we lose points for bad handwriting in the exam?,Exam,train
-can you see my question?,Other,test
-How much do software engineers earn?,Other,train
-What is the Pythagorean theorem used for?,Theory,train
-What is Ohm's law?,Theory,train
-Is the essay part of the final grade?,Exam,test
-What is a proof by induction?,Theory,train
-What is the difference between a statically and a dynamically linked library?,Theory,test
-Can I attend the lab remotely?,Organization,train
-"My override in exercise 6 isn't being called, why?",Exercises,train
-Is this topic going to be on the final exam?,Exam,train
-What's the wifi password?,Other,train
-Can you show an example of a for each loop over a map?,Exercises,train
-Does anyone have a pen?,Other,test
-"For the React exercise, where should the state live?",Exercises,train
-Will the tutor be available on Discord?,Organization,train
-Your screen share is very blurry,Feedback,train
-What is the difference between DNA and RNA?,Theory,train
-What is a Fourier transform used for?,Theory,train
-What is dependency injection?,Theory,train
-Who's going to the student party on Friday?,Other,train
-Is the library printer working?,Other,test
-whats the diff between array and arraylist,Theory,test
-What is an abstract syntax tree?,Theory,train
-How do we hand in the lab report?,Organization,train
-What is Bayes' theorem saying?,Theory,train
-Come funziona una hash map?,Theory,train
-What's for dinner?,Other,train
-Which Python version should we install for the course?,Organization,test
-What is the difference between mitosis and meiosis?,Theory,train
-Puoi rallentare un po'?,Feedback,test
-Is dark mode better for your eyes?,Other,train
-How old are you?,Other,train
-What causes inflation?,Theory,test
-What is an isotope?,Theory,train
-Is the professor married?,Other,train
-Does the midterm replace part of the final exam?,Exam,test
-Is this app collecting our data?,Other,train
-What does it mean for an algorithm to be stable?,Theory,train
-What is a greedy algorithm?,Theory,train
-The example with the pizza was great,Feedback,train
-I'd like more time to do the exercises in class,Feedback,train
-Is today's lecture going to finish earlier?,Organization,test
-The explanation of recursion was really clear today,Feedback,train
-The pace today was perfect,Feedback,train
-Is it enough to pass the written exam to skip the oral?,Exam,test
-What's the name of the song you played before class?,Other,train
-How do I start the second part of the assignment?,Exercises,test
-Is there a break in the middle of the lecture?,Organization,test
-Why does light bend when it enters water?,Theory,test
-Non capisco la soluzione dell'esercizio 2,Exercises,train
-Is the seminar on Wednesday mandatory?,Organization,train
-We only see a black screen,Feedback,test
-Are the homework grades part of the final mark?,Exam,train
-Could you show how to write the Makefile for the C exercise?,Exercises,train
-Can you use dark mode? The white screen is too bright,Feedback,train
-"Great session, thanks everyone",Feedback,train
-Can you show how to use git stash in the lab?,Exercises,train
-Can we do one more example of solving a system of equations?,Exercises,train
-Will the test be curved?,Exam,test
-What is CORS and why does the browser block requests?,Theory,train
-Can I join the lab group on Thursday instead of Monday?,Organization,train
-How do I implement the queue with two stacks exercise?,Exercises,train
-How do I count the vowels in exercise 2 without a loop?,Exercises,train
-It would help to have the code on GitHub during the lecture,Feedback,train
-How do I use a stack to check balanced parentheses?,Exercises,test
-C'è qualcuno che va a mangiare dopo?,Other,test
-Is Python better than JavaScript?,Other,test
-How should I structure the essay exercise?,Exercises,test
-What is continuous integration?,Theory,test
-Will the oral be about our project?,Exam,train
-How do I create a branch for exercise 2?,Exercises,train
-We can't hear the questions from the front row,Feedback,test
-is this thing working,Other,train
-The camera is pointing at the wall,Feedback,train
-The live coding was too fast to follow,Feedback,train
-Can you put the important formulas in bold?,Feedback,train
-Is the oral exam mandatory?,Exam,train
-Can we skip the midterm and only do the final?,Exam,train
-How does a CPU cache improve performance?,Theory,test
-Is a Mac better than Windows for coding?,Other,test
-How is the participation grade calculated?,Exam,train
-How do I write a test that checks an exception is raised?,Exercises,train
-first!,Other,train
-The online students can't see the board,Feedback,train
-How are partial answers graded?,Exam,train
-Why is the square root of 2 irrational?,Theory,test
-It would be nice to have a short quiz at the end,Feedback,test
-How does natural selection work?,Theory,test
-Could you do an example of a REST endpoint in Flask?,Exercises,train
-How do I implement the stack class from today's exercise?,Exercises,train
-Will the lab machines have VS Code?,Organization,test
-Which version of Node should we install?,Organization,test
-the code is too small,Feedback,train
-What is a virtual function in C++?,Theory,train
-How do I implement the linked list delete method?,Exercises,train
-The font on the slides is too small,Feedback,train
-Can you show another example with useEffect?,Exercises,train
-Is the final exam cumulative?,Exam,train
-Do we need to know the exact syntax of every function for the exam?,Exam,train
-Please don't erase the board so quickly,Feedback,train
-ok,Other,train
-What does immutability give us in functional programming?,Theory,train
-The graph on the board is hard to read,Feedback,train
-anyone here?,Other,train
-Could you summarize the main points at the end?,Feedback,test
-What does SOLID stand for?,Theory,train
-Is the lecture tomorrow online or in person?,Organization,train
-"You are going too fast, can you slow down?",Feedback,train
-What is an eigenvalue intuitively?,Theory,train
-How do I find the longest common prefix in exercise 8?,Exercises,test
-Can you write down the commands you type?,Feedback,train
-Has anyone seen my notebook? I left it in this room,Other,test
-Where should we upload the group project?,Organization,test
-How do I handle the empty list case in the homework?,Exercises,train
-The link in the chat doesn't work,Feedback,train
-When is the registration deadline for the exam?,Exam,train
-What is test driven development?,Theory,test
-What is a categorical imperative in Kant?,Theory,train
-Do we have to add you as a collaborator on GitHub?,Organization,test
-Can I retake the exam to improve my grade?,Exam,train
-What is the GIL in Python?,Theory,train
-"Great lecture today, thanks!",Feedback,train
-Are there more practice problems on recursion?,Exercises,test
-Could you explain the code line by line next time?,Feedback,train
-Is the lab session this week cancelled?,Organization,train
-Can you repeat that more slowly?,Feedback,train
-Where is the GitHub classroom link?,Organization,train
-Do we need to register for the lab groups online?,Organization,test
-"It's hard to see the code, the contrast is too low",Feedback,train
-Why is multiple inheritance a problem?,Theory,train
-Will there be a practice exam?,Exam,train
-Dove sono i bagni?,Other,train
-Che cosa significa complessità O(n log n)?,Theory,train
-Can you do another example with the chain rule?,Exercises,train
-Will the room be the same next week?,Organization,train
-The example on slide 8 has an error in line 3,Feedback,train
-What time is the exam?,Exam,train
-How does DNS resolve a domain name?,Theory,test
-What is the difference between an integral and an antiderivative?,Theory,train
-"For the hashing exercise, which hash function should I use?",Exercises,test
-Qualcuno ha un caricabatterie?,Other,train
-Can we choose the language for the exam?,Exam,train
-thx great explanation,Feedback,train
-Will there be a question about the exercises from the lab?,Exam,train
-Can you show the solution to the queue exercise in Java?,Exercises,train
-"Sorry, your voice is very low",Feedback,train
-How do I calculate the elasticity in exercise 4?,Exercises,train
-When will you publish the next assignment?,Organization,test
-louder pls,Feedback,train
-Do you know any good hackathons?,Other,train
-"In problem 3, which formula should I use for the velocity?",Exercises,test
-Could you post the code from today's demo?,Organization,train
-Could you repeat the last part about recursion?,Feedback,train
-When will the course timetable be published?,Organization,train
-How do I get access to the course GitHub organization?,Organization,train
-What is a memory leak?,Theory,train
-The exercises today were too hard,Feedback,train
-Puoi rispiegare cos'è l'ereditarietà?,Theory,train
-What does 'this' refer to in JavaScript?,Theory,train
-does the project count more than the exam,Exam,test
-Is the database design part of the exam?,Exam,train
-Can we use our own laptop in the lab?,Organization,test
-How do I implement equals and hashCode in the exercise?,Exercises,test
-Why do we need version control?,Theory,train
-Why are global variables considered bad?,Theory,test
-What topics should I focus on for the exam?,Exam,test
-What's the best pizza topping?,Other,train
-What is a segmentation fault?,Theory,train
-How do I get the certificate of attendance?,Organization,train
-How do I compute the average of a column in the pandas exercise?,Exercises,test
-Will the exam have a question on concurrency?,Exam,test
-Can you zoom in on the code? I can't read it from the back,Feedback,test
-Will the exam be the same for everyone?,Exam,train
-Bisogna sapere le dimostrazioni per l'esame?,Exam,test
-Can we bring printed notes to the programming exam?,Exam,train
-How do I split the string in exercise 7 by commas?,Exercises,test
-Will there be questions about Big O on the exam?,Exam,train
-When does the bus to the city center leave?,Other,train
-Maybe use more real world examples,Feedback,train
-How do I draw the graph of the function in exercise 8?,Exercises,test
-will this be in the test?,Exam,train
-How do I convert the for loop in exercise 2 to a list comprehension?,Exercises,train
-How do we register our group for the project?,Organization,train
-The handwriting on the tablet is hard to read,Feedback,train
-How do we sign up for the exam session?,Exam,train
-Can you explain again what recursion is?,Theory,train
-The wifi in the room is very slow,Feedback,train
-Will the lab manual be posted online?,Organization,train
-how many points is the oral,Exam,test
-Which Linux distro should I use?,Other,train
-Is it hard to get a job at a startup?,Other,train
-is my answer for 4b correct: x = 3?,Exercises,train
-What's the best monitor for coding?,Other,train
-"This topic needs more time, can we continue next lecture?",Feedback,train
-Il bar è aperto?,Other,test
-What is a pure function?,Theory,train
-How many attempts do we have for the exam?,Exam,train
-How do I create the table with a foreign key in exercise 2?,Exercises,train
-Which book do you recommend for this course?,Organization,train
-The slide says O(n) but you said O(n log n),Feedback,train
-"In exercise 5, what if the input string has spaces?",Exercises,train
-Can we practice writing pseudocode for the search exercise?,Exercises,test
-How do I check if a string is a valid email for the exercise?,Exercises,train
-Do we need to memorize the sorting algorithms for the exam?,Exam,train
-How do I debug exercise 3 with breakpoints?,Exercises,train
-Is recursion part of the exam?,Exam,train
-That was a bit too advanced for me,Feedback,test
-How should I approach the binary search exercise?,Exercises,test
-Can I put this course on my CV?,Other,test
-What is the difference between the stack and the heap?,Theory,test
-"In the lab exercise, why does my program print None?",Exercises,train
-Why is the time complexity of binary search log n?,Theory,train
-Is pineapple on pizza acceptable?,Other,train
-What is the difference between a compiler and a linker?,Theory,test
-Why are SQL joins so slow sometimes?,Theory,test
-What is the difference between REST and GraphQL?,Theory,train
-how does the % operator work with negative numbers,Theory,train
-Qual è la password del wifi?,Other,train
-What is the scope of a variable?,Theory,test
-What is the diamond problem?,Theory,train
-How many points is the project worth in the final grade?,Exam,train
-How do I prepare for coding interviews?,Other,train
-What is a closure in JavaScript?,Theory,train
-Do we need to know the definitions word by word for the oral?,Exam,train
-Do we need to bring our laptops to the next lesson?,Organization,train
-Is competitive programming worth it?,Other,test
-How does an index make a query faster?,Theory,test
-Are UML class diagrams part of the exam?,Exam,train
-Is the final exam worth 60 percent?,Exam,train
-Will there be a lecture on Monday because of the holiday?,Organization,train
-How do I register for the tutorial sessions?,Organization,test
-Could you pause for questions more often?,Feedback,train
-can we get more exercises like this one,Exercises,train
-The terminal text is too small to read,Feedback,train
-Will there be a lecture during the holidays?,Organization,train
-Why do arrays start at index 0?,Theory,test
-Will there be a lab session on Wednesday?,Organization,train
-How much does the mensa cost?,Other,train
-What does it mean for a function to be continuous?,Theory,test
-What is the difference between HTTP and HTTPS?,Theory,test
-Do you code on weekends?,Other,train
-What is amortized complexity?,Theory,train
-Is it okay to wear shorts to class?,Other,test
-Can you show how to write the loop invariant for exercise 2?,Exercises,test
-What is a lambda function?,Theory,test
-can you upload the code pls,Organization,train
-What is the difference between composition and inheritance?,Theory,train
-Where do I register for the oral exam?,Exam,train
-Is the guest lecture open to everyone?,Organization,train
-How do I balance the chemical equation in exercise 5?,Exercises,train
-Where can I find the readings for next week?,Organization,train
-Can you show how to write the recursive Fibonacci from the slides step by step?,Exercises,test
-What is the difference between velocity and acceleration?,Theory,train
-The projector keeps turning off,Feedback,test
-How is the oral exam graded?,Exam,train
-How many pages should the project report be?,Organization,test
-What is the halting problem?,Theory,test
-How does Dijkstra's algorithm find the shortest path?,Theory,test
-Will the tutorial be on Monday this week?,Organization,train
-What is the difference between shallow copy and deep copy?,Theory,test
-Can you show how to solve the tower of Hanoi exercise?,Exercises,train
-Do you prefer Windows or Linux?,Other,test
-How do I book a slot for the oral exam?,Exam,train
-What is the difference between checked and unchecked exceptions?,Theory,test
-What is hashing a password and why add salt?,Theory,train
-Can you explain what Big O notation actually measures?,Theory,train
-Can we use an IDE during the exam?,Exam,train
-Can I swap my oral exam date with someone else?,Exam,test
-How do I contact the teaching assistant?,Organization,train
-Is a master's degree worth it?,Other,test
-My code for exercise 1 works but is it efficient enough?,Exercises,test
-What is a heap data structure used for?,Theory,test
-Can someone lend me a USB-C cable?,Other,train
-Can you stop moving the camera?,Feedback,train
-How does the virtual DOM work in React?,Theory,train
-Could you repeat what you said about pointers?,Feedback,train
-Will the exam include questions on today's lecture?,Exam,train
-You skipped slide 20,Feedback,train
-The colors in the code highlighting are hard to read,Feedback,test
-The animations on the slides are too fast,Feedback,train
-Is the vending machine broken?,Other,test
-Can you speak closer to the mic?,Feedback,test
-Can we have a class party at the end?,Other,train
-Are there any good hiking trails nearby?,Other,train
-Will there be a tutor for the labs?,Organization,train
-Can you show how to calculate the standard deviation in exercise 2?,Exercises,train
-How does garbage collection work in Python?,Theory,test
-Can we work alone on the project?,Organization,train
-What is a hash collision and how is it handled?,Theory,train
-What is reference counting?,Theory,train
-How should we name the files we submit?,Organization,test
-How do we form groups for the presentation?,Organization,test
-Is there a study group organized for the course?,Organization,train
-Did anyone find a blue water bottle?,Other,test
-What is a mutex?,Theory,test
-Can I attend the lecture of the other group?,Organization,train
-do we need this for the test,Exam,test
-How is a linked list stored in memory?,Theory,train
-Is remote work better?,Other,train
-Cosa vuol dire che una funzione è derivabile?,Theory,train
-What's the difference between correlation and causation?,Theory,train
-Can you show one more example of a while loop with a sentinel?,Exercises,test
-What is a p-value?,Theory,train
-L'esame sarà scritto o orale?,Exam,train
-Why is Python dynamically typed and what does that mean?,Theory,train
-"In the git exercise, how do I undo my last commit?",Exercises,test
-asdfgh,Other,train
-Do we need to print the worksheet?,Organization,train
-The audio in the stream keeps cutting out,Feedback,test
-When is the project deadline?,Organization,train
-What does a limit mean in calculus?,Theory,train
-how do i solve exercise 10 i dont get it,Exercises,test
-How do I join the university football team?,Other,test
-How do I implement the binary search recursively?,Exercises,train
-Do we need to know design patterns for the oral?,Exam,train
-Will the exam be multiple choice or open questions?,Exam,train
-What's the difference between BFS and DFS?,Theory,train
-What format should the report be in?,Organization,train
-Are the proofs from chapter 3 examined?,Exam,test
-What's the best way to learn guitar?,Other,train
-Will there be questions about networking on the test?,Exam,train
-Your screen is frozen,Feedback,test
-How many questions are on the multiple choice section?,Exam,train
-What's the meaning of life?,Other,train
-Where is the nearest bathroom?,Other,test
-What is a type system?,Theory,train
-What's the best app for taking notes?,Other,test
-Will the physics exam include problems like problem 6?,Exam,train
-How do I plot the data in the lab exercise?,Exercises,train
-What is the difference between a graph and a tree?,Theory,train
-Can you share the link to the documentation you showed?,Organization,train
-How do I print the matrix in exercise 2 nicely?,Exercises,train
-good morning,Other,train
-How did you become a professor?,Other,train
-Why is the sky blue?,Theory,train
-:),Other,train
-Can I come to your office tomorrow?,Organization,test
-"In the lab, what should the main method contain?",Exercises,test
-Why is a hash table lookup O(1) on average?,Theory,train
-Is attendance part of the grade?,Exam,train
-Your audio is echoing,Feedback,test
-L'esame è a libro aperto?,Exam,test
-"Please switch to the light theme, the projector makes dark mode unreadable",Feedback,test
-Will there be a question about the Fourier transform?,Exam,train
-Where can I buy a cheap laptop?,Other,train
-How do I write the exercise using streams in Java?,Exercises,train
-La slide è tagliata,Feedback,train
-"In the threading exercise, how do I wait for all threads to finish?",Exercises,train
-Will the exam ask us to find bugs in code?,Exam,test
-What kind of questions will be in the oral exam?,Exam,test
-How do I write the recursive sum of digits?,Exercises,train
-Who uses Internet Explorer anymore lol,Other,train
-How do I implement the iterator for the linked list exercise?,Exercises,train
-Can you share past exam papers?,Exam,test
-What does refactoring mean?,Theory,train
-What is an API exactly?,Theory,train
-"This example was really clear, thank you",Feedback,test
-I liked the visualization of the sorting algorithm,Feedback,train
-If I fail the oral do I have to redo the written?,Exam,train
-Can you go over that again?,Feedback,train
-Who parked the red car outside?,Other,train
-Where do we submit the homework?,Organization,test
-Where can I find the project specification?,Organization,test
-"For the BFS exercise, do we need to mark visited nodes?",Exercises,train
-Dove si mangia bene qui vicino?,Other,train
-Questo argomento è nell'esame?,Exam,train
-How do I implement a simple calculator class for the homework?,Exercises,test
-"Can you speak into the microphone, the online people can't hear you",Feedback,test
-"The pace is a bit slow today, we already know this part",Feedback,train
-Do you use ChatGPT for coding?,Other,train
-is the solution of the homework online somewhere,Exercises,test
-How do I represent the graph in the shortest path exercise?,Exercises,test
-Is it raining outside?,Other,train
-zoom in please,Feedback,train
-Can I borrow a charger?,Other,train
-Can we do an example of converting decimal to binary by hand?,Exercises,train
-Is the cafeteria open today?,Other,train
-How do I renew my student card?,Other,test
-Should I switch to computer science?,Other,train
-what is a bit mask,Theory,train
-Should I learn Rust or Go for my career?,Other,train
-What is a foreign key?,Theory,train
-Can you do another hypothesis test example?,Exercises,train
-How much does the lab count towards the grade?,Exam,train
-Who is the student representative?,Other,test
-What's the difference between a semaphore and a mutex?,Theory,test
-Why does JavaScript have hoisting?,Theory,test
-I really enjoyed the history part today,Feedback,train
-Can you show how to remove duplicates from a list in exercise 3?,Exercises,train
-Do we need to know the derivation of this formula for the exam?,Exam,test
-"You are very clear, keep it up",Feedback,test
-Are the solutions graded by hand or automatically?,Exam,test
-What is a red-black tree?,Theory,test
-too fast!!,Feedback,train
-can i ask a question,Other,train
-Why does floating point give 0.1 + 0.2 != 0.3?,Theory,train
-Where is the starter code for the lab?,Organization,train
-How do async and await work under the hood?,Theory,train
-The stream has no audio,Feedback,train
-Che tempo fa fuori?,Other,train
-Have you watched the new Star Wars?,Other,test
-Do we need to submit the code and the report separately?,Organization,test
-What is a mock object?,Theory,test
-How does public key encryption work?,Theory,train
-When do we get feedback on our project?,Organization,train
-Can we see a worked example of the strategy pattern?,Exercises,train
-Why doesn't the greedy approach always give the optimal answer?,Theory,test
-Can you make the terminal font bigger?,Feedback,test
-Is there a template for the report?,Organization,test
-What does it mean that strings are immutable?,Theory,test
-When will the next homework be published?,Organization,train
-What is the difference between UDP and TCP?,Theory,train
-Do you play video games?,Other,train
-Will the exam include SQL queries?,Exam,train
-Could you use a different color? Red on blue is hard to see,Feedback,train
-Can you explain what a monad is in simple words?,Theory,train
-Are the bonus exercises counted in the final grade?,Exam,test
-Do you have a GitHub account we can follow?,Other,test
-How do I read a JSON file in the lab exercise?,Exercises,test
-Can we have the slides before the lecture?,Organization,train
-At what time does the lab start?,Organization,train
-slide is cut off on the right,Feedback,train
-Do we have to know the proofs for the exam?,Exam,train
-Can I take the exam in English?,Exam,train
-Will the exam include the guest lecture topics?,Exam,train
-Ci sono esercizi di probabilità in più?,Exercises,train
-Could we do another example of a trace of a recursive call?,Exercises,train
-Could we practice more with git branches in the lab?,Exercises,train
-Will the homework be due before or after the break?,Organization,train
-Si può usare il computer durante l'esame?,Exam,train
-Could you do another example of dynamic programming like the knapsack?,Exercises,test
-What is the difference between pass by value and pass by reference?,Theory,train
-Will the history exam ask about dates?,Exam,test
-The homework was too long for one week,Feedback,train
-can u do ex 3 again pls,Exercises,test
-Will the next chemistry lab be in the same building?,Organization,train
-Will the exam cover chapter 7?,Exam,test
-Can we do another proof by induction example?,Exercises,test
-Please don't skip the code explanation,Feedback,test
-How do I sort a dictionary by value like in exercise 5?,Exercises,test
-Do we need to install Java before the next lab?,Organization,train
-where are the slides,Organization,test
-What's the difference between an interface and an abstract class?,Theory,train
-Is there an exam session in February?,Exam,test
-Will there be a reading list?,Organization,train
-What's the point of generics?,Theory,test
-Can you give us an exercise to practice inheritance?,Exercises,train
-What is the OSI model?,Theory,test
-Which version of Java should we use for the course?,Organization,test
-Can we get the list of references you used?,Organization,train
-what room is the lab,Organization,train
-Come funziona il garbage collector?,Theory,train
-What happens if I fail the midterm?,Exam,test
-Can students from other courses attend?,Organization,train
-Will the lecture be recorded?,Organization,train
-Will the exam be similar to last year's?,Exam,train
-Can you put the agenda at the start of the lecture?,Feedback,test
-Can we submit the assignment after the deadline with a penalty?,Organization,train
-"I didn't understand the last proof, can you repeat it?",Feedback,test
-Quando è la scadenza del progetto?,Organization,train
-Can I see my exam score online?,Exam,train
-What is a design pattern exactly?,Theory,train
-Can we use the internet during the programming exam?,Exam,train
-Possiamo cambiare gruppo per il progetto?,Organization,train
-is this on the exam,Exam,train
-What happens if I miss the exam?,Exam,train
-ex 4 my output is off by one,Exercises,train
-Are calculators allowed in the exam?,Exam,train
-How does the CPU execute a for loop?,Theory,test
-Do you have a favorite movie?,Other,train
-Could we do an exercise on pointers arithmetic together?,Exercises,train
-haha,Other,train
-?,Other,test
-How do I start contributing to open source?,Other,train
-...,Other,train
-Do comments in the code count in the exam?,Exam,train
-C'è un gruppo Telegram del corso?,Organization,train
-What is the difference between a bug and a vulnerability?,Theory,train
-Qual è la differenza tra media e mediana?,Theory,train
-How does a load balancer work?,Theory,train
-Why did the Roman Empire fall?,Theory,train
-What is the difference between a democracy and a republic?,Theory,test
-what,Other,train
-What is an iterator?,Theory,train
-How do I use a lock to fix the counter exercise?,Exercises,train
-the stream is down,Feedback,train
-What is the role of mitochondria?,Theory,test
-What is a covalent bond?,Theory,train
-When are the exam dates?,Exam,test
-How does TCP make sure packets arrive in order?,Theory,test
-How long is the written exam?,Exam,train
-How do I solve the bit manipulation exercise?,Exercises,train
-Do we need lab coats for the next session?,Organization,test
-great demo,Feedback,train
-Can you turn on the lights? It's hard to take notes,Feedback,train
-I think the loop on the slide is off by one,Feedback,test
-Why should we prefer composition over inheritance?,Theory,train
-hello,Other,train
-Will the exam be in the computer lab?,Exam,train
-Is there a deadline extension for the homework?,Organization,test
-The explanation of pointers was very good,Feedback,train
-What is a photon?,Theory,train
-"I'm lost, can you go a bit slower on this part?",Feedback,train
-How do I solve the projectile motion problem?,Exercises,train
-The lecture was too long today,Feedback,test
-When are your office hours?,Organization,train
-where is the repo link,Organization,train
-Can you scroll up a bit? I didn't copy the code yet,Feedback,train
-Can you show an example of a SELECT with a subquery?,Exercises,test
-Will we need to know design patterns by heart?,Exam,test
-What's the best programming language to learn first?,Other,train
-Why do we need a hash function to be deterministic?,Theory,train
-Will the exam ask about networking protocols?,Exam,test
-Will the exam include questions on the reading material?,Exam,train
-What is topological sorting?,Theory,train
-The video in the recording is out of sync,Feedback,train
-What does the yield keyword do?,Theory,test
-What's the best way to prepare coffee?,Other,train
-Will you give us a list of exam topics?,Exam,train
-Can someone explain the meme on slide 3?,Other,train
-How do I start the exercise on parsing the CSV file?,Exercises,train
-How does this Q&A website work?,Other,train
-This was the best lecture so far,Feedback,train
-What's the difference between weather and climate?,Theory,test
-Quando è l'esame orale?,Exam,train
-Do we need to know the exact Java syntax for the exam?,Exam,train
-We see your notifications on the screen,Feedback,test
-Who is our tutor for the project?,Organization,train
-"In exercise 4, should I use a set or a list?",Exercises,train
-Do you believe in aliens?,Other,train
-Can you do another example like the one with the pendulum?,Exercises,test
-How long is the oral exam per student?,Exam,train
-Is the material from the last lecture included in the exam?,Exam,train
-Could you show an example of using a HashMap to count words?,Exercises,train
-What is a callback?,Theory,train
-Is the review session recorded?,Organization,train
-Why does appending to a dynamic array cost O(1) amortized?,Theory,test
-Is there a minimum score to pass the written part?,Exam,train
-Is there a forum or chat for the course?,Organization,train
-"My recursive factorial gives a stack overflow for big numbers, how do I fix it?",Exercises,train
-The diagram on slide 12 was confusing,Feedback,train
-Will there be a question on time complexity in the written part?,Exam,test
-What is a trie?,Theory,train
-How do I write a SQL query to get the top 5 customers?,Exercises,test
-Is the lab in room 1.12 or 1.14?,Organization,test
-What is a prime number and why are they important in cryptography?,Theory,train
-Where's the closest supermarket?,Other,test
-whats the point of interfaces,Theory,test
-Anyone want to grab lunch after this?,Other,train
-What is method overloading vs overriding?,Theory,train
-Can you upload today's code to the repository?,Organization,train
-Will there be a make-up lecture for the one cancelled?,Organization,train
-my code for lab 2 doesnt compile,Exercises,test
-What is a container and how is it different from a VM?,Theory,test
-Can you repeat the definition you just gave?,Feedback,test
-When is the deadline for choosing the project topic?,Organization,train
-how do i do problem 3 on the sheet,Exercises,test
-how to do part b of exercise 2,Exercises,train
-What's a deadlock and how does it happen?,Theory,train
-Why do we use encapsulation?,Theory,train
-What is an ORM?,Theory,train
-Is the library open during the exam period?,Organization,train
-How many people per project group?,Organization,train
-bruh,Other,train
-Is there a faster solution for the two-sum exercise?,Exercises,train
-The colors on the chart are hard to tell apart,Feedback,train
-what is a null pointer,Theory,train
-Will there be an exam simulation in class?,Exam,test
-Which test cases should I write for exercise 4?,Exercises,train
-How do I set up the free body diagram for problem 6?,Exercises,train
-Can we do the exercise on matrix multiplication in Python together?,Exercises,train
-Can we ask questions by email?,Organization,train
-What is the difference between == and equals() in Java?,Theory,test
-Ciao a tutti,Other,train
-How does git store history internally?,Theory,train
-Could you solve another example like exercise 3?,Exercises,train
-What is polymorphism exactly?,Theory,train
-Where is the link to the course repository?,Organization,train
-Will the exam include derivatives like these?,Exam,train
-How is the group presentation graded?,Exam,test
-Will there be negative points for wrong answers?,Exam,train
-What is a web socket?,Theory,train
-What is branch prediction?,Theory,train
-Can we have an example of using try/except for the file exercise?,Exercises,test
-Can we see an example of a class diagram for the library exercise?,Exercises,test
-What is the difference between an inner join and a left join?,Theory,train
-How do I make friends at university?,Other,train
-how to fix nullpointerexception in ex 5,Exercises,train
-How is the code quality evaluated in the project grade?,Exam,train
-Do we need to attend all the lectures?,Organization,train
-Dove si trovano le slide?,Organization,train
-"The code on the slide doesn't fit, part of it is cut off",Feedback,test
-How do I get an internship?,Other,test
-How strict is the grading on the exam?,Exam,test
-Puoi ripetere l'ultima parte?,Feedback,test
-How much does the written exam count compared to the project?,Exam,test
-What is dynamic programming?,Theory,train
-Love the memes in the slides haha,Feedback,train
-Could you run the code so we see the output?,Feedback,train
-Can you recommend a good podcast?,Other,train
-How does exception handling work?,Theory,train
-Puoi tornare alla slide precedente?,Feedback,train
-Can I change my project group?,Organization,train
-Come viene valutato il progetto?,Exam,train
-Will you post the slides before or after the lecture?,Organization,train
-Does anyone want to play chess later?,Other,train
-when is lab 3 due,Organization,train
-Do late submissions lose points?,Exam,train
-Non si sente niente,Feedback,train
-Will you upload the slides after the lecture?,Organization,train
-Did you ever work on a big open source project?,Other,train
-Could you leave five minutes for questions?,Feedback,test
-Will we have to write a full program or just snippets?,Exam,train
-Can we submit the project as a zip file or via GitHub?,Organization,train
-What time is it?,Other,train
-Are you on LinkedIn?,Other,train
-"Too many slides at once, it's hard to follow",Feedback,test
-La lezione di domani è annullata?,Organization,train
-Do we need to know all the theorems for the exam or only the main ones?,Exam,train
-How do I solve the exercise with the bank account class?,Exercises,train
-Where can I find the list of project topics?,Organization,train
-What is quantum entanglement?,Theory,train
-cant see the screen,Feedback,test
-"In exercise 3, how do I handle invalid input from the user?",Exercises,train
-Is there a Discord server for the course?,Organization,train
-Can I get the recording of the lab session?,Organization,train
-Vim or Emacs?,Other,test
-Please repeat the main idea,Feedback,train
-What is memoization?,Theory,train
+text,category
+Will we get partial points for pseudocode in the exam?,Exam
+What is eventual consistency?,Theory
+Is the project kickoff next week?,Organization
+Can we use external libraries in the project?,Organization
+when is the deadline again,Organization
+The room is too cold,Feedback
+What's an event loop?,Theory
+Dove carichiamo i compiti?,Organization
+When will the project groups be announced?,Organization
+How do I stop procrastinating?,Other
+Is the lab mandatory?,Organization
+Come si implementa una pila nell'esercizio?,Exercises
+Where can I find the course syllabus?,Organization
+Can I park my bike inside?,Other
+How does photosynthesis work?,Theory
+The stream is lagging a lot,Feedback
+Puoi scrivere più grande?,Feedback
+I can't keep up with taking notes,Feedback
+What does the JVM actually do?,Theory
+What is a coroutine?,Theory
+What is opportunity cost?,Theory
+How do I find the eigenvalues in exercise 3?,Exercises
+Could you explain that again with less jargon?,Feedback
+How does a transistor work?,Theory
+What is the grading scale for the project?,Exam
+Where did you get your shirt?,Other
+Is there a mailing list for the course?,Organization
+How do I implement the observer pattern in the homework?,Exercises
+Could you speak a bit louder please?,Feedback
+What does it mean for a matrix to be orthogonal?,Theory
+Come si risolve l'integrale dell'esercizio 5?,Exercises
+Can we use the Python documentation during the exam?,Exam
+Do I need to know the time complexity of every algorithm for the exam?,Exam
+What is tail recursion?,Theory
+We can't hear you in the back,Feedback
+Thanks for staying after class to answer questions,Feedback
+What is the difference between mass and weight?,Theory
+Can the deadline be moved because of the other exam?,Organization
+Will the exam questions be similar to the homework?,Exam
+How is the lab report graded?,Exam
+Is it true that you worked at Google?,Other
+Will we have to write code on paper in the exam?,Exam
+Can we go through the homework on sorting algorithms together?,Exercises
+What is the difference between agile and waterfall?,Theory
+Do you recommend any YouTube channels?,Other
+What time is the assignment due?,Organization
+What happens in memory when we create a new object?,Theory
+The noise from the hallway is very loud,Feedback
+Is the exam harder than the practice test?,Exam
+Can you open the window please?,Feedback
+Chi ha vinto la partita ieri?,Other
+The pace was better than last week,Feedback
+Quando sarà la prossima lezione?,Organization
+test,Other
+"You're typing too fast, I can't follow the code",Feedback
+What's your favorite programming language?,Other
+Please leave the code on screen a bit longer,Feedback
+Can you show an example of a LEFT JOIN with NULL values?,Exercises
+Why do we close files after opening them?,Theory
+How do I set up the virtual environment for the exercise?,Exercises
+"Thanks, the live coding really helped",Feedback
+Are there questions on the exam about the project we did?,Exam
+Il microfono non funziona,Feedback
+Who wants to start a study group for another course?,Other
+Will the project topics be assigned or can we choose?,Organization
+Do we need to know threading for the exam?,Exam
+Will we have to write SQL by hand in the exam?,Exam
+"Can you go over exercise 9 again, I got lost at the second loop",Exercises
+nice,Other
+Will the materials stay available after the course ends?,Organization
+How do I add a button that calls the API in the React exercise?,Exercises
+Can you show the steps for the Punnett square exercise?,Exercises
+When does the course end?,Organization
+Is the theory part of the exam multiple choice?,Exam
+Cos'è una funzione ricorsiva?,Theory
+Puoi parlare più forte?,Feedback
+Can you show the SQL for the exercise on finding duplicates?,Exercises
+Is the lab project presented during the oral exam?,Exam
+Can you explain again what a derivative means?,Theory
+Is the deadline for the first assignment this Friday?,Organization
+What is the difference between optimistic and pessimistic locking?,Theory
+What is coupling and cohesion?,Theory
+Will there be a question on hash tables?,Exam
+Could you solve another probability problem like the dice one?,Exercises
+Who is the contact person for the project?,Organization
+Who's coming to the hackathon?,Other
+Can you show how to read input from the keyboard for the lab?,Exercises
+More diagrams would help to understand the algorithms,Feedback
+What is the MVC pattern?,Theory
+Puoi ingrandire il codice?,Feedback
+What do you think of the new MacBook?,Other
+Can you show an example answer for the reading comprehension exercise?,Exercises
+Will the statistics exam allow formula sheets?,Exam
+What is type inference?,Theory
+Come si risolve l'esercizio 3?,Exercises
+Who is asking all these questions?,Other
+Who is the best programmer in history?,Other
+What is the difference between null and undefined in JavaScript?,Theory
+hi everyone,Other
+Are there practice problems for this chapter?,Exercises
+Which laptop should I buy for programming?,Other
+What is cross-site scripting?,Theory
+What do you think about AI taking our jobs?,Other
+Are you a cat person?,Other
+will there be sql on the exam,Exam
+Will the exam be on the computers in the lab or on paper?,Exam
+When do we have to tell you our project group?,Organization
+Can you explain what a Turing machine is?,Theory
+Did everyone receive the email about the room change?,Organization
+Should we include the tests in the submission?,Organization
+Are the slides enough to prepare for the exam?,Exam
+ok boomer,Other
+"In the homework, can we use built-in sort or do we write our own?",Exercises
+What is an adjacency matrix?,Theory
+What time does the review session start?,Organization
+How does HTTPS keep the data secret?,Theory
+How do I return two values from the function in exercise 3?,Exercises
+How many hours do you sleep?,Other
+Is OOP the main focus of the exam?,Exam
+Do we need a GitHub account for the course?,Organization
+Where is the room for the oral exam?,Exam
+How much time do we have for each exam question?,Exam
+When do we get the graded homework back?,Organization
+What is a transaction isolation level?,Theory
+Will the slides be on Moodle or on the website?,Organization
+Who won the football match yesterday?,Other
+Ci saranno domande sulla ricorsione all'esame?,Exam
+How does two's complement represent negative numbers?,Theory
+How do I compute the limit in problem 3 using L'Hopital?,Exercises
+Do we need to install PostgreSQL before next week?,Organization
+Can you send the slides by email?,Organization
+Can you write the solution of the palindrome exercise on the board?,Exercises
+"The chat is too noisy, can you mute everyone?",Feedback
+Why is merge sort O(n log n)?,Theory
+What music do you listen to while coding?,Other
+Will the exam test the JavaScript part?,Exam
+Do I need to pass the project before taking the exam?,Exam
+How do I solve the limit in exercise 7?,Exercises
+Will the exam include integrals like these?,Exam
+When is the lab report due?,Organization
+What's your opinion on crypto?,Other
+Do you drink coffee or tea?,Other
+Could you write bigger on the board?,Feedback
+Can you post more exercises like the ones we did today?,Exercises
+Is there a waiting list for the lab?,Organization
+can you see my question?,Other
+Is the essay part of the final grade?,Exam
+What is the difference between a statically and a dynamically linked library?,Theory
+Does anyone have a pen?,Other
+Is the library printer working?,Other
+whats the diff between array and arraylist,Theory
+Which Python version should we install for the course?,Organization
+Puoi rallentare un po'?,Feedback
+What causes inflation?,Theory
+Does the midterm replace part of the final exam?,Exam
+Is today's lecture going to finish earlier?,Organization
+Is it enough to pass the written exam to skip the oral?,Exam
+How do I start the second part of the assignment?,Exercises
+Is there a break in the middle of the lecture?,Organization
+Why does light bend when it enters water?,Theory
+We only see a black screen,Feedback
+Will the test be curved?,Exam
+How do I use a stack to check balanced parentheses?,Exercises
+C'è qualcuno che va a mangiare dopo?,Other
+Is Python better than JavaScript?,Other
+How should I structure the essay exercise?,Exercises
+What is continuous integration?,Theory
+We can't hear the questions from the front row,Feedback
+How does a CPU cache improve performance?,Theory
+Is a Mac better than Windows for coding?,Other
+Why is the square root of 2 irrational?,Theory
+It would be nice to have a short quiz at the end,Feedback
+How does natural selection work?,Theory
+Will the lab machines have VS Code?,Organization
+Which version of Node should we install?,Organization
+Could you summarize the main points at the end?,Feedback
+How do I find the longest common prefix in exercise 8?,Exercises
+Has anyone seen my notebook? I left it in this room,Other
+Where should we upload the group project?,Organization
+What is test driven development?,Theory
+Do we have to add you as a collaborator on GitHub?,Organization
+Are there more practice problems on recursion?,Exercises
+Do we need to register for the lab groups online?,Organization
+How does DNS resolve a domain name?,Theory
+"For the hashing exercise, which hash function should I use?",Exercises
+When will you publish the next assignment?,Organization
+"In problem 3, which formula should I use for the velocity?",Exercises
+does the project count more than the exam,Exam
+Can we use our own laptop in the lab?,Organization
+How do I implement equals and hashCode in the exercise?,Exercises
+Why are global variables considered bad?,Theory
+What topics should I focus on for the exam?,Exam
+How do I compute the average of a column in the pandas exercise?,Exercises
+Will the exam have a question on concurrency?,Exam
+Can you zoom in on the code? I can't read it from the back,Feedback
+Bisogna sapere le dimostrazioni per l'esame?,Exam
+How do I split the string in exercise 7 by commas?,Exercises
+How do I draw the graph of the function in exercise 8?,Exercises
+how many points is the oral,Exam
+Il bar è aperto?,Other
+Can we practice writing pseudocode for the search exercise?,Exercises
+That was a bit too advanced for me,Feedback
+How should I approach the binary search exercise?,Exercises
+Can I put this course on my CV?,Other
+What is the difference between the stack and the heap?,Theory
+What is the difference between a compiler and a linker?,Theory
+Why are SQL joins so slow sometimes?,Theory
+What is the scope of a variable?,Theory
+Is competitive programming worth it?,Other
+How does an index make a query faster?,Theory
+How do I register for the tutorial sessions?,Organization
+Why do arrays start at index 0?,Theory
+What does it mean for a function to be continuous?,Theory
+What is the difference between HTTP and HTTPS?,Theory
+Is it okay to wear shorts to class?,Other
+Can you show how to write the loop invariant for exercise 2?,Exercises
+What is a lambda function?,Theory
+Can you show how to write the recursive Fibonacci from the slides step by step?,Exercises
+The projector keeps turning off,Feedback
+How many pages should the project report be?,Organization
+What is the halting problem?,Theory
+How does Dijkstra's algorithm find the shortest path?,Theory
+What is the difference between shallow copy and deep copy?,Theory
+Do you prefer Windows or Linux?,Other
+What is the difference between checked and unchecked exceptions?,Theory
+Can I swap my oral exam date with someone else?,Exam
+Is a master's degree worth it?,Other
+My code for exercise 1 works but is it efficient enough?,Exercises
+What is a heap data structure used for?,Theory
+The colors in the code highlighting are hard to read,Feedback
+Is the vending machine broken?,Other
+Can you speak closer to the mic?,Feedback
+How does garbage collection work in Python?,Theory
+How should we name the files we submit?,Organization
+How do we form groups for the presentation?,Organization
+Did anyone find a blue water bottle?,Other
+What is a mutex?,Theory
+do we need this for the test,Exam
+Can you show one more example of a while loop with a sentinel?,Exercises
+"In the git exercise, how do I undo my last commit?",Exercises
+The audio in the stream keeps cutting out,Feedback
+how do i solve exercise 10 i dont get it,Exercises
+How do I join the university football team?,Other
+Are the proofs from chapter 3 examined?,Exam
+Your screen is frozen,Feedback
+Where is the nearest bathroom?,Other
+What's the best app for taking notes?,Other
+Can I come to your office tomorrow?,Organization
+"In the lab, what should the main method contain?",Exercises
+Your audio is echoing,Feedback
+L'esame è a libro aperto?,Exam
+"Please switch to the light theme, the projector makes dark mode unreadable",Feedback
+Will the exam ask us to find bugs in code?,Exam
+What kind of questions will be in the oral exam?,Exam
+Can you share past exam papers?,Exam
+"This example was really clear, thank you",Feedback
+Where do we submit the homework?,Organization
+Where can I find the project specification?,Organization
+How do I implement a simple calculator class for the homework?,Exercises
+"Can you speak into the microphone, the online people can't hear you",Feedback
+is the solution of the homework online somewhere,Exercises
+How do I represent the graph in the shortest path exercise?,Exercises
+How do I renew my student card?,Other
+Who is the student representative?,Other
+What's the difference between a semaphore and a mutex?,Theory
+Why does JavaScript have hoisting?,Theory
+Do we need to know the derivation of this formula for the exam?,Exam
+"You are very clear, keep it up",Feedback
+Are the solutions graded by hand or automatically?,Exam
+What is a red-black tree?,Theory
+Have you watched the new Star Wars?,Other
+Do we need to submit the code and the report separately?,Organization
+What is a mock object?,Theory
+Why doesn't the greedy approach always give the optimal answer?,Theory
+Can you make the terminal font bigger?,Feedback
+Is there a template for the report?,Organization
+What does it mean that strings are immutable?,Theory
+Are the bonus exercises counted in the final grade?,Exam
+Do you have a GitHub account we can follow?,Other
+How do I read a JSON file in the lab exercise?,Exercises
+Could you do another example of dynamic programming like the knapsack?,Exercises
+Will the history exam ask about dates?,Exam
+can u do ex 3 again pls,Exercises
+Will the exam cover chapter 7?,Exam
+Can we do another proof by induction example?,Exercises
+Please don't skip the code explanation,Feedback
+How do I sort a dictionary by value like in exercise 5?,Exercises
+where are the slides,Organization
+Is there an exam session in February?,Exam
+What's the point of generics?,Theory
+What is the OSI model?,Theory
+Which version of Java should we use for the course?,Organization
+What happens if I fail the midterm?,Exam
+Can you put the agenda at the start of the lecture?,Feedback
+"I didn't understand the last proof, can you repeat it?",Feedback
+How does the CPU execute a for loop?,Theory
+?,Other
+What is the difference between a democracy and a republic?,Theory
+What is the role of mitochondria?,Theory
+When are the exam dates?,Exam
+How does TCP make sure packets arrive in order?,Theory
+Do we need lab coats for the next session?,Organization
+I think the loop on the slide is off by one,Feedback
+Is there a deadline extension for the homework?,Organization
+The lecture was too long today,Feedback
+Can you show an example of a SELECT with a subquery?,Exercises
+Will we need to know design patterns by heart?,Exam
+Will the exam ask about networking protocols?,Exam
+What does the yield keyword do?,Theory
+What's the difference between weather and climate?,Theory
+We see your notifications on the screen,Feedback
+Can you do another example like the one with the pendulum?,Exercises
+Why does appending to a dynamic array cost O(1) amortized?,Theory
+Will there be a question on time complexity in the written part?,Exam
+How do I write a SQL query to get the top 5 customers?,Exercises
+Is the lab in room 1.12 or 1.14?,Organization
+Where's the closest supermarket?,Other
+whats the point of interfaces,Theory
+my code for lab 2 doesnt compile,Exercises
+What is a container and how is it different from a VM?,Theory
+Can you repeat the definition you just gave?,Feedback
+how do i do problem 3 on the sheet,Exercises
+Will there be an exam simulation in class?,Exam
+What is the difference between == and equals() in Java?,Theory
+How is the group presentation graded?,Exam
+Can we have an example of using try/except for the file exercise?,Exercises
+Can we see an example of a class diagram for the library exercise?,Exercises
+"The code on the slide doesn't fit, part of it is cut off",Feedback
+How do I get an internship?,Other
+How strict is the grading on the exam?,Exam
+Puoi ripetere l'ultima parte?,Feedback
+How much does the written exam count compared to the project?,Exam
+Could you leave five minutes for questions?,Feedback
+"Too many slides at once, it's hard to follow",Feedback
+cant see the screen,Feedback
+Vim or Emacs?,Other

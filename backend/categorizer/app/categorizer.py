@@ -100,9 +100,9 @@ RESPONSE_FORMAT = {
 }
 
 
-def build_prompt(examples: list[tuple[str, str]] | None = None) -> str:
-    """The instructions sent to the model, optionally with (question, category) examples."""
-    prompt = (
+def build_prompt() -> str:
+    """The instructions sent to the model."""
+    return (
         "You sort messages that the audience sends during a live lecture or talk (any subject) "
         "into exactly one category.\n\nCategories:\n"
         + "\n".join(f"- {name}: {description}" for name, description in CATEGORIES.items())
@@ -111,18 +111,15 @@ def build_prompt(examples: list[tuple[str, str]] | None = None) -> str:
         + "\n\nAlso decide if the message is inappropriate for a lecture: " + INAPPROPRIATE
         + '\n\nAnswer only with JSON like {"category": "Theory", "inappropriate": false}.'
     )
-    if examples:
-        prompt += "\n\nExamples:\n" + "\n".join(f'"{text}" -> {category}' for text, category in examples)
-    return prompt
 
 
-def categorize(text: str, examples: list[tuple[str, str]] | None = None) -> dict | None:
+def categorize(text: str) -> dict | None:
     """Return {"category": ..., "inappropriate": True/False} for the question,
     or None if the model can't be reached or answers badly."""
     payload = {
         "model": OLLAMA_MODEL,
         "messages": [
-            {"role": "system", "content": build_prompt(examples)},
+            {"role": "system", "content": build_prompt()},
             {"role": "user", "content": text},
         ],
         "format": RESPONSE_FORMAT,

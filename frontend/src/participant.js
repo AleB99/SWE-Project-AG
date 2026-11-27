@@ -1,5 +1,4 @@
-// Anonymous ID for this browser, so the services can allow one vote per question
-// and count who is online (user service).
+// Anonymous ID for this browser, so the question service can allow one vote per question.
 // crypto.randomUUID() only works on https/localhost, so build the ID from random
 // bytes instead; that also works when phones open the app over the local network.
 const KEY = "liveqa.participantId";

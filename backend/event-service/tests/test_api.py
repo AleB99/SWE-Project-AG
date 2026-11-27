@@ -1,4 +1,3 @@
-import io
 import urllib.error
 from datetime import datetime, timedelta, timezone
 
@@ -68,7 +67,7 @@ def test_close_and_reopen_event():
     assert client.patch("/sessions/999/closed?closed=true").status_code == 404
 
 
-def test_delete_session_notifies_the_other_services(notified):
+def test_delete_session_notifies_the_question_service(notified):
     session = client.post("/sessions?title=Temp").json()
     s_id = session["id"]
 
@@ -107,7 +106,7 @@ def test_ids_are_never_reused():
     assert client.post("/sessions?title=B").json()["id"] == first + 1
 
 
-def test_notification_calls_both_services(monkeypatch):
+def test_notification_calls_the_question_service(monkeypatch):
     # The real notify function, with the network faked
     from importlib import reload
 
@@ -116,16 +115,11 @@ def test_notification_calls_both_services(monkeypatch):
 
     def fake_urlopen(request, timeout):
         sent.append((request.get_method(), request.full_url))
-        if "participants" in request.full_url:
-            raise urllib.error.URLError("user service down")  # must not stop anything
-        return io.BytesIO(b"")
+        raise urllib.error.URLError("question service down")  # must not raise
 
     monkeypatch.setattr(real_notify.urllib.request, "urlopen", fake_urlopen)
     real_notify.event_deleted(7)
-    assert sent == [
-        ("DELETE", f"{real_notify.QUESTION_SERVICE_URL}/sessions/7/questions"),
-        ("DELETE", f"{real_notify.USER_SERVICE_URL}/sessions/7/participants"),
-    ]
+    assert sent == [("DELETE", f"{real_notify.QUESTION_SERVICE_URL}/sessions/7/questions")]
 
 
 def test_health():

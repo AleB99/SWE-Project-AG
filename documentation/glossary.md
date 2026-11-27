@@ -8,7 +8,7 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 
 | Term | Meaning |
 |---|---|
-| **Service** | One part of the backend in its own container with its own database, talking to the others only over HTTP/JSON: **event service** (events), **question service** (questions and votes), **user service** (who is online), and the **Categorizer**. |
+| **Service** | One part of the backend in its own container with its own database, talking to the others only over HTTP/JSON: **event service** (events), **question service** (questions and votes) and the **Categorizer**. |
 | **API Gateway** | Its own nginx container (`gateway/`), the single entry point for browsers (port 8080). It sends every `/api/...` request to the right service by its path, everything else to the frontend container, and blocks internal-only endpoints. Services never use it: they call each other directly. |
 
 ## Event Management
@@ -31,8 +31,7 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 |---|---|
 | **Question** | A message a Participant submits to an Event. It has a text, a number of votes, an answered flag and a Category. |
 | **Vote (Upvote)** | A Participant's signal that a Question is important. Each Participant can vote **once** per Question. |
-| **Participant Count** | Shown to the Presenter (US18): how many Participants are **online** (their event page is open). Updates live: leaving or closing the page counts at once; a page that vanishes silently (phone locked, lost connection) stops counting after 10 seconds. |
-| **Participant ID** | An anonymous random ID stored in the Participant's browser. The question service uses it to allow one vote per Question, the user service to count who is online. It is not linked to a person and there are no accounts. |
+| **Participant ID** | An anonymous random ID stored in the Participant's browser. The question service uses it to allow one vote per Question. It is not linked to a person and there are no accounts. |
 | **Answered** | A Question the Presenter has marked as addressed. It can be reopened. |
 | **Ranking** | The order of the Question list: most votes first; Questions with the same votes keep their submission order (oldest first). |
 | **Real-time update** | The question list refreshes automatically every 2 seconds, so new Questions, votes and Categories appear without reloading. |

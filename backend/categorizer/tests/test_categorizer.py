@@ -26,12 +26,6 @@ def test_prompt_lists_every_category():
     for name, description in categorizer.CATEGORIES.items():
         assert f"- {name}: {description}" in prompt
     assert categorizer.INAPPROPRIATE in prompt
-    assert "Examples" not in prompt
-
-
-def test_prompt_with_examples():
-    prompt = categorizer.build_prompt([("When is the exam?", "Exam")])
-    assert '"When is the exam?" -> Exam' in prompt
 
 
 def test_categorize_returns_model_answer(monkeypatch):
