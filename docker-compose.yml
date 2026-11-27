@@ -45,7 +45,7 @@ services:
 
   # Events and join codes; tells question + user when an event is deleted
   event:
-    build: ./event-service
+    build: ./backend/event-service
     image: liveqa-event
     environment:
       LIVEQA_DB_PATH: /data/events.db
@@ -61,7 +61,7 @@ services:
 
   # Questions and votes; asks event (open?) and categorizer (AI category)
   question:
-    build: ./question-service
+    build: ./backend/question-service
     image: liveqa-question
     environment:
       LIVEQA_DB_PATH: /data/questions.db
@@ -81,7 +81,7 @@ services:
 
   # Anonymous users and who is online; asks event (does it exist?)
   user:
-    build: ./user-service
+    build: ./backend/user-service
     image: liveqa-user
     environment:
       LIVEQA_DB_PATH: /data/users.db
@@ -96,7 +96,7 @@ services:
 
   # Sorts questions into categories over HTTP/JSON (only reachable inside this network)
   categorizer:
-    build: ./categorizer
+    build: ./backend/categorizer
     image: liveqa-categorizer
     environment:
       OLLAMA_URL: http://ollama:11434

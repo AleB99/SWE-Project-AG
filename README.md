@@ -59,32 +59,33 @@ SWE-Project-AG/
 │       ├── myEvents.js         # events created in this browser
 │       ├── joinedEvents.js     # events joined in this browser
 │       └── categories.js       # category names, same as the categorizer
-├── event-service/              # FastAPI + events.db
-│   └── app/
-│       ├── main.py             # endpoints, 7-day cleanup
-│       ├── database.py         # sessions table
-│       └── notify.py           # tells question + user when an event is deleted
-├── question-service/           # FastAPI + questions.db
-│   └── app/
-│       ├── main.py             # endpoints, AI catch-up, orphan cleanup
-│       ├── database.py         # questions + votes tables
-│       ├── events.py           # client for the event service
-│       └── categorizer.py      # client for the categorizer
-├── user-service/               # FastAPI + users.db
-│   └── app/
-│       ├── main.py             # endpoints, orphan cleanup
-│       ├── database.py         # users + participants tables
-│       └── events.py           # client for the event service
-├── categorizer/                # AI microservice, no database
-│   ├── app/
-│   │   ├── main.py             # POST /categorize
-│   │   └── categorizer.py      # prompt, categories, flag rules, Ollama call
-│   ├── scripts/                # ask.py (try questions), evaluate.py (accuracy)
-│   └── data/questions.csv      # 1,116 labeled questions for evaluation
+├── backend/                    # all backend services, one container each
+│   ├── event-service/          # FastAPI + events.db
+│   │   └── app/
+│   │       ├── main.py         # endpoints, 7-day cleanup
+│   │       ├── database.py     # sessions table
+│   │       └── notify.py       # tells question + user when an event is deleted
+│   ├── question-service/       # FastAPI + questions.db
+│   │   └── app/
+│   │       ├── main.py         # endpoints, AI catch-up, orphan cleanup
+│   │       ├── database.py     # questions + votes tables
+│   │       ├── events.py       # client for the event service
+│   │       └── categorizer.py  # client for the categorizer
+│   ├── user-service/           # FastAPI + users.db
+│   │   └── app/
+│   │       ├── main.py         # endpoints, orphan cleanup
+│   │       ├── database.py     # users + participants tables
+│   │       └── events.py       # client for the event service
+│   └── categorizer/            # AI microservice, no database
+│       ├── app/
+│       │   ├── main.py         # POST /categorize
+│       │   └── categorizer.py  # prompt, categories, flag rules, Ollama call
+│       ├── scripts/            # ask.py (try questions), evaluate.py (accuracy)
+│       └── data/questions.csv  # 1,116 labeled questions for evaluation
 └── documentation/              # concept map, glossary, Definition of Done
 ```
 
-Every service folder has the same layout: `app/`, `tests/`, `Dockerfile`, `requirements.txt`.
+Every service folder in `backend/` has the same layout: `app/`, `tests/`, `Dockerfile`, `requirements.txt`.
 
 ## Databases
 
@@ -140,8 +141,8 @@ Every service is its own image and starts on its own, on any host. If a service 
 All except Ollama have `GET /health`. Build the images (or `podman-compose build`), then run them, for example each on a different server:
 
 ```bash
-for s in event question user; do podman build -t liveqa-$s $s-service; done
-podman build -t liveqa-categorizer categorizer
+for s in event question user; do podman build -t liveqa-$s backend/$s-service; done
+podman build -t liveqa-categorizer backend/categorizer
 podman build -t liveqa-frontend frontend
 podman build -t liveqa-gateway gateway
 
@@ -165,16 +166,16 @@ Only the gateway needs to be public; the others only have to be reachable by who
 Without containers, with live reload. Each line in its own terminal, starting from the project root. Needs Python 3.12+, Node 20+ and [Ollama](https://ollama.com) (`ollama pull qwen3:4b`). All Python services share one virtual environment (same requirements):
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r event-service/requirements.txt   # once
+python3 -m venv .venv && .venv/bin/pip install -r backend/event-service/requirements.txt   # once
 
-cd event-service    && ../.venv/bin/uvicorn app.main:app --reload --port 8000
-cd question-service && ../.venv/bin/uvicorn app.main:app --reload --port 8002
-cd user-service     && ../.venv/bin/uvicorn app.main:app --reload --port 8003
-cd categorizer      && ../.venv/bin/uvicorn app.main:app --reload --port 8001   # optional: AI categories
+cd backend/event-service    && ../../.venv/bin/uvicorn app.main:app --reload --port 8000
+cd backend/question-service && ../../.venv/bin/uvicorn app.main:app --reload --port 8002
+cd backend/user-service     && ../../.venv/bin/uvicorn app.main:app --reload --port 8003
+cd backend/categorizer      && ../../.venv/bin/uvicorn app.main:app --reload --port 8001   # optional: AI categories
 cd frontend && npm install && npm run dev                                         # http://localhost:5173
 ```
 
-API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev databases are created in each service folder (`events.db`, `questions.db`, `users.db`), separate from the Docker ones. The defaults already point the services at each other on these ports:
+API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev databases are created in each service folder in `backend/` (`events.db`, `questions.db`, `users.db`), separate from the Docker ones. The defaults already point the services at each other on these ports:
 
 | Variable | Used by | Default (development) |
 |---|---|---|
@@ -190,17 +191,17 @@ API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev d
 Each line from the project root. Every service fakes the others, so no other service or Ollama is needed:
 
 ```bash
-for s in event-service question-service user-service categorizer; do (cd $s && ../.venv/bin/pytest -q); done
+for s in event-service question-service user-service categorizer; do (cd backend/$s && ../../.venv/bin/pytest -q); done
 cd frontend && npm run lint && npm run build
 ```
 
 Try the real model:
 
 ```bash
-cd categorizer
+cd backend/categorizer
 python3 scripts/ask.py "When is the exam?"    # category + flag for any question
 python3 scripts/evaluate.py plain             # accuracy on 336 labeled test questions (takes a while),
-                                              # each run is added to categorizer/eval-log.md
+                                              # each run is added to backend/categorizer/eval-log.md
 ```
 
 ## API
