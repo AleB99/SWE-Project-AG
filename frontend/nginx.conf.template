@@ -1,24 +1,18 @@
-# Serves the website only; /api is handled by the gateway container
 server {
     listen 80;
     root /usr/share/nginx/html;
 
-    # For deployment health checks
     location = /health {
         default_type application/json;
         return 200 '{"status":"ok"}';
     }
 
-    # The address phones use to join (see EventShare.jsx). A container can't see
-    # the computer's network address, so it comes from LIVEQA_PUBLIC_HOST.
-    # Empty means: use the address the page was opened with.
     location = /lan-host {
         default_type application/json;
         add_header Cache-Control no-store;
         return 200 '{"host":"${LIVEQA_PUBLIC_HOST}"}';
     }
 
-    # React Router pages like /join/ABC123 all load index.html
     location / {
         try_files $uri $uri/ /index.html;
     }

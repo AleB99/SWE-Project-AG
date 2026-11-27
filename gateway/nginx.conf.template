@@ -1,12 +1,7 @@
-# API gateway: the only container reachable from outside (port 80, published as 8080).
-# It is only for calls from browsers; the services call each other directly.
 server {
     listen 80;
 
-    # Addresses are looked up while running instead of once at startup, so the gateway
-    # starts even while the services are down. They are kept only 2 s, because a
-    # restarted container gets a new address; and a service that doesn't answer
-    # within 3 s gets a quick 502 instead of a request hanging for a minute.
+    # Re-resolve names every 2 s: a restarted container gets a new IP
     resolver ${NGINX_LOCAL_RESOLVERS} valid=2s ipv6=off;
     proxy_connect_timeout 3s;
     set $frontend ${FRONTEND_URL};
@@ -14,10 +9,7 @@ server {
     set $question_service ${QUESTION_URL};
     set $user_service ${USER_URL};
 
-    # /api/... goes to one of three services, chosen by the path; the /api prefix is dropped
-
-    # /api/sessions/{id}/questions -> question service. Deleting all of an event's
-    # questions is only for the event service to call directly, never from outside.
+    # Deleting all of an event's questions/participants is internal (event service only)
     location ~ ^/api/sessions/\d+/questions$ {
         if ($request_method = DELETE) {
             return 403;
@@ -26,14 +18,11 @@ server {
         proxy_pass $question_service;
     }
 
-    # /api/sessions/{id}/questions/... (vote, answered, remove one) -> question service
     location ~ ^/api/sessions/\d+/questions/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $question_service;
     }
 
-    # /api/sessions/{id}/participants... -> user service.
-    # Its only DELETE (remove an event's participants) is internal too.
     location ~ ^/api/sessions/\d+/participants(/|$) {
         if ($request_method = DELETE) {
             return 403;
@@ -42,19 +31,16 @@ server {
         proxy_pass $user_service;
     }
 
-    # Everything else under /api (events, join codes) -> event service
     location /api/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $event_service;
     }
 
-    # For deployment health checks: answers even when the services are down
     location = /health {
         default_type application/json;
         return 200 '{"status":"ok"}';
     }
 
-    # Everything else is the website, served by the frontend container
     location / {
         proxy_pass $frontend;
         proxy_set_header Host $host;
