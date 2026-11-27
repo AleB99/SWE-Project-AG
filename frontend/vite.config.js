@@ -41,10 +41,20 @@ export default defineConfig({
   server: {
     // Listen on the local network too, not just this computer
     host: true,
+    // Forward /api/* to the services like the nginx gateway does in Docker,
+    // dropping the /api prefix. Keys starting with ^ are regular expressions;
+    // the first match wins, so the catch-all /api comes last.
     proxy: {
-      // Forward /api/* to the FastAPI backend, dropping the /api prefix
+      '^/api/sessions/\\d+/questions': {
+        target: 'http://127.0.0.1:8002', // question service
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+      '^/api/(sessions/\\d+/participants|users/)': {
+        target: 'http://127.0.0.1:8003', // user service
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8000', // event service
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },

@@ -12,15 +12,15 @@ We check this list before moving a card to the *Done* column on the Kanban board
 
 ## Tests
 
-- [ ] New backend behaviour is covered by automated tests in `backend/tests/`, including error cases (e.g. closed event, unknown question).
-- [ ] All backend tests pass: `cd backend && pytest`.
+- [ ] New service behaviour is covered by automated tests in that service's `tests/` folder (`event-service`, `question-service`, `user-service`, `categorizer`), including error cases (e.g. closed event, unknown question, another service unreachable).
+- [ ] All service tests pass: `for s in event-service question-service user-service categorizer; do (cd $s && ../.venv/bin/pytest -q); done`.
 - [ ] The frontend passes lint and builds: `cd frontend && npm run lint && npm run build`.
 - [ ] Features that use the AI model are tested with the fake model (`fake_ai` fixture), so tests run without Ollama.
 - [ ] Once set up: the CI pipeline on GitHub is green and the Playwright end-to-end tests pass.
 
 ## Manual check
 
-- [ ] The feature was tried in the running app (backend + frontend), as presenter and as participant where relevant.
+- [ ] The feature was tried in the running app (all containers: `podman-compose up --build -d`), as presenter and as participant where relevant.
 - [ ] Features participants use were also tried on a phone via the QR code.
 - [ ] Existing data still works (database changes add columns without losing events or questions).
 

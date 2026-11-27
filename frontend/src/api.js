@@ -1,4 +1,5 @@
-// Calls to the FastAPI backend (Vite forwards /api/* to it, see vite.config.js)
+// Calls to the services through the gateway: nginx in Docker, Vite in development
+// (see nginx.conf.template and vite.config.js). Every path starts with /api.
 async function request(path, options) {
   const res = await fetch(`/api${path}`, options);
   if (!res.ok) {
@@ -18,6 +19,11 @@ export const api = {
     request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
   joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`),
   getParticipantCount: (eventId) => request(`/sessions/${eventId}/participants`),
+  // "I'm here": sent every 2 seconds by a participant's page (user service)
+  heartbeat: (eventId, participantId) =>
+    request(`/sessions/${eventId}/participants/${encodeURIComponent(participantId)}`, {
+      method: "PUT",
+    }),
   // Uses sendBeacon, which still gets sent while the page is closing
   leaveEvent: (eventId, participantId) =>
     navigator.sendBeacon(

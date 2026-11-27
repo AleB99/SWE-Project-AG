@@ -28,6 +28,15 @@ function ParticipantEvent() {
       .catch(() => setMessage("Event not found. Please check the code."));
   }, [code]);
 
+  // Tell the presenter's count that this page is open, every 2 seconds (US18)
+  useEffect(() => {
+    if (!eventId) return;
+    const beat = () => api.heartbeat(eventId, participantId).catch(() => {});
+    beat();
+    const interval = setInterval(beat, 2000);
+    return () => clearInterval(interval);
+  }, [eventId, participantId]);
+
   // Tell the presenter's count when this page goes away: leaving, closing the
   // tab, or navigating elsewhere (US18)
   useEffect(() => {

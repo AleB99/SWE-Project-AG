@@ -2,19 +2,47 @@ server {
     listen 80;
     root /usr/share/nginx/html;
 
-    # Look up the backend's address on every request instead of once at startup,
-    # so this container starts (and serves the app) even while the backend is down
+    # API gateway: /api/... goes to one of three services, chosen by the path; the /api
+    # prefix is dropped. Addresses are looked up on every request instead of once at
+    # startup, so this container starts (and serves the app) even while they are down.
     resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
-    set $backend ${BACKEND_URL};
+    set $event_service ${EVENT_URL};
+    set $question_service ${QUESTION_URL};
+    set $user_service ${USER_URL};
 
-    # API calls go to the backend (BACKEND_URL); the /api prefix is dropped
-    location /api/ {
+    # /api/sessions/{id}/questions -> question service. Deleting all of an event's
+    # questions is only for the event service to call directly, never from outside.
+    location ~ ^/api/sessions/\d+/questions$ {
+        if ($request_method = DELETE) {
+            return 403;
+        }
         rewrite ^/api/(.*)$ /$1 break;
-        proxy_pass $backend;
-        proxy_set_header Host $host;
+        proxy_pass $question_service;
     }
 
-    # For deployment health checks: answers even when the backend is down
+    # /api/sessions/{id}/questions/... (vote, answered, remove one) -> question service
+    location ~ ^/api/sessions/\d+/questions/ {
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $question_service;
+    }
+
+    # /api/sessions/{id}/participants... and /api/users/... -> user service.
+    # Its only DELETE (remove an event's participants) is internal too.
+    location ~ ^/api/(sessions/\d+/participants(/|$)|users/) {
+        if ($request_method = DELETE) {
+            return 403;
+        }
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $user_service;
+    }
+
+    # Everything else under /api (events, join codes) -> event service
+    location /api/ {
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $event_service;
+    }
+
+    # For deployment health checks: answers even when the services are down
     location = /health {
         default_type application/json;
         return 200 '{"status":"ok"}';
