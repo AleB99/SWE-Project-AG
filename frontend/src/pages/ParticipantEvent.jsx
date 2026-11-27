@@ -15,7 +15,7 @@ function ParticipantEvent() {
   const [message, setMessage] = useState("");
   const [participantId] = useState(getParticipantId);
   const [notice, setNotice] = useState("");
-  const [questions, reload] = useQuestions(event?.id, participantId);
+  const [questions, , { runAction, eventGone }] = useQuestions(event?.id, participantId);
   const eventId = event?.id;
 
   useEffect(() => {
@@ -42,8 +42,7 @@ function ParticipantEvent() {
 
   async function handleAsk(text) {
     try {
-      await api.askQuestion(event.id, text);
-      reload();
+      await runAction(() => api.askQuestion(event.id, text));
     } catch {
       setMessage("Could not submit question.");
     }
@@ -58,7 +57,7 @@ function ParticipantEvent() {
 
   async function handleVote(questionId) {
     try {
-      await api.vote(event.id, questionId, participantId);
+      await runAction(() => api.vote(event.id, questionId, participantId));
       setMessage("");
       setNotice("Your vote was registered ✓");
     } catch (error) {
@@ -66,7 +65,6 @@ function ParticipantEvent() {
         error.status === 409 ? "You already voted for this question." : "Could not vote."
       );
     }
-    reload();
   }
 
   const leaveButton = (
@@ -84,7 +82,7 @@ function ParticipantEvent() {
     );
   }
 
-  const isClosed = Boolean(event.closed_at);
+  const isClosed = Boolean(event.closed_at) || eventGone;
 
   return (
     <main className="layout">
@@ -100,14 +98,18 @@ function ParticipantEvent() {
           {leaveButton}
         </section>
 
-        {isClosed && (
+        {isClosed && !eventGone && (
           <p className="message">
             This event is closed. You can still read the questions, but you can no longer
             ask or vote.
           </p>
         )}
         {notice && <p className="message success">{notice}</p>}
-        {message && <p className="message">{message}</p>}
+        {eventGone ? (
+          <p className="message">This event has been deleted.</p>
+        ) : (
+          message && <p className="message">{message}</p>
+        )}
         {!isClosed && <QuestionForm onAsk={handleAsk} />}
       </div>
       <QuestionList

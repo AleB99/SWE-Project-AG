@@ -18,10 +18,12 @@ export const api = {
   setClosed: (id, closed) =>
     request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
   joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`),
+  // no-store: a refresh must always ask the server, never the browser cache
   getQuestions: (eventId, participantId) =>
     request(
       `/sessions/${eventId}/questions` +
-        (participantId ? `?participant_id=${encodeURIComponent(participantId)}` : "")
+        (participantId ? `?participant_id=${encodeURIComponent(participantId)}` : ""),
+      { cache: "no-store" }
     ),
   askQuestion: (eventId, text) =>
     request(`/sessions/${eventId}/questions?text=${encodeURIComponent(text)}`, {

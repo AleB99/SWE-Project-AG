@@ -14,7 +14,7 @@ function PresenterEvent() {
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [questions, reload] = useQuestions(event?.id);
+  const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
 
   useEffect(() => {
     api
@@ -25,8 +25,7 @@ function PresenterEvent() {
 
   async function handleToggleAnswered(questionId, answered) {
     try {
-      await api.setAnswered(event.id, questionId, !answered);
-      reload();
+      await runAction(() => api.setAnswered(event.id, questionId, !answered));
     } catch {
       setMessage("Could not update question.");
     }
@@ -36,12 +35,11 @@ function PresenterEvent() {
     const ok = window.confirm(`Remove the question "${question.text}"? This cannot be undone.`);
     if (!ok) return;
     try {
-      await api.deleteQuestion(event.id, question.id);
+      await runAction(() => api.deleteQuestion(event.id, question.id));
       setMessage("");
     } catch {
       setMessage("Could not remove question.");
     }
-    reload();
   }
 
   async function handleToggleClosed() {
@@ -111,8 +109,12 @@ function PresenterEvent() {
             keep it.
           </p>
         )}
-        {message && <p className="message">{message}</p>}
-        {!isClosed && <EventShare session={event} />}
+        {eventGone ? (
+          <p className="message">This event has been deleted.</p>
+        ) : (
+          message && <p className="message">{message}</p>
+        )}
+        {!isClosed && !eventGone && <EventShare session={event} />}
       </div>
       <QuestionList
         questions={questions}
