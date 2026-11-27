@@ -6,8 +6,8 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 
 ## Features
 
-- **Presenter:** create events, show join code + QR code, filter questions by category, mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
-- **Participant:** join by code, QR code or link, ask questions, vote once per question, rejoin from the home page
+- **Presenter:** create events, show join code + QR code, filter questions by category, sort them (Top / Newest), mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
+- **Participant:** join by code, QR code or link, ask questions, vote once per question, sort questions (Top / Newest), rejoin from the home page
 - **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an _inappropriate_ flag that only the presenter sees: insults, harassment, hate, sexual content, threats, spam, and sharing or asking for personal data (phone number, address, private social media, age, relationship). The flag never removes anything; the presenter decides
 - Everything updates live (every 2 seconds), no reload needed. Hidden tabs pause and catch up when shown again, and a refresh never overwrites a vote or answer you just made
 
@@ -56,6 +56,7 @@ SWE-Project-AG/
 │       ├── components/         # forms, QuestionList, EventShare (QR), MyEvents
 │       ├── useQuestions.js     # reloads questions every 2 s (React hook)
 │       ├── livePoller.js       # refresh rules: pause when hidden, no overlap, wait for actions
+│       ├── sortQuestions.js    # Top / Newest order of the question list
 │       ├── participant.js      # anonymous browser ID (one vote per question)
 │       ├── myEvents.js         # events created in this browser
 │       ├── joinedEvents.js     # events joined in this browser
@@ -194,7 +195,7 @@ for s in event-service question-service categorizer; do (cd backend/$s && ../../
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-`npm test` runs `frontend/tests/` with Node's built-in test runner (no browser needed): it checks the automatic refresh in `src/livePoller.js`.
+`npm test` runs `frontend/tests/` with Node's built-in test runner (no browser needed): it checks the automatic refresh (`src/livePoller.js`) and the Top / Newest sort (`src/sortQuestions.js`).
 
 Try one service by hand: start it alone (see Development) and open its `/docs` page, e.g. http://localhost:8002/docs for the question service; services it needs but can't reach answer 503. Stop a container while the app runs (`podman stop swe-project-ag_event_1`) to see the others cope and recover.
 

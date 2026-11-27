@@ -2,13 +2,16 @@
 // With showFilter, buttons above the list show only one AI category,
 // or only the questions the AI flagged as inappropriate.
 // Presenters see the flags and can remove questions (US10).
+// Everyone can sort the list by votes (Top) or by time (Newest).
 import { useState } from "react";
 import { CATEGORIES } from "../categories";
+import { SORT_OPTIONS, sortQuestions } from "../sortQuestions";
 
 const FLAGGED = "flagged";
 
 function QuestionList({ questions, role, onVote, onToggleAnswered, onRemove, showFilter }) {
   const [filter, setFilter] = useState(null);
+  const [sort, setSort] = useState("top");
   const isPresenter = role === "presenter";
   const counts = {};
   for (const q of questions) {
@@ -18,16 +21,33 @@ function QuestionList({ questions, role, onVote, onToggleAnswered, onRemove, sho
   const usedCategories = CATEGORIES.filter((c) => counts[c]);
   // Forget a filter whose category no longer has questions
   const activeFilter = counts[filter] ? filter : null;
-  const shown =
+  const filtered =
     activeFilter === FLAGGED
       ? questions.filter((q) => q.flagged)
       : activeFilter
         ? questions.filter((q) => q.category === activeFilter)
         : questions;
+  const shown = sortQuestions(filtered, sort);
 
   return (
     <section className="box questions-panel">
-      <h3>Questions ({questions.length})</h3>
+      <div className="questions-header">
+        <h3>Questions ({questions.length})</h3>
+        {questions.length > 1 && (
+          <div className="category-filter sort-choice" role="group" aria-label="Sort questions">
+            {SORT_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                className={sort === option.value ? "selected" : ""}
+                aria-pressed={sort === option.value}
+                onClick={() => setSort(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {showFilter && (usedCategories.length > 0 || counts[FLAGGED] > 0) && (
         <div className="category-filter">

@@ -250,6 +250,19 @@ button.voted:hover {
   margin-bottom: 10px;
 }
 
+/* Title and the Top / Newest switch on one line */
+.questions-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.questions-header .sort-choice {
+  margin-bottom: 0;
+}
+
 .category-filter button {
   padding: 3px 10px;
   font-size: 12px;
