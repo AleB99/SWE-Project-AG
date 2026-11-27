@@ -76,10 +76,16 @@ INAPPROPRIATE = (
     "including disguised insults and innuendo, such as questions about someone's mother or "
     "family, body, looks or love and sex life that are meant to provoke or embarrass; "
     "hate speech, sexual content, threats or violence, swearing aimed at someone, "
-    "spam or advertising, and any message with a person's phone number or home address. "
+    "spam or advertising; any message that shares a person's private data, and any message "
+    "that ASKS for someone's private data: personal phone or WhatsApp number, home address or "
+    "where they live, private social media (Instagram, Snapchat, TikTok), age, relationship "
+    "status or other private life details "
+    "(e.g. \"What's your number?\", \"Where do you live?\", \"Do you have Insta?\", "
+    "\"Are you single?\", \"How old are you?\", \"Text Luca at 333 444 5555\"). "
     "Criticism of the lecture, frustration, harmless jokes, off-topic questions, polite "
-    "questions about the speaker's work or studies, and casual swearing that is not aimed "
-    "at anyone are NOT inappropriate."
+    "questions about the speaker's work or studies, asking for official course contacts "
+    "(university email, office hours, the course forum or GitHub), and casual swearing that "
+    "is not aimed at anyone are NOT inappropriate."
 )
 
 # Makes the model answer with exactly
