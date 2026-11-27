@@ -1,22 +1,32 @@
-# Runs the whole app: docker compose up --build   (or: podman-compose up --build)
+# Runs the whole app: podman-compose up --build -d   (or: docker compose up --build -d)
 # Then open http://localhost:8080
 #
 # So phones can join via the QR code, pass this computer's network address:
-#   LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') docker compose up --build
+#   LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
+#
+# Each service is also its own image that runs on its own: see "Deploy each
+# container" in the README for its settings.
 
 services:
   frontend:
     build: ./frontend
+    image: liveqa-frontend
     ports:
       - "8080:80"
     environment:
+      BACKEND_URL: http://backend:8000
       LIVEQA_PUBLIC_HOST: ${LIVEQA_PUBLIC_HOST:-}
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
     restart: unless-stopped
 
   backend:
     build: ./backend
+    image: liveqa-backend
     environment:
       LIVEQA_DB_PATH: /data/liveqa.db
       CATEGORIZER_URL: http://categorizer:8000
@@ -26,16 +36,25 @@ services:
     # get their category within a minute once the model is ready
     depends_on:
       - categorizer
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
     restart: unless-stopped
 
   # Sorts questions into categories over HTTP/JSON (only reachable inside this network)
   categorizer:
     build: ./categorizer
+    image: liveqa-categorizer
     environment:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
     depends_on:
       - ollama
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
     restart: unless-stopped
 
   # The local AI model server (only used by the categorizer)

@@ -116,6 +116,13 @@ def get_question_or_404(session: Session, question_id: int) -> Question:
     return question
 
 
+@app.get("/health")
+def health():
+    """For deployment health checks: the API is up and the database answers."""
+    store.list_sessions()
+    return {"status": "ok"}
+
+
 # Session Endpoints
 @app.post("/sessions", response_model=Session)
 def create_session(title: str = Query(..., description="Title of the session")):

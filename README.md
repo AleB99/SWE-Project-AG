@@ -89,6 +89,33 @@ Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's networ
 - **Stop:** `podman-compose down`. Data is kept in volumes; `down -v` deletes all events and the model.
 - **The AI answers on the CPU:** a few seconds per question, 10-20 s for the first one while the model loads.
 
+## Deploy each container
+
+Every service is its own image and starts on its own, on any host. If a service it talks to is missing, it keeps running and recovers by itself once that service appears. Configuration is only through environment variables.
+
+| Image | Port | Settings (`-e`) | Talks to | Without it… | Health |
+|---|---|---|---|---|---|
+| `liveqa-frontend` | 80 | `BACKEND_URL` (default `http://backend:8000`), `LIVEQA_PUBLIC_HOST` | backend | serves the app; `/api` answers 502 | `GET /health` |
+| `liveqa-backend` | 8000 | `CATEGORIZER_URL` (default `http://categorizer:8000`), `LIVEQA_DB_PATH`; volume on `/data` | categorizer | questions are saved, categorized once it is back | `GET /health` |
+| `liveqa-categorizer` | 8000 | `OLLAMA_URL` (default `http://ollama:11434`), `OLLAMA_MODEL` | Ollama | `/categorize` answers 503 | `GET /health` |
+| `ollama/ollama` | 11434 | volume on `/root/.ollama` | – | – | `ollama list` |
+
+Build the images (or `podman-compose build`), then run them, for example each on a different server:
+
+```bash
+podman build -t liveqa-frontend frontend
+podman build -t liveqa-backend backend
+podman build -t liveqa-categorizer categorizer
+
+podman run -d --name ollama -p 11434:11434 -v ollama-models:/root/.ollama docker.io/ollama/ollama
+podman exec ollama ollama pull qwen3:4b        # once, ~2.5 GB
+podman run -d -p 8001:8000 -e OLLAMA_URL=http://<ollama-host>:11434 liveqa-categorizer
+podman run -d -p 8000:8000 -v liveqa-data:/data -e CATEGORIZER_URL=http://<categorizer-host>:8001 liveqa-backend
+podman run -d -p 8080:80 -e BACKEND_URL=http://<backend-host>:8000 liveqa-frontend
+```
+
+Only the frontend needs to be public; the others only have to be reachable by the service that calls them.
+
 ## Development
 
 Without containers, with live reload. Run each part in its own terminal, starting from the project root. Needs Python 3.12+, Node 20+ and [Ollama](https://ollama.com) (`ollama pull qwen3:4b`).

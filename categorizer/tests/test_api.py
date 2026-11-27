@@ -32,3 +32,7 @@ def test_categorize_returns_503_when_model_is_unavailable(monkeypatch):
 @pytest.mark.parametrize("body", [{}, {"text": ""}, {"text": 5}])
 def test_categorize_rejects_invalid_requests(body):
     assert client.post("/categorize", json=body).status_code == 422
+
+
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}

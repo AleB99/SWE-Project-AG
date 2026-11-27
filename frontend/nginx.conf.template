@@ -2,10 +2,22 @@ server {
     listen 80;
     root /usr/share/nginx/html;
 
-    # API calls go to the backend container; the trailing slash drops the /api prefix
+    # Look up the backend's address on every request instead of once at startup,
+    # so this container starts (and serves the app) even while the backend is down
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+    set $backend ${BACKEND_URL};
+
+    # API calls go to the backend (BACKEND_URL); the /api prefix is dropped
     location /api/ {
-        proxy_pass http://backend:8000/;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $backend;
         proxy_set_header Host $host;
+    }
+
+    # For deployment health checks: answers even when the backend is down
+    location = /health {
+        default_type application/json;
+        return 200 '{"status":"ok"}';
     }
 
     # The address phones use to join (see EventShare.jsx). A container can't see

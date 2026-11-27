@@ -19,6 +19,13 @@ class CategorizeResponse(BaseModel):
     inappropriate: bool
 
 
+@app.get("/health")
+def health() -> dict:
+    """For deployment health checks. Up even while the model is unreachable,
+    because /categorize then answers 503 on its own."""
+    return {"status": "ok"}
+
+
 # A plain def, so FastAPI runs the slow model call in a worker thread
 @app.post("/categorize", response_model=CategorizeResponse)
 def categorize(request: CategorizeRequest) -> CategorizeResponse:

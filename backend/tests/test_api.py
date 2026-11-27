@@ -404,3 +404,7 @@ def test_participant_leaving_goes_offline_at_once():
     assert client.get(f"/sessions/{s_id}/participants").json() == {"online": 2}
 
     assert client.post("/sessions/999/participants/alice/leave").status_code == 404
+
+
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}
