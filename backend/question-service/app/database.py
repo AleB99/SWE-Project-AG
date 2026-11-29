@@ -31,7 +31,8 @@ class QuestionStore:
                     votes INTEGER NOT NULL DEFAULT 0,
                     answered INTEGER NOT NULL DEFAULT 0,
                     category TEXT,
-                    flagged INTEGER NOT NULL DEFAULT 0
+                    flagged INTEGER NOT NULL DEFAULT 0,
+                    category_by_presenter INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE INDEX IF NOT EXISTS questions_by_session ON questions (session_id);
                 CREATE TABLE IF NOT EXISTS votes (
@@ -42,6 +43,12 @@ class QuestionStore:
                 );
                 """
             )
+            # Databases from before US14 lack this column
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(questions)")}
+            if "category_by_presenter" not in columns:
+                connection.execute(
+                    "ALTER TABLE questions ADD COLUMN category_by_presenter INTEGER NOT NULL DEFAULT 0"
+                )
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
@@ -55,6 +62,7 @@ class QuestionStore:
             id=row["id"], session_id=row["session_id"], text=row["text"],
             votes=row["votes"], answered=bool(row["answered"]), category=row["category"],
             flagged=bool(row["flagged"]),
+            category_by_presenter=bool(row["category_by_presenter"]),
             has_voted="has_voted" in row.keys() and bool(row["has_voted"]),
         )
 
@@ -129,6 +137,18 @@ class QuestionStore:
                 (category, int(flagged), question_id),
             )
             return cursor.rowcount == 1
+
+    def set_category_by_presenter(self, question_id: int, category: str) -> Question:
+        """The presenter's choice replaces the AI's, and the AI never changes it again."""
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE questions SET category = ?, category_by_presenter = 1 WHERE id = ?",
+                (category, question_id),
+            )
+            row = connection.execute(
+                "SELECT * FROM questions WHERE id = ?", (question_id,)
+            ).fetchone()
+            return self._question_from_row(row)
 
     def uncategorized_questions(self) -> list[Question]:
         """Questions still waiting for a category, oldest first."""

@@ -6,7 +6,8 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 
 ## Features
 
-- **Presenter:** create events, show join code + QR code, filter questions by category, sort them (Top / Newest), mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
+- **Presenter:** create events, show join code + QR code, see a chart of votes per category (audience interest), filter questions by category, sort them (Top / Newest), fix a wrong AI category, mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
+- **Only the presenter can manage an event:** creating it gives the browser a secret presenter key; closing, deleting, answering, removing and changing categories need it (403 otherwise). Events created before this existed stay manageable without a key
 - **Participant:** join by code, QR code or link, ask questions, vote once per question, sort questions (Top / Newest), rejoin from the home page
 - **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an _inappropriate_ flag that only the presenter sees: insults, harassment, hate, sexual content, threats, spam, and sharing or asking for personal data (phone number, address, private social media, age, relationship). The flag never removes anything; the presenter decides
 - Everything updates live (every 2 seconds), no reload needed. Hidden tabs pause and catch up when shown again, and a refresh never overwrites a vote or answer you just made
@@ -99,8 +100,8 @@ Inside one database there are real foreign keys (`votes → questions`). Between
 
 | Database | Table | Columns | Notes |
 |---|---|---|---|
-| `events.db` | `sessions` | `id` PK, `title`, `join_code` unique, `closed_at` | One row per event. `closed_at` is empty while open; closed events are deleted 7 days later |
-| `questions.db` | `questions` | `id` PK, `session_id`, `text`, `votes`, `answered`, `category`, `flagged` | `category` and `flagged` are filled in by the AI a few seconds after asking |
+| `events.db` | `sessions` | `id` PK, `title`, `join_code` unique, `closed_at`, `presenter_key_hash` | One row per event. `closed_at` is empty while open; closed events are deleted 7 days later. Only a SHA-256 hash of the presenter key is stored |
+| `questions.db` | `questions` | `id` PK, `session_id`, `text`, `votes`, `answered`, `category`, `flagged`, `category_by_presenter` | `category` and `flagged` are filled in by the AI a few seconds after asking; once the presenter changes the category, the AI never overwrites it |
 | `questions.db` | `votes` | `question_id` FK + `participant_id` (together the PK) | The key makes a second vote by the same person impossible |
 
 ## Run it
@@ -214,18 +215,21 @@ All through the gateway under `/api` (e.g. `http://localhost:8080/api/sessions`)
 
 | Service | Method | Endpoint | Does |
 |---|---|---|---|
-| event | `POST` | `/sessions?title=...` | Create an event (gets a 6-character join code) |
+| event | `POST` | `/sessions?title=...` | Create an event (gets a 6-character join code and the secret `presenter_key`) |
 | event | `GET` | `/sessions` · `/sessions/{id}` | List events / get one |
 | event | `GET` | `/join/{code}` | Find an event by join code |
-| event | `PATCH` | `/sessions/{id}/closed?closed=true` | Close or reopen |
-| event | `DELETE` | `/sessions/{id}` | Delete; the question service removes its questions |
+| event | `PATCH` | `/sessions/{id}/closed?closed=true` | Close or reopen 🔑 |
+| event | `DELETE` | `/sessions/{id}` | Delete; the question service removes its questions 🔑 |
 | question | `POST` | `/sessions/{id}/questions?text=...` | Ask a question (AI category follows a few seconds later) |
 | question | `GET` | `/sessions/{id}/questions?participant_id=...` | Questions, most votes first; the ID marks your votes |
 | question | `POST` | `/sessions/{id}/questions/{q_id}/vote?participant_id=...` | Vote (409 if already voted) |
-| question | `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark answered or reopen |
-| question | `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question |
+| question | `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark answered or reopen 🔑 |
+| question | `PATCH` | `/sessions/{id}/questions/{q_id}/category?category=Exam` | Presenter changes the category; the AI never overwrites it 🔑 |
+| question | `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question 🔑 |
 
-Internal only (the gateway answers 403): `DELETE /sessions/{id}/questions`, called by the event service when an event is deleted.
+🔑 = presenter only: send the `presenter_key` returned by `POST /sessions` in the `X-Presenter-Key` header, otherwise 403. That response is the only place the key ever appears.
+
+Internal only (the gateway answers 403): `DELETE /sessions/{id}/questions`, called by the event service when an event is deleted, and `GET /sessions/{id}/presenter-check`, which the question service uses to ask the event service whether a key is right.
 
 Categorizer (only reachable by the question service):
 

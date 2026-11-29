@@ -28,7 +28,7 @@ function Home() {
   async function handleCreate(title) {
     try {
       const event = await api.createEvent(title);
-      addMyEventId(event.id);
+      addMyEventId(event.id, event.presenter_key);
       navigate(`/event/${event.id}`);
     } catch {
       setMessage("Could not create event.");

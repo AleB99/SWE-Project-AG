@@ -10,13 +10,19 @@ async function request(path, options) {
   return res.status === 204 ? null : res.json();
 }
 
+// Presenter-only calls carry the event's presenter key (US16); others get 403
+const asPresenter = (key, method) => ({
+  method,
+  headers: key ? { "X-Presenter-Key": key } : {},
+});
+
 export const api = {
   createEvent: (title) =>
     request(`/sessions?title=${encodeURIComponent(title)}`, { method: "POST" }),
   getEvent: (id) => request(`/sessions/${id}`),
-  deleteEvent: (id) => request(`/sessions/${id}`, { method: "DELETE" }),
-  setClosed: (id, closed) =>
-    request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
+  deleteEvent: (id, key) => request(`/sessions/${id}`, asPresenter(key, "DELETE")),
+  setClosed: (id, closed, key) =>
+    request(`/sessions/${id}/closed?closed=${closed}`, asPresenter(key, "PATCH")),
   joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`),
   // no-store: a refresh must always ask the server, never the browser cache
   getQuestions: (eventId, participantId) =>
@@ -34,11 +40,16 @@ export const api = {
       `/sessions/${eventId}/questions/${questionId}/vote?participant_id=${encodeURIComponent(participantId)}`,
       { method: "POST" }
     ),
-  deleteQuestion: (eventId, questionId) =>
-    request(`/sessions/${eventId}/questions/${questionId}`, { method: "DELETE" }),
-  setAnswered: (eventId, questionId, answered) =>
+  deleteQuestion: (eventId, questionId, key) =>
+    request(`/sessions/${eventId}/questions/${questionId}`, asPresenter(key, "DELETE")),
+  setAnswered: (eventId, questionId, answered, key) =>
     request(
       `/sessions/${eventId}/questions/${questionId}/answered?answered=${answered}`,
-      { method: "PATCH" }
+      asPresenter(key, "PATCH")
+    ),
+  setCategory: (eventId, questionId, category, key) =>
+    request(
+      `/sessions/${eventId}/questions/${questionId}/category?category=${encodeURIComponent(category)}`,
+      asPresenter(key, "PATCH")
     ),
 };

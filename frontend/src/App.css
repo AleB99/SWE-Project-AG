@@ -141,7 +141,7 @@ button:hover {
 
 .qr-container svg {
   display: block;
-  width: min(340px, 42vh);
+  width: min(300px, 30vh);
   height: auto;
   margin: 6px auto;
 }
@@ -338,3 +338,68 @@ button.voted:hover {
     margin-bottom: 12px;
   }
 }
+
+/* Category of a question as a dropdown, for the presenter (US14) */
+.category-select {
+  border: 1px solid transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.category-select:hover {
+  border-color: #bbb;
+}
+
+/* Audience interest chart on the presenter page (US11) */
+.interest-chart {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.interest-chart li {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.interest-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.interest-track {
+  height: 14px;
+  background-color: #f0f0f0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.interest-bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.interest-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.interest-value small {
+  color: #666;
+}
+
+.bar-theory { background-color: #1a56b0; }
+.bar-exercises { background-color: #1a7f37; }
+.bar-exam { background-color: #b00020; }
+.bar-organization { background-color: #c77700; }
+.bar-feedback { background-color: #6b2fb3; }
+.bar-other { background-color: #777; }
+.bar-unsorted { background-color: #bbb; }

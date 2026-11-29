@@ -17,6 +17,7 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 |---|---|
 | **Event** | A live Q&A session, e.g. one lecture. It is created by a Presenter and is either open or closed. *In the code and API it is still called `Session` (`/sessions`).* |
 | **Presenter** | The person who creates and runs an Event: shows the QR Code, reads the questions, marks them as answered, closes or deletes the Event. |
+| **Presenter Key** | A secret the event service gives only to the browser that creates an Event (US16). Every presenter action sends it; without it the services answer 403. Only its hash is stored. Events created before US16 have none and stay manageable by anyone. |
 | **Participant** | A person in the audience who joins an Event to ask and vote on questions. Participants are anonymous. |
 | **Join Code** | A 6-character code (e.g. `A3F9C1`) that identifies an Event. Participants can type it in to join. Not case-sensitive. |
 | **QR Code / Join Link** | A link to the Event's join page, shown as a QR code so Participants can join by scanning it with their phone. |
@@ -48,4 +49,5 @@ Terms are grouped by the bounded contexts of the [concept map](concept-map.svg).
 | **Remove** | The Presenter deleting a Question and its votes, e.g. a Flagged Question (US10). Works on any Question, flagged or not. |
 | **Question Group** *(planned)* | Several similar Questions grouped together by the AI Model, so the Presenter can answer them at once. |
 | **AI Priority** *(planned)* | An importance score from the AI Model, combined with votes in the Ranking. |
-| **Override** *(planned, US14)* | The Presenter changing a Category or splitting a Question Group when the AI Model is wrong. A manual choice is never overwritten by the AI. |
+| **Override** | The Presenter changing a Question's Category when the AI Model is wrong (US14), from the category dropdown on the Presenter page. A manual choice is never overwritten by the AI. *(Splitting a Question Group comes with Question Groups.)* |
+| **Audience Interest** | The chart on the Presenter page (US11): votes per Category as bars, updated live, so the Presenter sees which topics the audience cares about most. |

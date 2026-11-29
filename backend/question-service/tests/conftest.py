@@ -46,7 +46,8 @@ def fake_ai(monkeypatch, request):
 @pytest.fixture(autouse=True)
 def fake_events(monkeypatch, request):
     """Replace the event service with a dict of events, so tests never call it.
-    Tests add events with fake_events.open(id) / .closed(id), or set .down = True."""
+    Tests add events with fake_events.open(id) / .closed(id), or set .down = True.
+    Each event's presenter key is "key-<id>"; fake_events.presenter(id) is that header."""
     from app import events
 
     if request.module.__name__.endswith("test_events"):
@@ -62,6 +63,17 @@ def fake_events(monkeypatch, request):
             self.events[event_id] = {"id": event_id, "closed_at": None}
             return event_id
 
+        @staticmethod
+        def presenter(event_id):
+            return {"X-Presenter-Key": f"key-{event_id}"}
+
+        def is_presenter(self, event_id, presenter_key):
+            if self.down:
+                raise events.EventServiceUnavailable("down")
+            if event_id not in self.events:
+                return None
+            return presenter_key == f"key-{event_id}"
+
         def closed(self, event_id):
             self.events[event_id] = {"id": event_id, "closed_at": "2026-01-01T00:00:00+00:00"}
             return event_id
@@ -73,4 +85,5 @@ def fake_events(monkeypatch, request):
 
     fake = FakeEvents()
     monkeypatch.setattr(events, "get_event", fake.get_event)
+    monkeypatch.setattr(events, "is_presenter", fake.is_presenter)
     return fake

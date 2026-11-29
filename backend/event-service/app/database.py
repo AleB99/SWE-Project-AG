@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import os
+import hashlib
+import hmac
 import secrets
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.models import Session
+from app.models import CreatedSession, Session
 
 # Set LIVEQA_DB_PATH to use a different database file (the tests do this).
 DATABASE_PATH = Path(
@@ -26,10 +28,15 @@ class EventStore:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     title TEXT NOT NULL,
                     join_code TEXT NOT NULL UNIQUE,
-                    closed_at TEXT
+                    closed_at TEXT,
+                    presenter_key_hash TEXT
                 )
                 """
             )
+            # Databases from before US16 lack the key column; their events stay unprotected
+            columns = {row["name"] for row in connection.execute("PRAGMA table_info(sessions)")}
+            if "presenter_key_hash" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN presenter_key_hash TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
@@ -39,16 +46,20 @@ class EventStore:
     @staticmethod
     def _session_from_row(row: sqlite3.Row) -> Session:
         return Session(
-            id=row["id"], title=row["title"], join_code=row["join_code"], closed_at=row["closed_at"]
+            id=row["id"], title=row["title"], join_code=row["join_code"], closed_at=row["closed_at"],
+            protected=row["presenter_key_hash"] is not None,
         )
 
-    def create_session(self, title: str) -> Session:
+    def create_session(self, title: str) -> CreatedSession:
+        """Create an event with a new secret presenter key. Only its hash is stored."""
+        presenter_key = secrets.token_urlsafe(24)
         with self._connect() as connection:
             while True:
                 join_code = secrets.token_hex(3).upper()
                 try:
                     cursor = connection.execute(
-                        "INSERT INTO sessions (title, join_code) VALUES (?, ?)", (title, join_code)
+                        "INSERT INTO sessions (title, join_code, presenter_key_hash) VALUES (?, ?, ?)",
+                        (title, join_code, hash_key(presenter_key)),
                     )
                     break
                 except sqlite3.IntegrityError:
@@ -56,7 +67,23 @@ class EventStore:
             row = connection.execute(
                 "SELECT * FROM sessions WHERE id = ?", (cursor.lastrowid,)
             ).fetchone()
-            return self._session_from_row(row)
+            session = self._session_from_row(row)
+            return CreatedSession(**session.model_dump(exclude={"deletes_at"}), presenter_key=presenter_key)
+
+    def is_presenter(self, session_id: int, presenter_key: str | None) -> bool | None:
+        """Whether the key belongs to this event. None if the event doesn't exist.
+        Events from before US16 have no key and can be managed by anyone."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT presenter_key_hash FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        if row["presenter_key_hash"] is None:
+            return True
+        return presenter_key is not None and hmac.compare_digest(
+            row["presenter_key_hash"], hash_key(presenter_key)
+        )
 
     def list_sessions(self) -> list[Session]:
         with self._connect() as connection:
@@ -119,6 +146,10 @@ class EventStore:
         with self._connect() as connection:
             connection.execute("DELETE FROM sessions")
             connection.execute("DELETE FROM sqlite_sequence WHERE name = 'sessions'")
+
+
+def hash_key(presenter_key: str) -> str:
+    return hashlib.sha256(presenter_key.encode()).hexdigest()
 
 
 store = EventStore()

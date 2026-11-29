@@ -33,3 +33,22 @@ def get_event(event_id: int) -> dict | None:
     if not isinstance(event, dict):
         raise EventServiceUnavailable("unexpected answer")
     return event
+
+
+def is_presenter(event_id: int, presenter_key: str | None) -> bool | None:
+    """Whether the key belongs to the event's presenter (US16). None if the event doesn't exist."""
+    headers = {"X-Presenter-Key": presenter_key} if presenter_key else {}
+    request = urllib.request.Request(
+        f"{EVENT_SERVICE_URL}/sessions/{event_id}/presenter-check", headers=headers
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS):
+            return True
+    except urllib.error.HTTPError as error:
+        if error.code == 403:
+            return False
+        if error.code == 404:
+            return None
+        raise EventServiceUnavailable(str(error)) from error
+    except OSError as error:
+        raise EventServiceUnavailable(str(error)) from error

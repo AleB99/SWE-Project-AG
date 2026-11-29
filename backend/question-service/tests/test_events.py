@@ -45,3 +45,26 @@ def test_bad_answer(monkeypatch):
     fake_event_service(monkeypatch, "not json")
     with pytest.raises(events.EventServiceUnavailable):
         events.get_event(3)
+
+
+def test_presenter_check(monkeypatch):
+    sent = []
+
+    def answer(code):
+        def fake_urlopen(request, timeout):
+            sent.append((request.full_url, request.get_header("X-presenter-key")))
+            if code == 204:
+                return io.BytesIO(b"")
+            raise urllib.error.HTTPError("u", code, "x", {}, io.BytesIO())
+        return fake_urlopen
+
+    monkeypatch.setattr(events.urllib.request, "urlopen", answer(204))
+    assert events.is_presenter(3, "secret") is True
+    assert sent[-1] == (f"{events.EVENT_SERVICE_URL}/sessions/3/presenter-check", "secret")
+    monkeypatch.setattr(events.urllib.request, "urlopen", answer(403))
+    assert events.is_presenter(3, "wrong") is False
+    monkeypatch.setattr(events.urllib.request, "urlopen", answer(404))
+    assert events.is_presenter(3, "secret") is None
+    monkeypatch.setattr(events.urllib.request, "urlopen", answer(500))
+    with pytest.raises(events.EventServiceUnavailable):
+        events.is_presenter(3, "secret")

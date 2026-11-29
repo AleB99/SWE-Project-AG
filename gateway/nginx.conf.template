@@ -22,6 +22,11 @@ server {
         proxy_pass $question_service;
     }
 
+    # Checking a presenter key is internal (question service only); browsers can't guess keys here
+    location ~ ^/api/sessions/\d+/presenter-check$ {
+        return 403;
+    }
+
     location /api/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $event_service;

@@ -1,7 +1,8 @@
 // List of questions with voting and answer controls.
 // With showFilter, buttons above the list show only one AI category,
 // or only the questions the AI flagged as inappropriate.
-// Presenters see the flags and can remove questions (US10).
+// Presenters see the flags and can remove questions (US10), and can change a
+// question's category when the AI got it wrong (US14).
 // Everyone can sort the list by votes (Top) or by time (Newest).
 import { useState } from "react";
 import { CATEGORIES } from "../categories";
@@ -9,7 +10,15 @@ import { SORT_OPTIONS, sortQuestions } from "../sortQuestions";
 
 const FLAGGED = "flagged";
 
-function QuestionList({ questions, role, onVote, onToggleAnswered, onRemove, showFilter }) {
+function QuestionList({
+  questions,
+  role,
+  onVote,
+  onToggleAnswered,
+  onRemove,
+  onSetCategory,
+  showFilter,
+}) {
   const [filter, setFilter] = useState(null);
   const [sort, setSort] = useState("top");
   const isPresenter = role === "presenter";
@@ -101,10 +110,33 @@ function QuestionList({ questions, role, onVote, onToggleAnswered, onRemove, sho
                       ⚠ Flagged
                     </span>
                   )}
-                  {q.category && (
-                    <span className={`category category-${q.category.toLowerCase()}`}>
-                      {q.category}
-                    </span>
+                  {isPresenter && onSetCategory ? (
+                    <select
+                      className={`category category-select ${
+                        q.category ? `category-${q.category.toLowerCase()}` : ""
+                      }`}
+                      value={q.category ?? ""}
+                      onChange={(e) => onSetCategory(q.id, e.target.value)}
+                      title={
+                        q.category_by_presenter
+                          ? "Category chosen by you"
+                          : "Category chosen by the AI. Change it if it's wrong"
+                      }
+                      aria-label="Category"
+                    >
+                      {!q.category && <option value="">Sorting…</option>}
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    q.category && (
+                      <span className={`category category-${q.category.toLowerCase()}`}>
+                        {q.category}
+                      </span>
+                    )
                   )}
                   {q.text}
                 </span>

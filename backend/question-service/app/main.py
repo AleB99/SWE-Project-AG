@@ -7,11 +7,11 @@ import asyncio
 import threading
 from contextlib import asynccontextmanager, suppress
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
 
 from app import categorizer, events
 from app.database import store
-from app.models import Question
+from app.models import Category, Question
 
 CATCH_UP_INTERVAL_SECONDS = 60
 ORPHAN_CLEANUP_INTERVAL_SECONDS = 60 * 60
@@ -90,6 +90,21 @@ def get_event_or_404(session_id: int) -> dict:
     return event
 
 
+PresenterKey = Header(None, alias="X-Presenter-Key", description="Secret returned when the event was created")
+
+
+def require_presenter(session_id: int, presenter_key: str | None) -> None:
+    """Only the event's presenter may manage its questions (US16). The event service checks the key."""
+    try:
+        allowed = events.is_presenter(session_id, presenter_key)
+    except events.EventServiceUnavailable:
+        raise HTTPException(status_code=503, detail="The event service is unavailable")
+    if allowed is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Only the presenter can do this")
+
+
 def ensure_open(event: dict) -> None:
     if event.get("closed_at") is not None:
         raise HTTPException(status_code=409, detail="Event is closed")
@@ -157,16 +172,30 @@ def mark_question_answered(
     session_id: int,
     question_id: int,
     answered: bool = Query(..., description="Whether the question is answered"),
+    presenter_key: str | None = PresenterKey,
 ):
-    get_event_or_404(session_id)
+    require_presenter(session_id, presenter_key)
     get_question_or_404(session_id, question_id)
     return store.mark_question_answered(question_id, answered)
 
 
+@app.patch("/sessions/{session_id}/questions/{question_id}/category", response_model=Question)
+def set_category(
+    session_id: int,
+    question_id: int,
+    category: Category = Query(..., description="The category the presenter chose"),
+    presenter_key: str | None = PresenterKey,
+):
+    """The presenter overrides the AI's category (US14); the AI never changes it after that."""
+    require_presenter(session_id, presenter_key)
+    get_question_or_404(session_id, question_id)
+    return store.set_category_by_presenter(question_id, category)
+
+
 @app.delete("/sessions/{session_id}/questions/{question_id}", status_code=204)
-def delete_question(session_id: int, question_id: int):
+def delete_question(session_id: int, question_id: int, presenter_key: str | None = PresenterKey):
     """Remove a question, e.g. one the AI flagged as inappropriate (US10)."""
-    get_event_or_404(session_id)
+    require_presenter(session_id, presenter_key)
     if not store.delete_question(session_id, question_id):
         raise HTTPException(status_code=404, detail="Question not found")
 

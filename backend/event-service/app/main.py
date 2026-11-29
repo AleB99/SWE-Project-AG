@@ -5,11 +5,11 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
 
 from app import notify
 from app.database import store
-from app.models import CLOSED_EVENT_RETENTION, Session
+from app.models import CLOSED_EVENT_RETENTION, CreatedSession, Session
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
 
@@ -48,6 +48,18 @@ def get_session_or_404(session_id: int) -> Session:
     return session
 
 
+PresenterKey = Header(None, alias="X-Presenter-Key", description="Secret returned when the event was created")
+
+
+def require_presenter(session_id: int, presenter_key: str | None) -> None:
+    """Only the event's presenter may manage it (US16): 404 if it doesn't exist, 403 for others."""
+    allowed = store.is_presenter(session_id, presenter_key)
+    if allowed is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Only the presenter can do this")
+
+
 @app.get("/health")
 def health():
     """For deployment health checks: the API is up and the database answers."""
@@ -55,7 +67,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/sessions", response_model=Session)
+@app.post("/sessions", response_model=CreatedSession)
 def create_session(title: str = Query(..., description="Title of the session")):
     clean_title = title.strip()
     if not clean_title:
@@ -85,14 +97,25 @@ def join_session(join_code: str):
 def set_session_closed(
     session_id: int,
     closed: bool = Query(..., description="True to close the event, false to reopen it"),
+    presenter_key: str | None = PresenterKey,
 ):
-    get_session_or_404(session_id)
+    require_presenter(session_id, presenter_key)
     return store.set_closed(session_id, closed)
 
 
 @app.delete("/sessions/{session_id}", status_code=204)
-def delete_session(session_id: int, background_tasks: BackgroundTasks):
+def delete_session(
+    session_id: int, background_tasks: BackgroundTasks, presenter_key: str | None = PresenterKey
+):
+    require_presenter(session_id, presenter_key)
     if not store.delete_session(session_id):
         raise HTTPException(status_code=404, detail="Session not found")
     # After the response: the question service deletes the event's questions
     background_tasks.add_task(notify.event_deleted, session_id)
+
+
+@app.get("/sessions/{session_id}/presenter-check", status_code=204)
+def check_presenter(session_id: int, presenter_key: str | None = PresenterKey):
+    """For the question service: is this the event's presenter? 204 yes, 403 no.
+    Internal only: the gateway does not let browsers call it."""
+    require_presenter(session_id, presenter_key)

@@ -1,12 +1,14 @@
-// Presenter page for one event: QR code, questions,
-// close/reopen, delete, and removing (AI-flagged) questions
+// Presenter page for one event: QR code, audience interest chart (US11), questions,
+// close/reopen, delete, removing (AI-flagged) questions and fixing categories (US14).
+// Only the browser that created the event has its presenter key and can manage it (US16).
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { formatDate } from "../formatDate";
-import { removeMyEventId } from "../myEvents";
+import { getPresenterKey, removeMyEventId } from "../myEvents";
 import { useQuestions } from "../useQuestions";
 import EventShare from "../components/EventShare";
+import InterestChart from "../components/InterestChart";
 import QuestionList from "../components/QuestionList";
 
 function PresenterEvent() {
@@ -15,6 +17,11 @@ function PresenterEvent() {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
+  const presenterKey = getPresenterKey(Number(id));
+
+  // 403 means this browser doesn't have the event's presenter key
+  const failure = (error, text) =>
+    setMessage(error?.status === 403 ? "Only the presenter of this event can do this." : text);
 
   useEffect(() => {
     api
@@ -25,9 +32,18 @@ function PresenterEvent() {
 
   async function handleToggleAnswered(questionId, answered) {
     try {
-      await runAction(() => api.setAnswered(event.id, questionId, !answered));
-    } catch {
-      setMessage("Could not update question.");
+      await runAction(() => api.setAnswered(event.id, questionId, !answered, presenterKey));
+    } catch (error) {
+      failure(error, "Could not update question.");
+    }
+  }
+
+  async function handleSetCategory(questionId, category) {
+    try {
+      await runAction(() => api.setCategory(event.id, questionId, category, presenterKey));
+      setMessage("");
+    } catch (error) {
+      failure(error, "Could not change the category.");
     }
   }
 
@@ -35,19 +51,19 @@ function PresenterEvent() {
     const ok = window.confirm(`Remove the question "${question.text}"? This cannot be undone.`);
     if (!ok) return;
     try {
-      await runAction(() => api.deleteQuestion(event.id, question.id));
+      await runAction(() => api.deleteQuestion(event.id, question.id, presenterKey));
       setMessage("");
-    } catch {
-      setMessage("Could not remove question.");
+    } catch (error) {
+      failure(error, "Could not remove question.");
     }
   }
 
   async function handleToggleClosed() {
     try {
-      setEvent(await api.setClosed(event.id, !event.closed_at));
+      setEvent(await api.setClosed(event.id, !event.closed_at, presenterKey));
       setMessage("");
-    } catch {
-      setMessage("Could not update event.");
+    } catch (error) {
+      failure(error, "Could not update event.");
     }
   }
 
@@ -57,11 +73,11 @@ function PresenterEvent() {
     );
     if (!ok) return;
     try {
-      await api.deleteEvent(event.id);
+      await api.deleteEvent(event.id, presenterKey);
       removeMyEventId(event.id);
       navigate("/");
-    } catch {
-      setMessage("Could not delete event.");
+    } catch (error) {
+      failure(error, "Could not delete event.");
     }
   }
 
@@ -76,6 +92,27 @@ function PresenterEvent() {
       <main>
         <p className="message">{message || "Loading event..."}</p>
         {backButton}
+      </main>
+    );
+  }
+
+  // Created in another browser: this one can't manage it, but can join it (US16)
+  if (event.protected && !presenterKey) {
+    return (
+      <main>
+        <section className="box">
+          <h2>{event.title}</h2>
+          <p>
+            Only the presenter can manage this event. It was created in another browser, which
+            holds its presenter key.
+          </p>
+          <div className="actions">
+            {backButton}
+            <button className="btn-small" onClick={() => navigate(`/join/${event.join_code}`)}>
+              Join as participant
+            </button>
+          </div>
+        </section>
       </main>
     );
   }
@@ -114,6 +151,7 @@ function PresenterEvent() {
         ) : (
           message && <p className="message">{message}</p>
         )}
+        {!eventGone && <InterestChart questions={questions} />}
         {!isClosed && !eventGone && <EventShare session={event} />}
       </div>
       <QuestionList
@@ -121,6 +159,7 @@ function PresenterEvent() {
         role="presenter"
         onToggleAnswered={handleToggleAnswered}
         onRemove={handleRemove}
+        onSetCategory={handleSetCategory}
         showFilter
       />
     </main>
