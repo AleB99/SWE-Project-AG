@@ -4,7 +4,6 @@ import json
 import urllib.error
 
 import pytest
-
 from app import categorizer
 
 

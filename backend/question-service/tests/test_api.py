@@ -1,10 +1,9 @@
 import sqlite3
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.database import store
 from app.main import app, categorize_missing, delete_orphans
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
@@ -35,7 +34,9 @@ def test_questions_flow(fake_events):
     questions = client.get(f"/sessions/{s_id}/questions").json()
     assert [q["id"] for q in questions] == [q2["id"], q1["id"]]
 
-    answered = client.patch(f"/sessions/{s_id}/questions/{q1['id']}/answered?answered=true", headers=fake_events.presenter(s_id))
+    answered = client.patch(
+        f"/sessions/{s_id}/questions/{q1['id']}/answered?answered=true", headers=fake_events.presenter(s_id)
+    )
     assert answered.json()["answered"] is True
 
 
@@ -67,10 +68,12 @@ def test_closed_event(fake_events):
 
     # No asking or voting, but reading, answering and removing still work
     assert ask(s_id, "Late").status_code == 409
-    assert client.post(f"/sessions/{s_id}/questions/{question['id']}/vote?participant_id=p1").status_code == 409
+    url = f"/sessions/{s_id}/questions/{question['id']}"
+    presenter = fake_events.presenter(s_id)
+    assert client.post(f"{url}/vote?participant_id=p1").status_code == 409
     assert len(client.get(f"/sessions/{s_id}/questions").json()) == 1
-    assert client.patch(f"/sessions/{s_id}/questions/{question['id']}/answered?answered=true", headers=fake_events.presenter(s_id)).status_code == 200
-    assert client.delete(f"/sessions/{s_id}/questions/{question['id']}", headers=fake_events.presenter(s_id)).status_code == 204
+    assert client.patch(f"{url}/answered?answered=true", headers=presenter).status_code == 200
+    assert client.delete(url, headers=presenter).status_code == 204
 
 
 def test_participant_can_vote_only_once(fake_events):
@@ -101,8 +104,9 @@ def test_question_belongs_to_its_event(fake_events):
     one, two = fake_events.open(1), fake_events.open(2)
     q_id = ask(one, "Hi").json()["id"]
     assert client.post(f"/sessions/{two}/questions/{q_id}/vote?participant_id=p1").status_code == 404
-    assert client.patch(f"/sessions/{two}/questions/{q_id}/answered?answered=true", headers=fake_events.presenter(two)).status_code == 404
-    assert client.delete(f"/sessions/{two}/questions/{q_id}", headers=fake_events.presenter(two)).status_code == 404
+    url, presenter = f"/sessions/{two}/questions/{q_id}", fake_events.presenter(two)
+    assert client.patch(f"{url}/answered?answered=true", headers=presenter).status_code == 404
+    assert client.delete(url, headers=presenter).status_code == 404
     assert client.get(f"/sessions/{two}/questions").json() == []
 
 
@@ -161,11 +165,12 @@ def test_flagged_question_can_be_removed(fake_ai, fake_events):
     flags = {q["text"]: q["flagged"] for q in client.get(f"/sessions/{s_id}/questions").json()}
     assert flags == {"You are all idiots": True, "When is the exam?": False}
 
-    assert client.delete(f"/sessions/{s_id}/questions/{bad['id']}", headers=fake_events.presenter(s_id)).status_code == 204
+    bad_url, presenter = f"/sessions/{s_id}/questions/{bad['id']}", fake_events.presenter(s_id)
+    assert client.delete(bad_url, headers=presenter).status_code == 204
     assert [q["id"] for q in client.get(f"/sessions/{s_id}/questions").json()] == [good["id"]]
     with sqlite3.connect(store.database_path) as connection:  # its votes are gone too
         assert connection.execute("SELECT COUNT(*) FROM votes").fetchone()[0] == 0
-    assert client.delete(f"/sessions/{s_id}/questions/{bad['id']}", headers=fake_events.presenter(s_id)).status_code == 404
+    assert client.delete(bad_url, headers=presenter).status_code == 404
 
 
 def test_deleted_event_removes_all_its_questions(fake_events):
@@ -242,7 +247,8 @@ def test_presenter_can_categorize_before_the_ai(fake_ai, fake_events):
     fake_ai.answer = None  # AI down
     s_id = fake_events.open(1)
     q_id = ask(s_id, "Hello?").json()["id"]
-    client.patch(f"/sessions/{s_id}/questions/{q_id}/category?category=Other", headers=fake_events.presenter(s_id))
+    url = f"/sessions/{s_id}/questions/{q_id}/category?category=Other"
+    client.patch(url, headers=fake_events.presenter(s_id))
     fake_ai.answer = "Feedback"  # AI back: it must not overwrite the presenter
     assert categorize_missing() == 0
     assert client.get(f"/sessions/{s_id}/questions").json()[0]["category"] == "Other"

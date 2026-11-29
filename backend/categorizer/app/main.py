@@ -1,10 +1,9 @@
 """HTTP API of the categorizer service. It has no database: text in, category and flag out."""
 from __future__ import annotations
 
+from app import categorizer
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-
-from app import categorizer
 
 app = FastAPI(title="LiveQA Categorizer")
 

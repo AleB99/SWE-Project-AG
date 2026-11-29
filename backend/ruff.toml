@@ -1,0 +1,17 @@
+# Python lint rules for all backend services. Run from the project root:
+#   .venv/bin/ruff check backend          (add --fix to repair what can be repaired)
+line-length = 110
+target-version = "py312"
+
+[lint]
+select = [
+    "E", "W",  # pycodestyle: style errors and warnings
+    "F",       # pyflakes: unused imports/variables, undefined names
+    "I",       # import order
+    "B",       # bugbear: likely bugs
+    "UP",      # pyupgrade: modern Python syntax
+]
+
+[lint.flake8-bugbear]
+# FastAPI declares parameters as `x: str = Query(...)`; that is not a shared mutable default
+extend-immutable-calls = ["fastapi.Header", "fastapi.Path", "fastapi.Query"]

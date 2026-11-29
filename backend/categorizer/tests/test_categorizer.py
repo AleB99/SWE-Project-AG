@@ -3,7 +3,6 @@ import io
 import json
 
 import pytest
-
 from app import categorizer
 
 

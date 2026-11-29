@@ -1,12 +1,12 @@
 """The event service's own SQLite database: one table, `sessions` (the events)."""
 from __future__ import annotations
 
-import os
 import hashlib
 import hmac
+import os
 import secrets
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.models import CreatedSession, Session
@@ -108,7 +108,7 @@ class EventStore:
         """Close or reopen a session. Closing an already closed one keeps its timestamp."""
         with self._connect() as connection:
             if closed:
-                now = datetime.now(timezone.utc).isoformat()
+                now = datetime.now(UTC).isoformat()
                 connection.execute(
                     "UPDATE sessions SET closed_at = COALESCE(closed_at, ?) WHERE id = ?",
                     (now, session_id),
@@ -130,7 +130,7 @@ class EventStore:
 
     def delete_closed_before(self, cutoff: datetime) -> list[int]:
         """Delete sessions closed before `cutoff`. Returns their IDs."""
-        cutoff_text = cutoff.astimezone(timezone.utc).isoformat()
+        cutoff_text = cutoff.astimezone(UTC).isoformat()
         with self._connect() as connection:
             ids = [
                 row["id"]

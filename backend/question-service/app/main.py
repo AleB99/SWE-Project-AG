@@ -7,11 +7,10 @@ import asyncio
 import threading
 from contextlib import asynccontextmanager, suppress
 
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
-
 from app import categorizer, events
 from app.database import store
 from app.models import Category, Question
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
 
 CATCH_UP_INTERVAL_SECONDS = 60
 ORPHAN_CLEANUP_INTERVAL_SECONDS = 60 * 60
@@ -84,7 +83,7 @@ def get_event_or_404(session_id: int) -> dict:
     try:
         event = events.get_event(session_id)
     except events.EventServiceUnavailable:
-        raise HTTPException(status_code=503, detail="The event service is unavailable")
+        raise HTTPException(status_code=503, detail="The event service is unavailable") from None
     if event is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return event
@@ -98,7 +97,7 @@ def require_presenter(session_id: int, presenter_key: str | None) -> None:
     try:
         allowed = events.is_presenter(session_id, presenter_key)
     except events.EventServiceUnavailable:
-        raise HTTPException(status_code=503, detail="The event service is unavailable")
+        raise HTTPException(status_code=503, detail="The event service is unavailable") from None
     if allowed is None:
         raise HTTPException(status_code=404, detail="Session not found")
     if not allowed:

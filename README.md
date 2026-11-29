@@ -168,7 +168,7 @@ Only the gateway needs to be public; the others only have to be reachable by who
 Without containers, with live reload. Each line in its own terminal, starting from the project root. Needs Python 3.12+, Node 20+ and [Ollama](https://ollama.com) (`ollama pull qwen3:4b`). All Python services share one virtual environment (same requirements):
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r backend/event-service/requirements.txt   # once
+python3 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt   # once (includes ruff)
 
 cd backend/event-service    && ../../.venv/bin/uvicorn app.main:app --reload --port 8000
 cd backend/question-service && ../../.venv/bin/uvicorn app.main:app --reload --port 8002
@@ -193,6 +193,7 @@ Each line from the project root. Every service fakes the others, so no other ser
 
 ```bash
 for s in event-service question-service categorizer; do (cd backend/$s && ../../.venv/bin/pytest -q); done
+.venv/bin/ruff check backend                     # Python lint (rules in backend/ruff.toml; --fix repairs most)
 cd frontend && npm test && npm run lint && npm run build
 ```
 

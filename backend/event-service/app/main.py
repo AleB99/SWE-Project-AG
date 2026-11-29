@@ -3,20 +3,19 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager, suppress
-from datetime import datetime, timezone
-
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
+from datetime import UTC, datetime
 
 from app import notify
 from app.database import store
 from app.models import CLOSED_EVENT_RETENTION, CreatedSession, Session
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
 
 
 def delete_expired_events() -> int:
     """Delete events that were closed longer ago than the retention period, with their data."""
-    deleted = store.delete_closed_before(datetime.now(timezone.utc) - CLOSED_EVENT_RETENTION)
+    deleted = store.delete_closed_before(datetime.now(UTC) - CLOSED_EVENT_RETENTION)
     for event_id in deleted:
         notify.event_deleted(event_id)
     return len(deleted)

@@ -1,12 +1,11 @@
 import urllib.error
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app import notify
 from app.database import store
 from app.main import app, delete_expired_events
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
@@ -65,7 +64,8 @@ def test_close_and_reopen_event():
     assert closed["deletes_at"] is not None
 
     # Closing again keeps the original time
-    assert client.patch(f"/sessions/{s_id}/closed?closed=true", headers=k).json()["closed_at"] == closed["closed_at"]
+    again = client.patch(f"/sessions/{s_id}/closed?closed=true", headers=k).json()
+    assert again["closed_at"] == closed["closed_at"]
 
     reopened = client.patch(f"/sessions/{s_id}/closed?closed=false", headers=k).json()
     assert reopened["closed_at"] is None
@@ -96,7 +96,7 @@ def test_closed_events_are_deleted_after_retention(notified):
     client.patch(f"/sessions/{recent}/closed?closed=true", headers=key(new))
 
     # Pretend the first event was closed 8 days ago
-    eight_days_ago = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
+    eight_days_ago = (datetime.now(UTC) - timedelta(days=8)).isoformat()
     with store._connect() as connection:
         connection.execute("UPDATE sessions SET closed_at = ? WHERE id = ?", (eight_days_ago, expired))
 
@@ -177,6 +177,7 @@ def test_only_the_key_hash_is_stored():
 def test_events_from_before_keys_stay_manageable(tmp_path):
     # A database from before US16: no key column
     import sqlite3
+
     from app.database import EventStore
 
     path = tmp_path / "old.db"

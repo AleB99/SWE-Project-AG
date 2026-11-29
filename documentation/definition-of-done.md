@@ -14,7 +14,8 @@ We check this list before moving a card to the *Done* column on the Kanban board
 
 - [ ] New service behaviour is covered by automated tests in that service's `tests/` folder (`backend/event-service`, `question-service`, `categorizer`), including error cases (e.g. closed event, unknown question, another service unreachable).
 - [ ] All service tests pass: `for s in event-service question-service categorizer; do (cd backend/$s && ../../.venv/bin/pytest -q); done`.
-- [ ] The frontend passes lint and builds: `cd frontend && npm run lint && npm run build`.
+- [ ] The backend passes lint: `.venv/bin/ruff check backend`.
+- [ ] The frontend passes its tests, lint and builds: `cd frontend && npm test && npm run lint && npm run build`.
 - [ ] Features that use the AI model are tested with the fake model (`fake_ai` fixture), so tests run without Ollama.
 - [ ] Once set up: the CI pipeline on GitHub is green and the Playwright end-to-end tests pass.
 

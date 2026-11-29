@@ -1,9 +1,8 @@
 """Tests for the HTTP contract of the categorizer service."""
 import pytest
-from fastapi.testclient import TestClient
-
 from app import categorizer
 from app.main import app
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
