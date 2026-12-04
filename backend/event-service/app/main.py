@@ -2,15 +2,18 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 
 from app import notify
 from app.database import store
-from app.models import CLOSED_EVENT_RETENTION, CreatedSession, Session
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
+from app.models import CLOSED_EVENT_RETENTION, Session
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
+PRESENTER_COOKIE_PREFIX = "liveqa_presenter_"
+COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 
 def delete_expired_events() -> int:
@@ -40,6 +43,24 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="LiveQA Event Service", lifespan=lifespan)
 
 
+def presenter_cookie_name(session_id: int) -> str:
+    return f"{PRESENTER_COOKIE_PREFIX}{session_id}"
+
+
+def read_presenter_token(request: Request, session_id: int) -> str | None:
+    value = request.cookies.get(presenter_cookie_name(session_id), "")
+    return value if re.fullmatch(r"[0-9a-f]{64}", value) else None
+
+
+def is_secure_request(request: Request) -> bool:
+    return request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https"
+
+
+def with_can_manage(session: Session, request: Request) -> Session:
+    can_manage = bool(store.is_presenter(session.id, read_presenter_token(request, session.id)))
+    return session.model_copy(update={"can_manage": can_manage})
+
+
 def get_session_or_404(session_id: int) -> Session:
     session = store.get_session(session_id)
     if session is None:
@@ -47,12 +68,9 @@ def get_session_or_404(session_id: int) -> Session:
     return session
 
 
-PresenterKey = Header(None, alias="X-Presenter-Key", description="Secret returned when the event was created")
-
-
-def require_presenter(session_id: int, presenter_key: str | None) -> None:
+def require_presenter(session_id: int, presenter_token: str | None) -> None:
     """Only the event's presenter may manage it (US16): 404 if it doesn't exist, 403 for others."""
-    allowed = store.is_presenter(session_id, presenter_key)
+    allowed = store.is_presenter(session_id, presenter_token)
     if allowed is None:
         raise HTTPException(status_code=404, detail="Session not found")
     if not allowed:
@@ -66,55 +84,81 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/sessions", response_model=CreatedSession)
-def create_session(title: str = Query(..., description="Title of the session")):
+@app.post("/sessions", response_model=Session)
+def create_session(
+    request: Request, response: Response, title: str = Query(..., description="Title of the session")
+):
     clean_title = title.strip()
     if not clean_title:
         raise HTTPException(status_code=400, detail="Title cannot be empty")
-    return store.create_session(clean_title)
+    session, presenter_token = store.create_session(clean_title)
+    response.set_cookie(
+        key=presenter_cookie_name(session.id),
+        value=presenter_token,
+        max_age=COOKIE_MAX_AGE,
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=is_secure_request(request),
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return session.model_copy(update={"can_manage": True})
 
 
 @app.get("/sessions", response_model=list[Session])
-def get_sessions():
-    return store.list_sessions()
+def get_sessions(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return [with_can_manage(s, request) for s in store.list_sessions()]
 
 
 @app.get("/sessions/{session_id}", response_model=Session)
-def get_session(session_id: int):
-    return get_session_or_404(session_id)
+def get_session(session_id: int, request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return with_can_manage(get_session_or_404(session_id), request)
 
 
 @app.get("/join/{join_code}", response_model=Session)
-def join_session(join_code: str):
+def join_session(join_code: str, request: Request, response: Response):
     session = store.get_session_by_code(join_code)
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
-    return session
+    response.headers["Cache-Control"] = "no-store"
+    return with_can_manage(session, request)
 
 
 @app.patch("/sessions/{session_id}/closed", response_model=Session)
 def set_session_closed(
     session_id: int,
+    request: Request,
+    response: Response,
     closed: bool = Query(..., description="True to close the event, false to reopen it"),
-    presenter_key: str | None = PresenterKey,
 ):
-    require_presenter(session_id, presenter_key)
-    return store.set_closed(session_id, closed)
+    require_presenter(session_id, read_presenter_token(request, session_id))
+    response.headers["Cache-Control"] = "no-store"
+    return store.set_closed(session_id, closed).model_copy(update={"can_manage": True})
 
 
 @app.delete("/sessions/{session_id}", status_code=204)
 def delete_session(
-    session_id: int, background_tasks: BackgroundTasks, presenter_key: str | None = PresenterKey
+    session_id: int, request: Request, response: Response, background_tasks: BackgroundTasks
 ):
-    require_presenter(session_id, presenter_key)
+    require_presenter(session_id, read_presenter_token(request, session_id))
     if not store.delete_session(session_id):
         raise HTTPException(status_code=404, detail="Session not found")
+    response.delete_cookie(
+        key=presenter_cookie_name(session_id),
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=is_secure_request(request),
+    )
+    response.headers["Cache-Control"] = "no-store"
     # After the response: the question service deletes the event's questions
     background_tasks.add_task(notify.event_deleted, session_id)
 
 
 @app.get("/sessions/{session_id}/presenter-check", status_code=204)
-def check_presenter(session_id: int, presenter_key: str | None = PresenterKey):
+def check_presenter(session_id: int, request: Request):
     """For the question service: is this the event's presenter? 204 yes, 403 no.
     Internal only: the gateway does not let browsers call it."""
-    require_presenter(session_id, presenter_key)
+    require_presenter(session_id, read_presenter_token(request, session_id))

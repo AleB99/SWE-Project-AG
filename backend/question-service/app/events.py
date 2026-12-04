@@ -35,9 +35,9 @@ def get_event(event_id: int) -> dict | None:
     return event
 
 
-def is_presenter(event_id: int, presenter_key: str | None) -> bool | None:
-    """Whether the key belongs to the event's presenter (US16). None if the event doesn't exist."""
-    headers = {"X-Presenter-Key": presenter_key} if presenter_key else {}
+def is_presenter(event_id: int, presenter_token: str | None) -> bool | None:
+    """Whether the cookie belongs to the event's presenter (US16). None if the event doesn't exist."""
+    headers = {"Cookie": f"liveqa_presenter_{event_id}={presenter_token}"} if presenter_token else {}
     request = urllib.request.Request(
         f"{EVENT_SERVICE_URL}/sessions/{event_id}/presenter-check", headers=headers
     )

@@ -1,7 +1,8 @@
 // Calls to the services through the gateway: nginx in Docker, Vite in development
 // (see nginx.conf.template and vite.config.js). Every path starts with /api.
+// Presenter and participant identities live in HttpOnly cookies managed by the backend.
 async function request(path, options) {
-  const res = await fetch(`/api${path}`, options);
+  const res = await fetch(`/api${path}`, { credentials: "same-origin", ...options });
   if (!res.ok) {
     const error = new Error(`Request failed: ${res.status}`);
     error.status = res.status;
@@ -10,46 +11,32 @@ async function request(path, options) {
   return res.status === 204 ? null : res.json();
 }
 
-// Presenter-only calls carry the event's presenter key (US16); others get 403
-const asPresenter = (key, method) => ({
-  method,
-  headers: key ? { "X-Presenter-Key": key } : {},
-});
-
 export const api = {
   createEvent: (title) =>
     request(`/sessions?title=${encodeURIComponent(title)}`, { method: "POST" }),
-  getEvent: (id) => request(`/sessions/${id}`),
-  deleteEvent: (id, key) => request(`/sessions/${id}`, asPresenter(key, "DELETE")),
-  setClosed: (id, closed, key) =>
-    request(`/sessions/${id}/closed?closed=${closed}`, asPresenter(key, "PATCH")),
-  joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`),
+  getEvent: (id) => request(`/sessions/${id}`, { cache: "no-store" }),
+  deleteEvent: (id) => request(`/sessions/${id}`, { method: "DELETE" }),
+  setClosed: (id, closed) =>
+    request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
+  joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`, { cache: "no-store" }),
   // no-store: a refresh must always ask the server, never the browser cache
-  getQuestions: (eventId, participantId) =>
-    request(
-      `/sessions/${eventId}/questions` +
-        (participantId ? `?participant_id=${encodeURIComponent(participantId)}` : ""),
-      { cache: "no-store" }
-    ),
+  getQuestions: (eventId) =>
+    request(`/sessions/${eventId}/questions`, { cache: "no-store" }),
   askQuestion: (eventId, text) =>
     request(`/sessions/${eventId}/questions?text=${encodeURIComponent(text)}`, {
       method: "POST",
     }),
-  vote: (eventId, questionId, participantId) =>
-    request(
-      `/sessions/${eventId}/questions/${questionId}/vote?participant_id=${encodeURIComponent(participantId)}`,
-      { method: "POST" }
-    ),
-  deleteQuestion: (eventId, questionId, key) =>
-    request(`/sessions/${eventId}/questions/${questionId}`, asPresenter(key, "DELETE")),
-  setAnswered: (eventId, questionId, answered, key) =>
-    request(
-      `/sessions/${eventId}/questions/${questionId}/answered?answered=${answered}`,
-      asPresenter(key, "PATCH")
-    ),
-  setCategory: (eventId, questionId, category, key) =>
+  vote: (eventId, questionId) =>
+    request(`/sessions/${eventId}/questions/${questionId}/vote`, { method: "POST" }),
+  deleteQuestion: (eventId, questionId) =>
+    request(`/sessions/${eventId}/questions/${questionId}`, { method: "DELETE" }),
+  setAnswered: (eventId, questionId, answered) =>
+    request(`/sessions/${eventId}/questions/${questionId}/answered?answered=${answered}`, {
+      method: "PATCH",
+    }),
+  setCategory: (eventId, questionId, category) =>
     request(
       `/sessions/${eventId}/questions/${questionId}/category?category=${encodeURIComponent(category)}`,
-      asPresenter(key, "PATCH")
+      { method: "PATCH" }
     ),
 };

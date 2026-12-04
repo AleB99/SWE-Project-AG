@@ -15,11 +15,13 @@ server {
         }
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $question_service;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location ~ ^/api/sessions/\d+/questions/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $question_service;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     # Checking a presenter key is internal (question service only); browsers can't guess keys here
@@ -30,6 +32,7 @@ server {
     location /api/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $event_service;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location = /health {

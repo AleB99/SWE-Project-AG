@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { addJoinedEventId } from "../joinedEvents";
-import { getParticipantId } from "../participant";
 import { useQuestions } from "../useQuestions";
 import QuestionForm from "../components/QuestionForm";
 import QuestionList from "../components/QuestionList";
@@ -13,9 +12,8 @@ function ParticipantEvent() {
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [participantId] = useState(getParticipantId);
   const [notice, setNotice] = useState("");
-  const [questions, , { runAction, eventGone }] = useQuestions(event?.id, participantId);
+  const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
   const eventId = event?.id;
 
   useEffect(() => {
@@ -57,7 +55,7 @@ function ParticipantEvent() {
 
   async function handleVote(questionId) {
     try {
-      await runAction(() => api.vote(event.id, questionId, participantId));
+      await runAction(() => api.vote(event.id, questionId));
       setMessage("");
       setNotice("Your vote was registered ✓");
     } catch (error) {

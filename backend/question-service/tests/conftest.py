@@ -65,14 +65,14 @@ def fake_events(monkeypatch, request):
 
         @staticmethod
         def presenter(event_id):
-            return {"X-Presenter-Key": f"key-{event_id}"}
+            return {f"liveqa_presenter_{event_id}": f"{event_id:064x}"}
 
-        def is_presenter(self, event_id, presenter_key):
+        def is_presenter(self, event_id, presenter_token):
             if self.down:
                 raise events.EventServiceUnavailable("down")
             if event_id not in self.events:
                 return None
-            return presenter_key == f"key-{event_id}"
+            return presenter_token == f"{event_id:064x}"
 
         def closed(self, event_id):
             self.events[event_id] = {"id": event_id, "closed_at": "2026-01-01T00:00:00+00:00"}

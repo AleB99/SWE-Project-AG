@@ -9,7 +9,7 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.models import CreatedSession, Session
+from app.models import Session
 
 # Set LIVEQA_DB_PATH to use a different database file (the tests do this).
 DATABASE_PATH = Path(
@@ -50,16 +50,16 @@ class EventStore:
             protected=row["presenter_key_hash"] is not None,
         )
 
-    def create_session(self, title: str) -> CreatedSession:
-        """Create an event with a new secret presenter key. Only its hash is stored."""
-        presenter_key = secrets.token_urlsafe(24)
+    def create_session(self, title: str) -> tuple[Session, str]:
+        """Create an event with a new secret presenter token. Only its hash is stored."""
+        presenter_token = secrets.token_hex(32)
         with self._connect() as connection:
             while True:
                 join_code = secrets.token_hex(3).upper()
                 try:
                     cursor = connection.execute(
                         "INSERT INTO sessions (title, join_code, presenter_key_hash) VALUES (?, ?, ?)",
-                        (title, join_code, hash_key(presenter_key)),
+                        (title, join_code, hash_key(presenter_token)),
                     )
                     break
                 except sqlite3.IntegrityError:
@@ -67,8 +67,7 @@ class EventStore:
             row = connection.execute(
                 "SELECT * FROM sessions WHERE id = ?", (cursor.lastrowid,)
             ).fetchone()
-            session = self._session_from_row(row)
-            return CreatedSession(**session.model_dump(exclude={"deletes_at"}), presenter_key=presenter_key)
+            return self._session_from_row(row), presenter_token
 
     def is_presenter(self, session_id: int, presenter_key: str | None) -> bool | None:
         """Whether the key belongs to this event. None if the event doesn't exist.

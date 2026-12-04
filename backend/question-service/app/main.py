@@ -4,16 +4,21 @@ and the event service whether an event exists and is open."""
 from __future__ import annotations
 
 import asyncio
+import re
+import secrets
 import threading
 from contextlib import asynccontextmanager, suppress
 
 from app import categorizer, events
 from app.database import store
 from app.models import Category, Question
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 
 CATCH_UP_INTERVAL_SECONDS = 60
 ORPHAN_CLEANUP_INTERVAL_SECONDS = 60 * 60
+PARTICIPANT_COOKIE = "liveqa_participant"
+PRESENTER_COOKIE_PREFIX = "liveqa_presenter_"
+COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 # Set at shutdown so a running background job stops instead of holding the server open
 stopping = threading.Event()
 
@@ -89,13 +94,20 @@ def get_event_or_404(session_id: int) -> dict:
     return event
 
 
-PresenterKey = Header(None, alias="X-Presenter-Key", description="Secret returned when the event was created")
+def read_hex_cookie(request: Request, name: str) -> str | None:
+    value = request.cookies.get(name, "")
+    return value if re.fullmatch(r"[0-9a-f]{64}", value) else None
 
 
-def require_presenter(session_id: int, presenter_key: str | None) -> None:
-    """Only the event's presenter may manage its questions (US16). The event service checks the key."""
+def is_secure_request(request: Request) -> bool:
+    return request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https"
+
+
+def require_presenter(session_id: int, request: Request) -> None:
+    """Only the event's presenter may manage its questions (US16). The event service checks the cookie."""
+    presenter_token = read_hex_cookie(request, f"{PRESENTER_COOKIE_PREFIX}{session_id}")
     try:
-        allowed = events.is_presenter(session_id, presenter_key)
+        allowed = events.is_presenter(session_id, presenter_token)
     except events.EventServiceUnavailable:
         raise HTTPException(status_code=503, detail="The event service is unavailable") from None
     if allowed is None:
@@ -140,26 +152,33 @@ def create_question(
 
 
 @app.get("/sessions/{session_id}/questions", response_model=list[Question])
-def get_questions(
-    session_id: int,
-    participant_id: str | None = Query(
-        None, max_length=64, description="Marks the questions this participant voted for"
-    ),
-):
+def get_questions(session_id: int, request: Request, response: Response):
     get_event_or_404(session_id)
+    participant_id = read_hex_cookie(request, PARTICIPANT_COOKIE)
+    if participant_id is None:
+        participant_id = secrets.token_hex(32)
+        response.set_cookie(
+            key=PARTICIPANT_COOKIE,
+            value=participant_id,
+            max_age=COOKIE_MAX_AGE,
+            path="/",
+            httponly=True,
+            samesite="lax",
+            secure=is_secure_request(request),
+        )
+    response.headers["Cache-Control"] = "no-store"
     return store.get_questions(session_id, participant_id)
 
 
 @app.post("/sessions/{session_id}/questions/{question_id}/vote", response_model=Question)
-def vote_question(
-    session_id: int,
-    question_id: int,
-    participant_id: str = Query(
-        ..., min_length=1, max_length=64, description="Anonymous ID of the voting participant"
-    ),
-):
+def vote_question(session_id: int, question_id: int, request: Request):
     ensure_open(get_event_or_404(session_id))
     get_question_or_404(session_id, question_id)
+    participant_id = read_hex_cookie(request, PARTICIPANT_COOKIE)
+    if participant_id is None:
+        raise HTTPException(
+            status_code=400, detail="Please reload the questions and allow cookies to vote."
+        )
     question, counted = store.vote_question(question_id, participant_id)
     if not counted:
         raise HTTPException(status_code=409, detail="You already voted for this question")
@@ -170,10 +189,10 @@ def vote_question(
 def mark_question_answered(
     session_id: int,
     question_id: int,
+    request: Request,
     answered: bool = Query(..., description="Whether the question is answered"),
-    presenter_key: str | None = PresenterKey,
 ):
-    require_presenter(session_id, presenter_key)
+    require_presenter(session_id, request)
     get_question_or_404(session_id, question_id)
     return store.mark_question_answered(question_id, answered)
 
@@ -182,19 +201,19 @@ def mark_question_answered(
 def set_category(
     session_id: int,
     question_id: int,
+    request: Request,
     category: Category = Query(..., description="The category the presenter chose"),
-    presenter_key: str | None = PresenterKey,
 ):
     """The presenter overrides the AI's category (US14); the AI never changes it after that."""
-    require_presenter(session_id, presenter_key)
+    require_presenter(session_id, request)
     get_question_or_404(session_id, question_id)
     return store.set_category_by_presenter(question_id, category)
 
 
 @app.delete("/sessions/{session_id}/questions/{question_id}", status_code=204)
-def delete_question(session_id: int, question_id: int, presenter_key: str | None = PresenterKey):
+def delete_question(session_id: int, question_id: int, request: Request):
     """Remove a question, e.g. one the AI flagged as inappropriate (US10)."""
-    require_presenter(session_id, presenter_key)
+    require_presenter(session_id, request)
     if not store.delete_question(session_id, question_id):
         raise HTTPException(status_code=404, detail="Question not found")
 
