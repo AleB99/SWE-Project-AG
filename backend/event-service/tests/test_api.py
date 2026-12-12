@@ -214,3 +214,13 @@ def test_events_from_before_keys_stay_manageable(tmp_path):
     assert old.is_presenter(1, None) is True
     session, _ = old.create_session("New")
     assert session.protected is True
+
+
+def test_rename_retains_event_identity_and_owner():
+    event = client.post("/sessions?title=Original").json()
+    url = f"/sessions/{event['id']}/title"
+    assert TestClient(app).patch(url, params={"title": "Other"}).status_code == 403
+    assert client.patch(url, params={"title": " "}).status_code == 400
+    renamed = client.patch(url, params={"title": " Updated "}).json()
+    assert renamed == {**event, "title": "Updated"}
+    assert client.get(f"/join/{event['join_code']}").json() == renamed

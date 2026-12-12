@@ -126,6 +126,18 @@ def join_session(join_code: str, request: Request, response: Response):
     return with_can_manage(session, request)
 
 
+@app.patch("/sessions/{session_id}/title", response_model=Session)
+def rename_session(session_id: int, request: Request, response: Response, title: str):
+    require_presenter(session_id, read_presenter_token(request, session_id))
+    if not 1 <= len(title.strip()) <= 150:
+        raise HTTPException(status_code=400, detail="Use a title of 1–150 characters")
+    session = store.rename(session_id, title.strip())
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    response.headers["Cache-Control"] = "no-store"
+    return session.model_copy(update={"can_manage": True})
+
+
 @app.patch("/sessions/{session_id}/closed", response_model=Session)
 def set_session_closed(
     session_id: int,

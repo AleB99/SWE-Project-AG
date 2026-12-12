@@ -103,6 +103,13 @@ class EventStore:
             ).fetchone()
             return self._session_from_row(row) if row else None
 
+    def rename(self, session_id: int, title: str) -> Session | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "UPDATE sessions SET title = ? WHERE id = ? RETURNING *", (title, session_id)
+            ).fetchone()
+            return self._session_from_row(row) if row else None
+
     def set_closed(self, session_id: int, closed: bool) -> Session | None:
         """Close or reopen a session. Closing an already closed one keeps its timestamp."""
         with self._connect() as connection:
