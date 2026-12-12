@@ -9,7 +9,7 @@ server {
     set $question_service ${QUESTION_URL};
 
     # Deleting all of an event's questions is internal (event service only)
-    location ~ ^/api/sessions/\d+/questions$ {
+    location ~ ^/api/sessions/\d+/questions/?$ {
         if ($request_method = DELETE) {
             return 403;
         }
@@ -19,13 +19,14 @@ server {
     }
 
     location ~ ^/api/sessions/\d+/questions/ {
+        proxy_read_timeout 70s;
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $question_service;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     # Checking a presenter key is internal (question service only); browsers can't guess keys here
-    location ~ ^/api/sessions/\d+/presenter-check$ {
+    location ~ ^/api/sessions/\d+/presenter-check/?$ {
         return 403;
     }
 

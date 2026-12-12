@@ -27,6 +27,14 @@ function lanHostEndpoint() {
   return {
     name: 'lan-host-endpoint',
     configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url.split('?')[0]
+        const internalCheck = /^\/api\/sessions\/\d+\/presenter-check\/?$/.test(path)
+        const cleanup = req.method === 'DELETE' && /^\/api\/sessions\/\d+\/questions\/?$/.test(path)
+        if (!internalCheck && !cleanup) return next()
+        res.statusCode = 403
+        res.end()
+      })
       server.middlewares.use(handler)
     },
     configurePreviewServer(server) {
