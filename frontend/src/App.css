@@ -8,7 +8,6 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 12px 20px;
-  font-family: system-ui, -apple-system, sans-serif;
   color: #222;
 }
 
@@ -196,7 +195,7 @@ button:hover {
 }
 
 header h1 a {
-  color: inherit;
+  color: var(--carrot-dark);
   text-decoration: none;
 }
 
@@ -269,10 +268,12 @@ button.voted:hover {
   border-radius: 12px;
 }
 
-.category-filter button.selected {
-  background-color: #222;
-  border-color: #222;
-  color: #fff;
+.category-filter button.selected,
+.question-form button:not(:disabled),
+.question-list button[aria-pressed="true"] {
+  background-color: var(--carrot);
+  border-color: var(--carrot);
+  color: var(--ink);
 }
 
 /* Questions the AI flagged as inappropriate (presenter only) */

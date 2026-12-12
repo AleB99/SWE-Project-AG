@@ -1,4 +1,17 @@
+:root {
+  --carrot: #f58632;
+  --carrot-hover: #ed7926;
+  --carrot-dark: #98400c;
+  --carrot-tint: #fff0e2;
+  --ink: #271a13;
+  accent-color: var(--carrot-dark);
+}
+
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--carrot-dark); outline-offset: 3px; }
+
 body {
+  font-family: "DM Sans Variable", sans-serif;
   margin: 0;
   padding: 0;
   line-height: 1.5;

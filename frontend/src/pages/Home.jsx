@@ -62,7 +62,7 @@ function Home() {
       <main>
         <section className="home-hero">
           <JoinEvent onJoin={(code) => navigate(`/join/${code}`)} />
-          <img className="home-note" src={note} width="576" height="400" alt="" />
+          <div className="home-note"><img src={note} width="576" height="400" alt="" /></div>
         </section>
         <section className="home-recent" aria-labelledby="recent-title">
           <h2 id="recent-title">Recent events</h2>
