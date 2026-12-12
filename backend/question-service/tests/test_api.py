@@ -182,7 +182,9 @@ def test_flagged_question_can_be_removed(fake_ai, fake_events):
     good = ask(s_id, "When is the exam?").json()
     client.post(f"/sessions/{s_id}/questions/{bad['id']}/vote", cookies=participant_cookies("a"))
 
-    flags = {q["text"]: q["flagged"] for q in client.get(f"/sessions/{s_id}/questions").json()}
+    assert all("flagged" not in q for q in client.get(f"/sessions/{s_id}/questions").json())
+    review = client.get(f"/sessions/{s_id}/questions?presenter=true", cookies=fake_events.presenter(s_id))
+    flags = {q["text"]: q["flagged"] for q in review.json()}
     assert flags == {"You are all idiots": True, "When is the exam?": False}
 
     bad_url, presenter = f"/sessions/{s_id}/questions/{bad['id']}", fake_events.presenter(s_id)
@@ -272,3 +274,97 @@ def test_presenter_can_categorize_before_the_ai(fake_ai, fake_events):
     fake_ai.answer = "Feedback"  # AI back: it must not overwrite the presenter
     assert categorize_missing() == 0
     assert client.get(f"/sessions/{s_id}/questions").json()[0]["category"] == "Other"
+
+
+def test_moderation_and_withdrawal(fake_events):
+    event = fake_events.open(1)
+    base = f"/sessions/{event}/questions"
+    presenter = TestClient(app, cookies=fake_events.presenter(event))
+    alice, bob = TestClient(app), TestClient(app)
+    qid = alice.post(base, json={"text": "first\nsecond"}).json()["id"]
+    url = f"{base}/{qid}"
+    assert alice.post(base, json={"text": "x" * 2001}).status_code == 400
+    assert alice.get(base + "?presenter=true").status_code == 403
+    assert alice.patch(url + "/visibility?hidden=true").status_code == 403
+    for person in (alice, bob):
+        person.get(base)
+        assert "flagged" not in person.post(url + "/vote").json()
+    presenter.patch(url + "/answered?answered=true")
+    assert presenter.patch(url + "/visibility?hidden=true").json()["hidden"]
+    assert alice.get(base).json() == []
+    assert alice.delete(url + "/vote").status_code == 404
+    assert bob.post(url + "/vote").status_code == 404
+    assert presenter.get(base + "?presenter=true").json()[0]["votes"] == 2
+    presenter.patch(url + "/visibility?hidden=false")
+    assert alice.get(base).json()[0]["answered"]
+    for _ in range(2):
+        result = alice.delete(url + "/vote").json()
+        assert result["votes"] == 1 and not result["has_voted"]
+    assert bob.get(base).json()[0]["has_voted"]
+    fake_events.closed(event)
+    assert bob.delete(url + "/vote").status_code == 409
+
+
+def test_cleanup_after_event_lookup_fences_late_submission(fake_events, monkeypatch):
+    event = fake_events.open(1)
+
+    def cleanup_before_insert(session_id):
+        store.delete_for_session(session_id)
+        return {"id": session_id, "closed_at": None}
+
+    monkeypatch.setattr("app.main.events.get_event", cleanup_before_insert)
+    assert ask(event, "late").status_code == 409
+    assert store.get_questions(event) == []
+
+
+def test_grouping_uses_only_visible_event_questions(fake_events, monkeypatch):
+    event, other = fake_events.open(1), fake_events.open(2)
+    base = f"/sessions/{event}/questions"
+    presenter = TestClient(app, cookies=fake_events.presenter(event))
+    one = ask(event, "one").json()["id"]
+    ask(other, "another event")
+    assert client.post(base + "/groups").status_code == 403
+    assert presenter.post(base + "/groups").json() == {"groups": []}
+    two = ask(event, "two").json()["id"]
+    hidden = ask(event, "hidden").json()["id"]
+    store.set_hidden(event, hidden, True)
+
+    def group(questions):
+        assert {q["id"] for q in questions} == {one, two}
+        return [{"title": "Related", "question_ids": [one, two]}]
+
+    monkeypatch.setattr("app.main.categorizer.group", group)
+    assert presenter.post(base + "/groups").json()["groups"][0]["question_ids"] == [one, two]
+
+    def hide_during_grouping(questions):
+        result = group(questions)
+        store.set_hidden(event, one, True)
+        return result
+
+    monkeypatch.setattr("app.main.categorizer.group", hide_during_grouping)
+    assert presenter.post(base + "/groups").json() == {"groups": []}
+    store.set_hidden(event, one, False)
+    monkeypatch.setattr("app.main.categorizer.group", lambda questions: None)
+    assert presenter.post(base + "/groups").status_code == 503
+
+
+def test_existing_database_migrates_with_votes_and_moderation_intact(tmp_path):
+    from app.database import QuestionStore
+
+    path = tmp_path / "existing.db"
+    previous = QuestionStore(path)
+    qid = previous.add_question(7, "Existing question").id
+    previous.change_vote(7, qid, "alice", False)
+    previous.mark_question_answered(qid, True)
+    previous.set_category_by_presenter(qid, "Exam")
+    with sqlite3.connect(path) as connection:
+        connection.execute("ALTER TABLE questions DROP COLUMN hidden")
+        connection.execute("DROP TABLE deleted_sessions")
+
+    upgraded = QuestionStore(path)
+    question, = upgraded.get_questions(7, "alice")
+    assert question.id == qid and not question.hidden
+    assert question.has_voted and question.votes == 1
+    assert question.answered and question.category_by_presenter and question.category == "Exam"
+    assert upgraded.delete_for_session(7) == 1
+    assert QuestionStore(path).add_question(7, "Late") is None

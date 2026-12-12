@@ -32,3 +32,17 @@ def categorize(text: str) -> dict | None:
     if not isinstance(category, str) or not isinstance(inappropriate, bool):
         return None
     return {"category": category, "inappropriate": inappropriate}
+
+
+def group(questions: list[dict]) -> list[dict] | None:
+    request = urllib.request.Request(
+        f"{CATEGORIZER_URL}/groups",
+        data=json.dumps({"questions": questions}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            result = json.load(response)["groups"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return result if isinstance(result, list) else None

@@ -11,8 +11,8 @@ from contextlib import asynccontextmanager, suppress
 
 from app import categorizer, events
 from app.database import store
-from app.models import Category, Question
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
+from app.models import Category, PublicQuestion, Question
+from fastapi import BackgroundTasks, Body, FastAPI, HTTPException, Query, Request, Response
 
 CATCH_UP_INTERVAL_SECONDS = 60
 ORPHAN_CLEANUP_INTERVAL_SECONDS = 60 * 60
@@ -135,25 +135,33 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/sessions/{session_id}/questions", response_model=Question)
+@app.post("/sessions/{session_id}/questions", response_model=PublicQuestion)
 def create_question(
     session_id: int,
     background_tasks: BackgroundTasks,
-    text: str = Query(..., description="Question text"),
+    text: str | None = Query(None, description="Question text (legacy clients)"),
+    body_text: str | None = Body(None, embed=True, alias="text"),
 ):
-    clean_text = text.strip()
+    clean_text = (body_text if body_text is not None else text or "").strip()
     if not clean_text:
         raise HTTPException(status_code=400, detail="Question text cannot be empty")
+    if len(clean_text) > 2000:
+        raise HTTPException(status_code=400, detail="Maximum question length is 2000")
     ensure_open(get_event_or_404(session_id))
     question = store.add_question(session_id, clean_text)
+    if question is None:
+        raise HTTPException(status_code=409, detail="Event has been deleted")
     # Runs after the response is sent, so submitting never waits for the AI
     background_tasks.add_task(categorize_question, question.id, question.text)
     return question
 
 
-@app.get("/sessions/{session_id}/questions", response_model=list[Question])
-def get_questions(session_id: int, request: Request, response: Response):
-    get_event_or_404(session_id)
+@app.get("/sessions/{session_id}/questions", response_model=list[PublicQuestion | Question])
+def get_questions(session_id: int, request: Request, response: Response, presenter: bool = False):
+    if presenter:
+        require_presenter(session_id, request)
+    else:
+        get_event_or_404(session_id)
     participant_id = read_hex_cookie(request, PARTICIPANT_COOKIE)
     if participant_id is None:
         participant_id = secrets.token_hex(32)
@@ -167,22 +175,50 @@ def get_questions(session_id: int, request: Request, response: Response):
             secure=is_secure_request(request),
         )
     response.headers["Cache-Control"] = "no-store"
-    return store.get_questions(session_id, participant_id)
+    questions = store.get_questions(session_id, participant_id, include_hidden=presenter)
+    if presenter:
+        return questions
+    return [PublicQuestion.model_validate(q.model_dump()) for q in questions]
 
 
-@app.post("/sessions/{session_id}/questions/{question_id}/vote", response_model=Question)
+@app.delete("/sessions/{session_id}/questions/{question_id}/vote", response_model=PublicQuestion)
+@app.post("/sessions/{session_id}/questions/{question_id}/vote", response_model=PublicQuestion)
 def vote_question(session_id: int, question_id: int, request: Request):
     ensure_open(get_event_or_404(session_id))
-    get_question_or_404(session_id, question_id)
     participant_id = read_hex_cookie(request, PARTICIPANT_COOKIE)
     if participant_id is None:
         raise HTTPException(
             status_code=400, detail="Please reload the questions and allow cookies to vote."
         )
-    question, counted = store.vote_question(question_id, participant_id)
-    if not counted:
+    removing = request.method == "DELETE"
+    question, counted = store.change_vote(session_id, question_id, participant_id, removing)
+    if question is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+    if not counted and not removing:
         raise HTTPException(status_code=409, detail="You already voted for this question")
     return question
+
+
+@app.patch("/sessions/{session_id}/questions/{question_id}/visibility", response_model=Question)
+def set_visibility(session_id: int, question_id: int, hidden: bool, request: Request):
+    require_presenter(session_id, request)
+    question = store.set_hidden(session_id, question_id, hidden)
+    if question is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return question
+
+
+@app.post("/sessions/{session_id}/questions/groups")
+def group_questions(session_id: int, request: Request):
+    require_presenter(session_id, request)
+    visible = store.get_questions(session_id)
+    if len(visible) < 2:
+        return {"groups": []}
+    groups = categorizer.group([{"id": q.id, "text": q.text} for q in visible])
+    if groups is None:
+        raise HTTPException(status_code=503, detail="Question grouping unavailable")
+    current = {q.id for q in store.get_questions(session_id)}
+    return {"groups": [g for g in groups if current.issuperset(g["question_ids"])]}
 
 
 @app.patch("/sessions/{session_id}/questions/{question_id}/answered", response_model=Question)

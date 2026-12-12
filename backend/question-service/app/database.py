@@ -34,6 +34,7 @@ class QuestionStore:
                     flagged INTEGER NOT NULL DEFAULT 0,
                     category_by_presenter INTEGER NOT NULL DEFAULT 0
                 );
+                CREATE TABLE IF NOT EXISTS deleted_sessions (id INTEGER PRIMARY KEY);
                 CREATE INDEX IF NOT EXISTS questions_by_session ON questions (session_id);
                 CREATE TABLE IF NOT EXISTS votes (
                     question_id INTEGER NOT NULL,
@@ -43,8 +44,11 @@ class QuestionStore:
                 );
                 """
             )
-            # Databases from before US14 lack this column
+            # Serialize migrations when multiple workers open an older database.
+            connection.execute("BEGIN IMMEDIATE")
             columns = {row[1] for row in connection.execute("PRAGMA table_info(questions)")}
+            if "hidden" not in columns:
+                connection.execute("ALTER TABLE questions ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
             if "category_by_presenter" not in columns:
                 connection.execute(
                     "ALTER TABLE questions ADD COLUMN category_by_presenter INTEGER NOT NULL DEFAULT 0"
@@ -61,16 +65,20 @@ class QuestionStore:
         return Question(
             id=row["id"], session_id=row["session_id"], text=row["text"],
             votes=row["votes"], answered=bool(row["answered"]), category=row["category"],
-            flagged=bool(row["flagged"]),
+            hidden=bool(row["hidden"]), flagged=bool(row["flagged"]),
             category_by_presenter=bool(row["category_by_presenter"]),
             has_voted="has_voted" in row.keys() and bool(row["has_voted"]),
         )
 
-    def add_question(self, session_id: int, text: str) -> Question:
+    def add_question(self, session_id: int, text: str) -> Question | None:
         with self._connect() as connection:
             cursor = connection.execute(
-                "INSERT INTO questions (session_id, text) VALUES (?, ?)", (session_id, text)
+                """INSERT INTO questions (session_id, text)
+                   SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM deleted_sessions WHERE id = ?)""",
+                (session_id, text, session_id),
             )
+            if cursor.rowcount == 0:
+                return None
             row = connection.execute(
                 "SELECT * FROM questions WHERE id = ?", (cursor.lastrowid,)
             ).fetchone()
@@ -83,7 +91,9 @@ class QuestionStore:
             ).fetchone()
             return self._question_from_row(row) if row else None
 
-    def get_questions(self, session_id: int, participant_id: str | None = None) -> list[Question]:
+    def get_questions(
+        self, session_id: int, participant_id: str | None = None, include_hidden: bool = False
+    ) -> list[Question]:
         """Questions sorted by votes. With a participant_id, marks the ones they voted for."""
         with self._connect() as connection:
             rows = connection.execute(
@@ -93,30 +103,44 @@ class QuestionStore:
                     WHERE v.question_id = q.id AND v.participant_id = ?
                 ) AS has_voted
                 FROM questions q
-                WHERE q.session_id = ?
+                WHERE q.session_id = ? AND (? OR q.hidden = 0)
                 ORDER BY q.votes DESC, q.id ASC
                 """,
-                (participant_id or "", session_id),
+                (participant_id or "", session_id, include_hidden),
             ).fetchall()
             return [self._question_from_row(row) for row in rows]
 
-    def vote_question(self, question_id: int, participant_id: str) -> tuple[Question, bool]:
-        """Record one participant's vote. Returns (question, counted);
-        counted is False when this participant had already voted for it."""
+    def change_vote(
+        self, session_id: int, question_id: int, participant_id: str, removing: bool
+    ) -> tuple[Question | None, bool]:
         with self._connect() as connection:
-            cursor = connection.execute(
-                "INSERT OR IGNORE INTO votes (question_id, participant_id) VALUES (?, ?)",
-                (question_id, participant_id),
-            )
-            counted = cursor.rowcount == 1
-            if counted:
-                connection.execute(
-                    "UPDATE questions SET votes = votes + 1 WHERE id = ?", (question_id,)
-                )
-            row = connection.execute(
-                "SELECT *, 1 AS has_voted FROM questions WHERE id = ?", (question_id,)
+            # Serialize visibility checks with hide/delete and vote mutations.
+            connection.execute("BEGIN IMMEDIATE")
+            visible = connection.execute(
+                "SELECT 1 FROM questions WHERE id = ? AND session_id = ? AND hidden = 0",
+                (question_id, session_id),
             ).fetchone()
-            return self._question_from_row(row), counted
+            if not visible:
+                return None, False
+            if removing:
+                sql = "DELETE FROM votes WHERE question_id = ? AND participant_id = ?"
+            else:
+                sql = "INSERT OR IGNORE INTO votes (question_id, participant_id) VALUES (?, ?)"
+            changed = connection.execute(sql, (question_id, participant_id)).rowcount == 1
+            if changed:
+                connection.execute("UPDATE questions SET votes = votes + ? WHERE id = ?",
+                                   (-1 if removing else 1, question_id))
+            row = connection.execute("SELECT *, ? AS has_voted FROM questions WHERE id = ?",
+                                     (not removing, question_id)).fetchone()
+            return self._question_from_row(row), changed
+
+    def set_hidden(self, session_id: int, question_id: int, hidden: bool) -> Question | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "UPDATE questions SET hidden = ? WHERE id = ? AND session_id = ? RETURNING *",
+                (hidden, question_id, session_id),
+            ).fetchone()
+            return self._question_from_row(row) if row else None
 
     def mark_question_answered(self, question_id: int, answered: bool) -> Question:
         with self._connect() as connection:
@@ -169,6 +193,7 @@ class QuestionStore:
     def delete_for_session(self, session_id: int) -> int:
         """Delete all questions (and votes) of an event. Returns how many questions."""
         with self._connect() as connection:
+            connection.execute("INSERT OR IGNORE INTO deleted_sessions VALUES (?)", (session_id,))
             cursor = connection.execute("DELETE FROM questions WHERE session_id = ?", (session_id,))
             return cursor.rowcount
 
@@ -179,6 +204,7 @@ class QuestionStore:
 
     def clear(self) -> None:
         with self._connect() as connection:
+            connection.execute("DELETE FROM deleted_sessions")
             connection.execute("DELETE FROM questions")
             connection.execute("DELETE FROM sqlite_sequence WHERE name = 'questions'")
 
