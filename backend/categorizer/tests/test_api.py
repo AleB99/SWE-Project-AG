@@ -35,3 +35,20 @@ def test_categorize_rejects_invalid_requests(body):
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize(("groups", "status"), [
+    ([{"title": "Shared", "question_ids": [1, 2]}], 200),
+    ([{"title": "Shared", "question_ids": [1, 1]}], 503),
+    ([{"title": "Shared", "question_ids": [1, 9]}], 503),
+    ([{"title": " ", "question_ids": [1, 2]}], 503),
+    ([{"title": "Shared", "question_ids": [1, 2]}] * 2, 503),
+    (None, 503),
+])
+def test_group_contract(monkeypatch, groups, status):
+    monkeypatch.setattr(categorizer, "ask_model", lambda *args: {"groups": groups})
+    body = {"questions": [{"id": i, "text": "Exam?"} for i in [1, 2]]}
+    response = client.post("/groups", json=body)
+    assert response.status_code == status
+    if status == 200:
+        assert response.json() == {"groups": groups}

@@ -116,13 +116,23 @@ def build_prompt() -> str:
 def categorize(text: str) -> dict | None:
     """Return {"category": ..., "inappropriate": True/False} for the question,
     or None if the model can't be reached or answers badly."""
+    answer = ask_model(build_prompt(), text, RESPONSE_FORMAT)
+    if not isinstance(answer, dict):
+        return None
+    category, inappropriate = answer.get("category"), answer.get("inappropriate")
+    if category not in CATEGORIES or not isinstance(inappropriate, bool):
+        return None
+    return {"category": category, "inappropriate": inappropriate}
+
+
+def ask_model(prompt: str, text: str, response_format: dict):
     payload = {
         "model": OLLAMA_MODEL,
         "messages": [
-            {"role": "system", "content": build_prompt()},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": text},
         ],
-        "format": RESPONSE_FORMAT,
+        "format": response_format,
         "think": False,  # qwen3's thinking mode is slow and not needed here
         "stream": False,
         "keep_alive": "30m",  # keep the model loaded between questions (loading takes ~5s)
@@ -138,9 +148,4 @@ def categorize(text: str) -> dict | None:
             answer = json.loads(json.load(response)["message"]["content"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    if not isinstance(answer, dict):
-        return None
-    category, inappropriate = answer.get("category"), answer.get("inappropriate")
-    if category not in CATEGORIES or not isinstance(inappropriate, bool):
-        return None
-    return {"category": category, "inappropriate": inappropriate}
+    return answer
