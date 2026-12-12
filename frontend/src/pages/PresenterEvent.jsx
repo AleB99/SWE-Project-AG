@@ -1,12 +1,15 @@
 // Presenter page for one event: QR code, audience interest chart (US11), questions,
 // close/reopen, delete, removing (AI-flagged) questions and fixing categories (US14).
 // Only the browser that created the event has its presenter key and can manage it (US16).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { formatDate } from "../formatDate";
 import { removeMyEventId } from "../myEvents";
 import { useQuestions } from "../useQuestions";
+import QuestionForm from "../components/QuestionForm";
+import QuestionInsights from "../components/QuestionInsights";
+import { createLivePoller } from "../livePoller";
 import EventShare from "../components/EventShare";
 import InterestChart from "../components/InterestChart";
 import QuestionList from "../components/QuestionList";
@@ -16,17 +19,26 @@ function PresenterEvent() {
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
+  const [questions, refresh, { runAction, eventGone }] = useQuestions(event?.can_manage && event.id, true);
+  const [editingTitle, setEditingTitle] = useState(null);
+  const eventPoller = useRef(null);
+  const visible = questions.filter((q) => !q.hidden);
 
   // 403 means this browser doesn't have the event's presenter cookie
   const failure = (error, text) =>
     setMessage(error?.status === 403 ? "Only the presenter of this event can do this." : text);
 
   useEffect(() => {
-    api
-      .getEvent(id)
-      .then(setEvent)
-      .catch(() => setMessage("Event not found."));
+    const poller = createLivePoller({
+      load: () => api.getEvent(id), onData: setEvent,
+      onGone: () => setMessage("Event not found."), interval: 5000,
+    });
+    eventPoller.current = poller;
+    poller.start();
+    return () => {
+      poller.stop();
+      eventPoller.current = null;
+    };
   }, [id]);
 
   async function handleToggleAnswered(questionId, answered) {
@@ -46,6 +58,24 @@ function PresenterEvent() {
     }
   }
 
+  async function rename(e) {
+    e.preventDefault();
+    try {
+      setEvent(await eventPoller.current.runAction(() => api.rename(event.id, editingTitle.trim())));
+      setEditingTitle(null);
+    } catch (error) {
+      failure(error, "Could not rename event.");
+    }
+  }
+
+  async function handleHide(q) {
+    try {
+      await runAction(() => api.hide(event.id, q.id, !q.hidden));
+    } catch (error) {
+      failure(error, "Could not update visibility.");
+    }
+  }
+
   async function handleRemove(question) {
     const ok = window.confirm(`Remove the question "${question.text}"? This cannot be undone.`);
     if (!ok) return;
@@ -59,7 +89,7 @@ function PresenterEvent() {
 
   async function handleToggleClosed() {
     try {
-      setEvent(await api.setClosed(event.id, !event.closed_at));
+      setEvent(await eventPoller.current.runAction(() => api.setClosed(event.id, !event.closed_at)));
       setMessage("");
     } catch (error) {
       failure(error, "Could not update event.");
@@ -129,6 +159,7 @@ function PresenterEvent() {
           </p>
           <div className="actions">
             {backButton}
+            <button onClick={() => setEditingTitle(event.title)}>Rename</button>
             <button className="btn-small" onClick={handleToggleClosed}>
               {isClosed ? "Reopen Event" : "Close Event"}
             </button>
@@ -138,6 +169,13 @@ function PresenterEvent() {
           </div>
         </section>
 
+        {editingTitle !== null && <form className="box" onSubmit={rename}>
+          <label htmlFor="event-title">Event title</label>
+          <input id="event-title" value={editingTitle} maxLength={150} required
+            onChange={(e) => setEditingTitle(e.target.value)} />
+          <button disabled={!editingTitle.trim()}>Save title</button>
+          <button type="button" onClick={() => setEditingTitle(null)}>Cancel</button>
+        </form>}
         {isClosed && (
           <p className="message">
             This event is closed: participants can read questions but can no longer ask
@@ -150,13 +188,19 @@ function PresenterEvent() {
         ) : (
           message && <p className="message">{message}</p>
         )}
-        {!eventGone && <InterestChart questions={questions} />}
+        {!eventGone && <InterestChart questions={visible} />}
+        {!eventGone && <QuestionInsights key={event.id} eventId={event.id} questions={visible} />}
+        {!isClosed && !eventGone && <details className="box"><summary>Ask your own question</summary>
+          <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
+        </details>}
         {!isClosed && !eventGone && <EventShare session={event} />}
       </div>
       <QuestionList
         questions={questions}
         role="presenter"
         onToggleAnswered={handleToggleAnswered}
+        onHide={handleHide}
+        onRefresh={refresh}
         onRemove={handleRemove}
         onSetCategory={handleSetCategory}
         showFilter

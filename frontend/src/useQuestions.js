@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { createLivePoller } from "./livePoller";
 
-export function useQuestions(eventId) {
+export function useQuestions(eventId, presenter = false) {
   const [questions, setQuestions] = useState([]);
   const [eventGone, setEventGone] = useState(false);
   const pollerRef = useRef(null);
@@ -17,7 +17,7 @@ export function useQuestions(eventId) {
   useEffect(() => {
     if (!eventId) return;
     const poller = createLivePoller({
-      load: () => api.getQuestions(eventId),
+      load: () => api.getQuestions(eventId, presenter),
       onData: setQuestions,
       onGone: () => setEventGone(true),
     });
@@ -27,7 +27,7 @@ export function useQuestions(eventId) {
       poller.stop();
       pollerRef.current = null;
     };
-  }, [eventId]);
+  }, [eventId, presenter]);
 
   const reload = useCallback(() => pollerRef.current?.refresh(), []);
   const runAction = useCallback(

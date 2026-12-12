@@ -403,3 +403,10 @@ button.voted:hover {
 .bar-feedback { background-color: #6b2fb3; }
 .bar-other { background-color: #777; }
 .bar-unsorted { background-color: #bbb; }
+
+.question-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }
+summary { cursor: pointer; }
+
+.question-form { flex-direction: column; align-items: stretch; }
+.question-form button { align-self: flex-start; }

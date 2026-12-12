@@ -1,9 +1,4 @@
-// List of questions with voting and answer controls.
-// With showFilter, buttons above the list show only one AI category,
-// or only the questions the AI flagged as inappropriate.
-// Presenters see the flags and can remove questions (US10), and can change a
-// question's category when the AI got it wrong (US14).
-// Everyone can sort the list by votes (Top) or by time (Newest).
+// Shared question list for the participant and presenter views.
 import { useState } from "react";
 import { CATEGORIES } from "../categories";
 import { SORT_OPTIONS, sortQuestions } from "../sortQuestions";
@@ -16,12 +11,19 @@ function QuestionList({
   onVote,
   onToggleAnswered,
   onRemove,
+  onHide,
+  onRefresh,
   onSetCategory,
   showFilter,
 }) {
   const [filter, setFilter] = useState(null);
   const [sort, setSort] = useState("top");
   const isPresenter = role === "presenter";
+  const [status, setStatus] = useState("All");
+  const byStatus = questions.filter((q) => {
+    if (q.hidden) return status === "Hidden";
+    return status === "All" || status === (q.answered ? "Answered" : "Open");
+  });
   const counts = {};
   for (const q of questions) {
     if (q.category) counts[q.category] = (counts[q.category] || 0) + 1;
@@ -32,16 +34,17 @@ function QuestionList({
   const activeFilter = counts[filter] ? filter : null;
   const filtered =
     activeFilter === FLAGGED
-      ? questions.filter((q) => q.flagged)
+      ? byStatus.filter((q) => q.flagged)
       : activeFilter
-        ? questions.filter((q) => q.category === activeFilter)
-        : questions;
+        ? byStatus.filter((q) => q.category === activeFilter)
+        : byStatus;
   const shown = sortQuestions(filtered, sort);
 
   return (
     <section className="box questions-panel">
       <div className="questions-header">
         <h3>Questions ({questions.length})</h3>
+        <button onClick={onRefresh}>Refresh</button>
         {questions.length > 1 && (
           <div className="category-filter sort-choice" role="group" aria-label="Sort questions">
             {SORT_OPTIONS.map((option) => (
@@ -58,9 +61,16 @@ function QuestionList({
         )}
       </div>
 
+      <div className="category-filter" role="group" aria-label="Question status">
+        {(isPresenter ? ["All", "Open", "Answered", "Hidden"] : ["All", "Open", "Answered"]).map((name) =>
+          <button key={name} aria-pressed={status === name} className={status === name ? "selected" : ""}
+            onClick={() => setStatus(name)}>{name}</button>
+        )}
+      </div>
       {showFilter && (usedCategories.length > 0 || counts[FLAGGED] > 0) && (
-        <div className="category-filter">
+        <div className="category-filter" role="group" aria-label="Category or flag">
           <button
+            aria-pressed={activeFilter === null}
             className={activeFilter === null ? "selected" : ""}
             onClick={() => setFilter(null)}
           >
@@ -69,6 +79,7 @@ function QuestionList({
           {usedCategories.map((c) => (
             <button
               key={c}
+              aria-pressed={activeFilter === c}
               className={activeFilter === c ? "selected" : ""}
               onClick={() => setFilter(c)}
             >
@@ -77,6 +88,7 @@ function QuestionList({
           ))}
           {isPresenter && counts[FLAGGED] > 0 && (
             <button
+              aria-pressed={activeFilter === FLAGGED}
               className={`filter-flagged ${activeFilter === FLAGGED ? "selected" : ""}`}
               onClick={() => setFilter(FLAGGED)}
             >
@@ -86,8 +98,8 @@ function QuestionList({
         </div>
       )}
 
-      {questions.length === 0 ? (
-        <p>No questions yet.</p>
+      {shown.length === 0 ? (
+        <p>{questions.length ? "No questions match these filters." : "No questions yet."}</p>
       ) : (
         <ul className="question-list">
           {shown.map((q) => (
@@ -138,7 +150,7 @@ function QuestionList({
                       </span>
                     )
                   )}
-                  {q.text}
+                  <span className="question-text">{q.text}</span>
                 </span>
                 <small>
                   — {q.votes} {q.votes === 1 ? "vote" : "votes"}
@@ -147,14 +159,13 @@ function QuestionList({
               </div>
 
               <div className="actions">
-                {role === "participant" && q.has_voted && (
-                  <button className="voted" disabled>
-                    Voted ✓
+                {role === "participant" && (onVote || q.has_voted) && (
+                  <button disabled={!onVote} aria-pressed={q.has_voted}
+                    onClick={() => onVote(q.id, q.has_voted)}>
+                    {q.has_voted ? (onVote ? "Withdraw vote" : "Voted") : "Vote"}
                   </button>
                 )}
-                {role === "participant" && !q.has_voted && onVote && (
-                  <button onClick={() => onVote(q.id)}>Vote</button>
-                )}
+                {isPresenter && <button onClick={() => onHide(q)}>{q.hidden ? "Restore" : "Hide"}</button>}
                 {isPresenter && (
                   <button onClick={() => onToggleAnswered(q.id, q.answered)}>
                     {q.answered ? "Reopen" : "Mark Answered"}

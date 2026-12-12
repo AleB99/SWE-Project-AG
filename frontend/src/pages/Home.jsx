@@ -1,6 +1,7 @@
 // Start page: create an event, reopen one of yours, or join someone else's
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { createLivePoller } from "../livePoller";
 import { api } from "../api";
 import { loadJoinedEventIds } from "../joinedEvents";
 import { addMyEventId, loadMyEventIds } from "../myEvents";
@@ -16,13 +17,31 @@ function Home() {
 
   // Load this browser's events, skipping any that no longer exist
   useEffect(() => {
-    const loadEvents = (ids) =>
-      Promise.all(ids.map((id) => api.getEvent(id).catch(() => null))).then((events) =>
-        events.filter(Boolean)
-      );
-    const myIds = loadMyEventIds();
-    loadEvents(myIds).then(setMyEvents);
-    loadEvents(loadJoinedEventIds().filter((id) => !myIds.includes(id))).then(setJoinedEvents);
+    const loadEvents = async (ids) => {
+      const events = await Promise.all(ids.map(async (id) => {
+        try {
+          return await api.getEvent(id);
+        } catch (error) {
+          if (error.status === 404) return null;
+          throw error;
+        }
+      }));
+      return events.filter(Boolean);
+    };
+    const poller = createLivePoller({
+      interval: 5000,
+      load: () => {
+        const mine = loadMyEventIds();
+        const joined = loadJoinedEventIds().filter((id) => !mine.includes(id));
+        return Promise.all([loadEvents(mine), loadEvents(joined)]);
+      },
+      onData: ([mine, joined]) => {
+        setMyEvents(mine);
+        setJoinedEvents(joined);
+      },
+    });
+    poller.start();
+    return poller.stop;
   }, []);
 
   async function handleCreate(title) {

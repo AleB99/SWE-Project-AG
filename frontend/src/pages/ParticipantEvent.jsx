@@ -13,7 +13,7 @@ function ParticipantEvent() {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
-  const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
+  const [questions, refresh, { runAction, eventGone }] = useQuestions(event?.id);
   const eventId = event?.id;
 
   useEffect(() => {
@@ -38,14 +38,6 @@ function ParticipantEvent() {
     return () => clearInterval(interval);
   }, [eventId]);
 
-  async function handleAsk(text) {
-    try {
-      await runAction(() => api.askQuestion(event.id, text));
-    } catch {
-      setMessage("Could not submit question.");
-    }
-  }
-
   // Hide the vote confirmation after a few seconds
   useEffect(() => {
     if (!notice) return;
@@ -53,15 +45,13 @@ function ParticipantEvent() {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  async function handleVote(questionId) {
+  async function handleVote(questionId, removing) {
     try {
-      await runAction(() => api.vote(event.id, questionId));
+      await runAction(() => api.vote(event.id, questionId, removing));
       setMessage("");
-      setNotice("Your vote was registered ✓");
-    } catch (error) {
-      setMessage(
-        error.status === 409 ? "You already voted for this question." : "Could not vote."
-      );
+      setNotice(removing ? "Vote withdrawn." : "Vote registered.");
+    } catch {
+      setMessage("Could not update your vote. Check the refreshed question list.");
     }
   }
 
@@ -102,17 +92,18 @@ function ParticipantEvent() {
             ask or vote.
           </p>
         )}
-        {notice && <p className="message success">{notice}</p>}
+        {notice && <p role="status" className="message success">{notice}</p>}
         {eventGone ? (
           <p className="message">This event has been deleted.</p>
         ) : (
           message && <p className="message">{message}</p>
         )}
-        {!isClosed && <QuestionForm onAsk={handleAsk} />}
+        {!isClosed && <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />}
       </div>
       <QuestionList
         questions={questions}
         role="participant"
+        onRefresh={refresh}
         onVote={isClosed ? undefined : handleVote}
       />
     </main>

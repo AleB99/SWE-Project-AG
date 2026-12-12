@@ -15,19 +15,24 @@ export const api = {
   createEvent: (title) =>
     request(`/sessions?title=${encodeURIComponent(title)}`, { method: "POST" }),
   getEvent: (id) => request(`/sessions/${id}`, { cache: "no-store" }),
+  rename: (id, title) =>
+    request(`/sessions/${id}/title?title=${encodeURIComponent(title)}`, { method: "PATCH" }),
+  hide: (id, qid, hidden) =>
+    request(`/sessions/${id}/questions/${qid}/visibility?hidden=${hidden}`, { method: "PATCH" }),
+  groups: (id) => request(`/sessions/${id}/questions/groups`, { method: "POST" }),
   deleteEvent: (id) => request(`/sessions/${id}`, { method: "DELETE" }),
   setClosed: (id, closed) =>
     request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
   joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`, { cache: "no-store" }),
   // no-store: a refresh must always ask the server, never the browser cache
-  getQuestions: (eventId) =>
-    request(`/sessions/${eventId}/questions`, { cache: "no-store" }),
+  getQuestions: (eventId, presenter = false) =>
+    request(`/sessions/${eventId}/questions?presenter=${presenter}`, { cache: "no-store" }),
   askQuestion: (eventId, text) =>
-    request(`/sessions/${eventId}/questions?text=${encodeURIComponent(text)}`, {
-      method: "POST",
+    request(`/sessions/${eventId}/questions`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
     }),
-  vote: (eventId, questionId) =>
-    request(`/sessions/${eventId}/questions/${questionId}/vote`, { method: "POST" }),
+  vote: (eventId, questionId, removing) =>
+    request(`/sessions/${eventId}/questions/${questionId}/vote`, { method: removing ? "DELETE" : "POST" }),
   deleteQuestion: (eventId, questionId) =>
     request(`/sessions/${eventId}/questions/${questionId}`, { method: "DELETE" }),
   setAnswered: (eventId, questionId, answered) =>

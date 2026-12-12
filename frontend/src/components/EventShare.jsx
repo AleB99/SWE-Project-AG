@@ -28,7 +28,19 @@ function useShareOrigin() {
 }
 
 function EventShare({ session }) {
+  const [message, setMessage] = useState("");
   const joinUrl = `${useShareOrigin()}/join/${session.join_code}`;
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(joinUrl);
+      setMessage("Link copied.");
+    } catch {
+      const field = document.getElementById("share-url");
+      field.select();
+      setMessage(document.execCommand("copy") ? "Link copied." : "Select Copy to copy the link.");
+    }
+  }
 
   return (
     <section className="box">
@@ -38,7 +50,10 @@ function EventShare({ session }) {
           Join code: <strong>{session.join_code}</strong>
         </p>
         <QRCodeSVG value={joinUrl} size={150} />
-        <p className="hint">Share link: {joinUrl}</p>
+        <label htmlFor="share-url">Share link</label>
+        <input id="share-url" readOnly value={joinUrl} />
+        <button onClick={copyLink}>Copy link</button>
+        <span role="status">{message}</span>
       </div>
     </section>
   );
