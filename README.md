@@ -6,10 +6,12 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 
 ## Features
 
-- **Presenter:** create events, show join code + QR code, see a chart of votes per category (audience interest), filter questions by category, sort them (Top / Newest), fix a wrong AI category, mark them answered, remove them, close or delete the event (closed events are deleted after 7 days)
-- **Only the presenter can manage an event:** creating it gives the browser a secret presenter key; closing, deleting, answering, removing and changing categories need it (403 otherwise). Events created before this existed stay manageable without a key
+- **Presenter:** create events, show join code + QR code, see a chart of votes per category (audience interest), filter questions by category, sort them (Top / Newest), fix a wrong AI category, mark questions answered, hide/restore or remove them, close or delete the event (closed events are deleted after 7 days)
+- **Only the presenter can manage an event:** creating it sets an event-specific HttpOnly presenter cookie; closing, deleting, answering, removing and changing categories need it (403 otherwise). Events created before this existed stay manageable without a key
 - **Participant:** join by code, QR code or link, ask questions, vote once per question, sort questions (Top / Newest), rejoin from the home page
 - **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an _inappropriate_ flag that only the presenter sees: insults, harassment, hate, sexual content, threats, spam, and sharing or asking for personal data (phone number, address, private social media, age, relationship). The flag never removes anything; the presenter decides
+- Presenters can rename an event, copy its join link, submit questions, see the five most-voted visible questions, and request temporary AI suggestions for questions to answer together.
+- Participants can withdraw their own votes. Both views support multiline questions, manual refresh, status filters and oldest-first sorting.
 - Everything updates live (every 2 seconds), no reload needed. Hidden tabs pause and catch up when shown again, and a refresh never overwrites a vote or answer you just made
 
 ## Services
@@ -58,7 +60,6 @@ SWE-Project-AG/
 │       ├── useQuestions.js     # reloads questions every 2 s (React hook)
 │       ├── livePoller.js       # refresh rules: pause when hidden, no overlap, wait for actions
 │       ├── sortQuestions.js    # Top / Newest order of the question list
-│       ├── participant.js      # anonymous browser ID (one vote per question)
 │       ├── myEvents.js         # events created in this browser
 │       ├── joinedEvents.js     # events joined in this browser
 │       └── categories.js       # category names, same as the categorizer
@@ -79,7 +80,7 @@ SWE-Project-AG/
 │       │   ├── main.py         # POST /categorize
 │       │   └── categorizer.py  # prompt, categories, flag rules, Ollama call
 │       ├── scripts/            # ask.py (try questions), evaluate.py (accuracy)
-│       └── data/questions.csv  # 336 labeled questions for evaluation
+│       └── data/questions.csv  # 348 labeled questions for evaluation
 └── documentation/              # concept map, glossary, Definition of Done
 ```
 
@@ -101,7 +102,7 @@ Inside one database there are real foreign keys (`votes → questions`). Between
 | Database | Table | Columns | Notes |
 |---|---|---|---|
 | `events.db` | `sessions` | `id` PK, `title`, `join_code` unique, `closed_at`, `presenter_key_hash` | One row per event. `closed_at` is empty while open; closed events are deleted 7 days later. Only a SHA-256 hash of the presenter key is stored |
-| `questions.db` | `questions` | `id` PK, `session_id`, `text`, `votes`, `answered`, `category`, `flagged`, `category_by_presenter` | `category` and `flagged` are filled in by the AI a few seconds after asking; once the presenter changes the category, the AI never overwrites it |
+| `questions.db` | `questions` | `id` PK, `session_id`, `text`, `votes`, `answered`, `category`, `flagged`, `category_by_presenter`, `hidden` | `category` and `flagged` are filled in by the AI a few seconds after asking; once the presenter changes the category, the AI never overwrites it |
 | `questions.db` | `votes` | `question_id` FK + `participant_id` (together the PK) | The key makes a second vote by the same person impossible |
 
 ## Run it
@@ -206,7 +207,7 @@ Try the real model:
 ```bash
 cd backend/categorizer
 python3 scripts/ask.py "When is the exam?"    # category + flag for any question
-python3 scripts/evaluate.py                   # accuracy on 336 labeled questions (takes a while),
+python3 scripts/evaluate.py                   # accuracy on 348 labeled questions (takes a while),
                                               # each run is added to backend/categorizer/eval-log.md
 ```
 
@@ -216,19 +217,23 @@ All through the gateway under `/api` (e.g. `http://localhost:8080/api/sessions`)
 
 | Service | Method | Endpoint | Does |
 |---|---|---|---|
-| event | `POST` | `/sessions?title=...` | Create an event (gets a 6-character join code and the secret `presenter_key`) |
+| event | `POST` | `/sessions?title=...` | Create an event (returns the join code and sets the presenter cookie) |
 | event | `GET` | `/sessions` · `/sessions/{id}` | List events / get one |
 | event | `GET` | `/join/{code}` | Find an event by join code |
 | event | `PATCH` | `/sessions/{id}/closed?closed=true` | Close or reopen 🔑 |
+| event | `PATCH` | `/sessions/{id}/title?title=...` | Rename an event 🔑 |
 | event | `DELETE` | `/sessions/{id}` | Delete; the question service removes its questions 🔑 |
-| question | `POST` | `/sessions/{id}/questions?text=...` | Ask a question (AI category follows a few seconds later) |
-| question | `GET` | `/sessions/{id}/questions?participant_id=...` | Questions, most votes first; the ID marks your votes |
-| question | `POST` | `/sessions/{id}/questions/{q_id}/vote?participant_id=...` | Vote (409 if already voted) |
+| question | `POST` | `/sessions/{id}/questions?text=...` | Ask a question. The React app sends JSON `{"text":"..."}`; the query parameter is also supported. |
+| question | `GET` | `/sessions/{id}/questions` | Visible questions and your cookie-based vote state. Add `?presenter=true` for the authorized moderation view |
+| question | `POST` | `/sessions/{id}/questions/{q_id}/vote` | Vote (409 if already voted) |
+| question | `DELETE` | `/sessions/{id}/questions/{q_id}/vote` | Withdraw this browser's vote |
+| question | `PATCH` | `/sessions/{id}/questions/{q_id}/visibility?hidden=true` | Hide or restore 🔑 |
+| question | `POST` | `/sessions/{id}/questions/groups` | Suggest related visible questions 🔑 |
 | question | `PATCH` | `/sessions/{id}/questions/{q_id}/answered?answered=true` | Mark answered or reopen 🔑 |
 | question | `PATCH` | `/sessions/{id}/questions/{q_id}/category?category=Exam` | Presenter changes the category; the AI never overwrites it 🔑 |
 | question | `DELETE` | `/sessions/{id}/questions/{q_id}` | Remove a question 🔑 |
 
-🔑 = presenter only: send the `presenter_key` returned by `POST /sessions` in the `X-Presenter-Key` header, otherwise 403. That response is the only place the key ever appears.
+🔑 actions use the HttpOnly cookie set when the event is created. Listing questions establishes a separate anonymous participant cookie for voting. Closed events block both voting directions.
 
 Internal only (the gateway answers 403): `DELETE /sessions/{id}/questions`, called by the event service when an event is deleted, and `GET /sessions/{id}/presenter-check`, which the question service uses to ask the event service whether a key is right.
 
@@ -239,3 +244,14 @@ POST /categorize   {"text": "When is the exam?"}
 200 {"category": "Exam", "inappropriate": false}
 422 invalid request · 503 AI model unavailable (the question service retries every minute)
 ```
+
+## Participant load tests
+
+Create a dedicated open event and use its code with Locust. Run these commands from the AG repository in a test virtual environment.
+
+```bash
+pip install -r tests/load/requirements.txt
+locust -f tests/load/locustfile.py --host http://localhost:8080 --event-code ABC123 --workload read-only
+```
+
+Open the Locust UI on port 8089 to choose the number of users. The read-only profile joins and polls questions every two seconds and event details every five seconds. The mixed profile also submits questions and adds or withdraws votes.
