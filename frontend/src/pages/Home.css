@@ -1,0 +1,155 @@
+.home-shell {
+  --blue: #1435db;
+  --paper: #fcf9f4;
+  --line: #c9c7c4;
+  background: var(--paper);
+  min-height: 100dvh;
+  color: #141412;
+  font-family: system-ui, sans-serif;
+}
+.home-page {
+  max-width: 1330px;
+  margin: auto;
+  padding: 24px clamp(20px, 5vw, 80px) 64px;
+}
+.home-header, .home-code-row, .dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.home-header { justify-content: space-between; margin: 0; }
+.home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .38em;
+  font-size: clamp(24px, 3.2vw, 48px);
+  font-weight: 780;
+  letter-spacing: -.055em;
+  text-decoration: none;
+  color: inherit;
+}
+.home-brand i {
+  position: relative;
+  box-sizing: border-box;
+  width: 1.18em;
+  height: .83em;
+  border: .09em solid var(--blue);
+  border-radius: .26em;
+}
+.home-brand i::after {
+  content: "";
+  position: absolute;
+  bottom: -.18em;
+  left: .13em;
+  width: .18em;
+  height: .18em;
+  background: var(--paper);
+  border: solid var(--blue);
+  border-width: 0 0 .08em .08em;
+  transform: skewY(-38deg);
+}
+.home-page button, .home-page input { font: inherit; }
+.home-page button { border-radius: 8px; font-weight: 650; }
+.home-page .home-create {
+  border: 2px solid var(--blue);
+  background: transparent;
+  color: var(--blue);
+  padding: .48em .85em;
+  font-size: clamp(15px, 1.6vw, 22px);
+}
+.home-page .home-create:hover { background: #eaeffe; }
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
+  padding: clamp(40px, 5vw, 80px) 0 32px;
+}
+.home-join h1 {
+  font-size: clamp(46px, 6.7vw, 104px);
+  font-weight: 770;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+  margin: 0 0 .42em;
+}
+.home-join form, .home-dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.home-page label { font-size: clamp(18px, 1.8vw, 26px); font-weight: 650; }
+.home-page input[type="text"] {
+  margin: 0;
+  padding: .62em .85em;
+  border: 1.5px solid #83838a;
+  border-radius: 8px;
+  background: #fffdf9;
+}
+.home-code-row input[type="text"] {
+  font: 500 clamp(20px, 2.4vw, 34px) ui-monospace, monospace;
+  letter-spacing: .14em;
+}
+.home-page .home-primary {
+  background: var(--blue);
+  color: white;
+  border: 1px solid var(--blue);
+  padding: .65em 1.05em;
+}
+.home-code-row .home-primary { font-size: clamp(20px, 2vw, 30px); align-self: stretch; }
+.home-page .home-primary:hover { background: #1029ad; }
+.home-page :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.home-note { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
+.home-recent { border-top: 2px solid #a6a6aa; padding-top: 24px; }
+.home-recent h2, .home-dialog h2 {
+  font-size: clamp(30px, 3.3vw, 50px);
+  line-height: 1.15;
+  letter-spacing: -.05em;
+  margin: 0 0 16px;
+}
+.home-switch { display: flex; border-bottom: 1px solid var(--line); }
+.home-switch button {
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 10px 16px;
+}
+.home-switch button[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+.home-events { list-style: none; padding: 0; margin: 0; }
+.home-events a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 12px;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  font-size: clamp(18px, 2vw, 28px);
+}
+.home-events strong { overflow-wrap: anywhere; letter-spacing: -.035em; }
+.home-events a:hover { background: #f1eee8; }
+.event-open, .event-closed {
+  padding: 2px 12px;
+  font-size: 15px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.event-open { background: #dcefd6; color: #205322; }
+.event-closed { background: #e6e5e3; color: #44434b; }
+.home-empty { color: #595956; padding: 24px 12px; }
+.home-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 32px));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px;
+  background: var(--paper);
+  color: inherit;
+}
+.home-dialog::backdrop { background: rgb(25 24 23 / 40%); }
+.dialog-actions { justify-content: flex-end; margin-top: 12px; }
+.home-dialog button:disabled { opacity: .6; }
+@media (max-width: 700px) {
+  .home-page { padding-top: 18px; }
+  .home-hero { display: block; padding: 52px 0 36px; }
+  .home-note { display: none; }
+  .home-events a { padding-inline: 2px; gap: 10px; }
+  .home-code-row { gap: 8px; }
+}

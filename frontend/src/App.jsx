@@ -8,12 +8,12 @@ import "./App.css";
 function App() {
   const { pathname } = useLocation();
   return (
-    <div className="container">
-      <header>
+    <div className={pathname === "/" ? "home-shell" : "container"}>
+      {pathname !== "/" && <header>
         <h1>
           <Link to="/">Live Q&amp;A</Link>
         </h1>
-      </header>
+      </header>}
 
       <Routes key={pathname}>
         <Route path="/" element={<Home />} />

@@ -1,26 +1,22 @@
-// A list of events remembered in this browser: created ones or joined ones
-function MyEvents({ events, onOpen, title = "My Events", action = "Open" }) {
-  if (events.length === 0) return null;
+import { Link } from "react-router-dom";
 
+export default function MyEvents({ events, joined }) {
+  if (!events.length) {
+    return <p className="home-empty">{joined ? "Events you join will appear here." : "Events you create will appear here."}</p>;
+  }
   return (
-    <section className="box">
-      <h2>{title}</h2>
-      <ul className="event-list">
-        {events.map((event) => (
-          <li key={event.id}>
-            <div className="question-body">
-              <span>{event.title}</span>
-              <small>
-                Code {event.join_code}
-                {event.closed_at && " · Closed"}
-              </small>
-            </div>
-            <button onClick={() => onOpen(event)}>{action}</button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="home-events">
+      {events.map((event) => (
+        <li key={event.id}>
+          <Link to={joined ? `/join/${event.join_code}` : `/event/${event.id}`}>
+            <strong>{event.title}</strong>
+            <span className={event.closed_at ? "event-closed" : "event-open"}>
+              {event.closed_at ? "Closed" : "Open"}
+            </span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
-
-export default MyEvents;
