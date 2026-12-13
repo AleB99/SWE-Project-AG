@@ -29,7 +29,7 @@ function EventRow({ event, joined, onRename }) {
     {canRename && <>
       <button className="home-pencil" aria-label={`Rename ${event.title}`} title="Rename event"
         onClick={() => { setError(""); setDraft(event.title); dialog.current.showModal(); }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m15 5 4 4M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
         </svg>
