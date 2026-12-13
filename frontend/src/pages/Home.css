@@ -219,3 +219,7 @@
 @media (max-width: 700px) {
   .guide-body { grid-template-columns: 1fr; gap: 16px; }
 }
+
+.delete-dialog { background: #fcf9f4; border-color: #c9c7c4; overflow-wrap: anywhere; }
+.delete-dialog .confirm-delete { color: white; background: #a32727; border-color: #a32727; }
+.delete-dialog .confirm-delete:hover { background: #852020; }

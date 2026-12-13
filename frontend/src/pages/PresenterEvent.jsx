@@ -1,3 +1,4 @@
+import DeleteEventButton from "../components/DeleteEventButton";
 // Presenter page for one event: QR code, audience interest chart (US11), questions,
 // close/reopen, delete, removing (AI-flagged) questions and fixing categories (US14).
 // Only the browser that created the event has its presenter key and can manage it (US16).
@@ -97,17 +98,9 @@ function PresenterEvent() {
   }
 
   async function handleDelete() {
-    const ok = window.confirm(
-      `Delete "${event.title}" and all its questions now? This cannot be undone.`
-    );
-    if (!ok) return;
-    try {
-      await api.deleteEvent(event.id);
-      removeMyEventId(event.id);
-      navigate("/");
-    } catch (error) {
-      failure(error, "Could not delete event.");
-    }
+    await api.deleteEvent(event.id);
+    removeMyEventId(event.id);
+    navigate("/");
   }
 
   const backButton = (
@@ -163,9 +156,9 @@ function PresenterEvent() {
             <button className="btn-small" onClick={handleToggleClosed}>
               {isClosed ? "Reopen Event" : "Close Event"}
             </button>
-            <button className="btn-small btn-danger" onClick={handleDelete}>
+            <DeleteEventButton className="btn-small btn-danger" event={event} onDelete={handleDelete}>
               Delete Now
-            </button>
+            </DeleteEventButton>
           </div>
         </section>
 

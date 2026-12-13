@@ -1,3 +1,4 @@
+import DeleteEventButton from "./DeleteEventButton";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -7,21 +8,6 @@ function EventRow({ event, joined, onRename, onDelete }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const canManage = !joined && event.can_manage;
-
-  const [deleteError, setDeleteError] = useState("");
-
-  async function deleteEvent() {
-    if (saving || !window.confirm(`Delete "${event.title}" and all its questions? This cannot be undone.`)) return;
-    setSaving(true);
-    setDeleteError("");
-    try {
-      await onDelete(event.id);
-    } catch {
-      setDeleteError("Could not delete the event. Please try again.");
-    } finally {
-      setSaving(false);
-    }
-  }
 
   async function save(e) {
     e.preventDefault();
@@ -49,14 +35,12 @@ function EventRow({ event, joined, onRename, onDelete }) {
           <path d="m15 5 4 4M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
         </svg>
       </button>
-      <button className="home-pencil home-trash" aria-label={`Delete ${event.title}`} title="Delete event"
-        disabled={saving} onClick={deleteEvent}>
+      <DeleteEventButton className="home-pencil home-trash" event={event} onDelete={onDelete} disabled={saving}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
         </svg>
-      </button>
-      {deleteError && <span role="alert">{deleteError}</span>}
+      </DeleteEventButton>
       <dialog ref={dialog} className="home-dialog" aria-labelledby={`rename-${event.id}`}
         onCancel={(e) => { if (saving) e.preventDefault(); }}>
         <h2 id={`rename-${event.id}`}>Rename event</h2>
