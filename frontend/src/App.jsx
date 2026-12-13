@@ -9,7 +9,7 @@ function App() {
   const { pathname } = useLocation();
   const isInvitation = pathname.replace(/\/$/, "").endsWith("/invite");
   return (
-    <div className={pathname === "/" ? "home-shell" : "container"}>
+    <div className={isInvitation ? "home-shell invite-shell" : pathname === "/" ? "home-shell" : "container"}>
       {isInvitation && <header className="invite-header">
         <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
         <Link className="invite-home" to="/">Return to homepage</Link>
