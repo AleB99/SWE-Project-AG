@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 function EventRow({ event, joined, onRename }) {
-  const [draft, setDraft] = useState(null);
+  const dialog = useRef(null);
+  const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const canRename = !joined && event.can_manage;
@@ -13,7 +14,7 @@ function EventRow({ event, joined, onRename }) {
     setSaving(true);
     try {
       await onRename(event.id, draft.trim());
-      setDraft(null);
+      dialog.current?.close();
     } catch {
       setError("Could not rename this event. Please try again.");
     } finally {
@@ -21,25 +22,35 @@ function EventRow({ event, joined, onRename }) {
     }
   }
 
-  if (canRename && draft !== null) {
-    return <li><form className="home-rename" onSubmit={save}>
-      <input type="text" aria-label="Event title" value={draft} maxLength={150} autoFocus
-        onFocus={(e) => e.target.select()} disabled={saving} onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Escape") setDraft(null); }} />
-      <button className="home-primary" disabled={saving || !draft.trim()}>Save</button>
-      <button type="button" disabled={saving} onClick={() => setDraft(null)}>Cancel</button>
-      {error && <span role="alert">{error}</span>}
-    </form></li>;
-  }
-
   return <li>
     <Link to={joined ? `/join/${event.join_code}` : `/event/${event.id}`}>
       <strong>{event.title}</strong>
-      <span className={event.closed_at ? "event-closed" : "event-open"}>{event.closed_at ? "Closed" : "Open"}</span>
-      <span aria-hidden="true">→</span>
     </Link>
-    {canRename && <button className="home-pencil" aria-label={`Rename ${event.title}`} title="Rename event"
-      onClick={() => { setError(""); setDraft(event.title); }}><span aria-hidden="true">✎</span></button>}
+    {canRename && <>
+      <button className="home-pencil" aria-label={`Rename ${event.title}`} title="Rename event"
+        onClick={() => { setError(""); setDraft(event.title); dialog.current.showModal(); }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m15 5 4 4M4 20l4.8-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
+        </svg>
+      </button>
+      <dialog ref={dialog} className="home-dialog" aria-labelledby={`rename-${event.id}`}
+        onCancel={(e) => { if (saving) e.preventDefault(); }}>
+        <h2 id={`rename-${event.id}`}>Rename event</h2>
+        <form onSubmit={save}>
+          <label htmlFor={`title-${event.id}`}>Event title</label>
+          <input id={`title-${event.id}`} type="text" value={draft} maxLength={150}
+            onChange={(e) => setDraft(e.target.value)} disabled={saving} required />
+          {error && <span role="alert">{error}</span>}
+          <div className="dialog-actions">
+            <button type="button" disabled={saving} onClick={() => dialog.current.close()}>Cancel</button>
+            <button className="home-primary" disabled={saving || !draft.trim()}>Save</button>
+          </div>
+        </form>
+      </dialog>
+    </>}
+    <span className={event.closed_at ? "event-closed" : "event-open"}>{event.closed_at ? "Closed" : "Open"}</span>
+    <span aria-hidden="true">→</span>
   </li>;
 }
 
