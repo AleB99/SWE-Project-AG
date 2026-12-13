@@ -415,7 +415,11 @@ summary { cursor: pointer; }
 .invite-shell {
   display: flex;
   flex-direction: column;
-  padding-inline: clamp(6px, 1vw, 24px);
+}
+.invite-shell > :is(header, main) {
+  box-sizing: border-box;
+  width: var(--content-width);
+  align-self: center;
 }
 .invite-shell > main { background: var(--paper); }
 .invite-header .home-brand { font-size: clamp(22px, 2.8vw, 42px); }

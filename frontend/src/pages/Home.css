@@ -1,4 +1,5 @@
 .home-shell {
+  --content-width: min(1680px, calc(100% - clamp(16px, 2vw, 48px)));
   --paper: #fcf9f4;
   --line: #c9c7c4;
   background: radial-gradient(circle, #ecc7a8 1px, transparent 1px) 0 0 / 9px 9px var(--paper);
@@ -7,8 +8,7 @@
 }
 .home-page {
   box-sizing: border-box;
-  width: calc(100% - clamp(16px, 2vw, 48px));
-  max-width: 1680px;
+  width: var(--content-width);
   background: var(--paper);
   margin: auto;
   padding: 24px clamp(14px, 1.8vw, 32px) 64px;
@@ -156,7 +156,8 @@
 .dialog-actions { justify-content: flex-end; margin-top: 12px; }
 .home-dialog button:disabled { opacity: .6; }
 @media (max-width: 700px) {
-  .home-page { width: 100%; padding: 18px 16px 48px; }
+  .home-shell { --content-width: 100%; }
+  .home-page { padding: 18px 16px 48px; }
   .home-hero { display: block; padding: 52px 0 36px; }
   .home-note { display: none; }
   .home-events li { padding-inline: 2px; }
