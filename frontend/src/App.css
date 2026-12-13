@@ -412,6 +412,26 @@ summary { cursor: pointer; }
 .question-form { flex-direction: column; align-items: stretch; }
 .question-form button { align-self: flex-start; }
 
+.invite-header {
+  --paper: #fcf9f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px clamp(12px, 2vw, 28px);
+  background: var(--paper);
+}
+.invite-home {
+  border: 1px solid var(--carrot-dark);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--carrot-dark);
+  font-weight: 650;
+  text-decoration: none;
+}
+.invite-home:hover { background: var(--carrot-tint); }
 .invite-page {
   display: flex;
   flex-direction: column;
@@ -420,7 +440,6 @@ summary { cursor: pointer; }
   gap: clamp(12px, 2vh, 24px);
   text-align: center;
   background: #fcf9f4;
-  border-top: 2px solid var(--carrot);
   padding: 18px;
   min-height: min-content;
 }

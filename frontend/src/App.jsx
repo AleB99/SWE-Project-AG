@@ -7,9 +7,14 @@ import "./App.css";
 
 function App() {
   const { pathname } = useLocation();
+  const isInvitation = pathname.replace(/\/$/, "").endsWith("/invite");
   return (
     <div className={pathname === "/" ? "home-shell" : "container"}>
-      {pathname !== "/" && !pathname.endsWith("/invite") && <header>
+      {isInvitation && <header className="invite-header">
+        <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
+        <Link className="invite-home" to="/">Return to homepage</Link>
+      </header>}
+      {pathname !== "/" && !isInvitation && <header>
         <h1>
           <Link to="/">Live Q&amp;A</Link>
         </h1>
