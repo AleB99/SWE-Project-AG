@@ -7,6 +7,7 @@ import { loadJoinedEventIds } from "../joinedEvents";
 import { addMyEventId, loadMyEventIds } from "../myEvents";
 import CreateEvent from "../components/CreateEvent";
 import JoinEvent from "../components/JoinEvent";
+import RoleGuide from "../components/RoleGuide";
 import MyEvents from "../components/MyEvents";
 
 import note from "../assets/conversation-note.jpg";
@@ -72,6 +73,7 @@ function Home() {
           </div>
           <MyEvents events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} />
         </section>
+        <RoleGuide />
       </main>
     </div>
   );
