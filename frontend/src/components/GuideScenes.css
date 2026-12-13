@@ -38,3 +38,8 @@
 .scene-chart li div { font-size: .88em; }
 .scene-chart li b { white-space: nowrap; font-weight: 600; }
 .scene-chart li i { display: block; height: .85cqw; margin-top: .8cqw; border-radius: 2px; background: var(--carrot); }
+.scene-draft { min-height: 8cqw; background: #fffdf9; }
+.scene-send { display: flex; justify-content: flex-end; margin-top: 2cqw; }
+.scene-group-title { color: var(--carrot-dark); font-weight: 650; }
+.scene-related { display: grid; gap: 1.4cqw; padding-left: 1.1em; margin: 2cqw 0 0; }
+.scene-related li::marker { color: var(--carrot-dark); }

@@ -1,6 +1,4 @@
 import { QRCodeSVG } from "qrcode.react";
-import ask from "../assets/guide/ask.png";
-import group from "../assets/guide/group.png";
 import "./GuideScenes.css";
 
 const question = "Why does recursion need a base case?";
@@ -16,7 +14,10 @@ const scenes = {
     <p className="scene-label">Event code</p>
     <div className="scene-row"><code className="scene-input">CLASS1</code><span className="scene-action">Join →</span></div>
   </Scene>,
-  ask: <img src={ask} alt="Ask a question form with a draft about recursion." />,
+  ask: <Scene title="Ask a question">
+    <p className="scene-input scene-draft">{question}</p>
+    <div className="scene-send"><span className="scene-action">Ask</span></div>
+  </Scene>,
   vote: <Scene title="Questions">
     <p className="scene-question">{question}</p>
     <div className="scene-footer"><span>8 votes</span><span className="scene-action">Vote ↑</span></div>
@@ -39,7 +40,13 @@ const scenes = {
     <p className="scene-question">Can I share a personal phone number here?</p>
     <div className="scene-footer"><span>Category · Other</span><span className="scene-action">Hide</span></div>
   </Scene>,
-  group: <img src={group} alt="Two related questions grouped under Stopping a recursive call." />,
+  group: <Scene title="Related questions">
+    <p className="scene-group-title">Stopping a recursive call</p>
+    <ul className="scene-related">
+      <li>{question}</li>
+      <li>What if the base case is missing?</li>
+    </ul>
+  </Scene>,
 };
 
 export default function GuideScene({ name }) {
