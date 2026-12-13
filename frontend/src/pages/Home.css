@@ -125,13 +125,19 @@
 }
 .home-switch button[aria-pressed="true"] { border-color: var(--carrot-dark); color: var(--carrot-dark); }
 .home-events { list-style: none; padding: 0; margin: 0; }
+.home-events li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.home-events .home-pencil { background: transparent; color: var(--carrot-dark); border: 0; font-size: 24px; min-width: 44px; min-height: 44px; }
+.home-events .home-pencil:hover { background: var(--carrot-tint); }
+.home-rename { flex: 1; flex-wrap: wrap; align-items: center; padding: 12px 0; }
+.home-rename [role="alert"] { flex-basis: 100%; }
 .home-events a {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 20px;
   padding: 18px 12px;
-  border-bottom: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
   font-size: clamp(18px, 2vw, 28px);

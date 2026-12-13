@@ -1,5 +1,5 @@
 // Start page: create an event, reopen one of yours, or join someone else's
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createLivePoller } from "../livePoller";
 import { api } from "../api";
@@ -14,6 +14,7 @@ import note from "../assets/conversation-note.jpg";
 import "./Home.css";
 
 function Home() {
+  const eventPoller = useRef(null);
   const navigate = useNavigate();
   const [myEvents, setMyEvents] = useState([]);
   const [joinedEvents, setJoinedEvents] = useState([]);
@@ -44,9 +45,15 @@ function Home() {
         setJoinedEvents(joined);
       },
     });
+    eventPoller.current = poller;
     poller.start();
     return poller.stop;
   }, []);
+
+  async function handleRename(id, title) {
+    const updated = await eventPoller.current.runAction(() => api.rename(id, title));
+    setMyEvents((events) => events.map((event) => event.id === id ? updated : event));
+  }
 
   async function handleCreate(title) {
     const event = await api.createEvent(title);
@@ -71,7 +78,7 @@ function Home() {
             <button aria-pressed={!joinedView} onClick={() => setJoinedView(false)}>My events</button>
             <button aria-pressed={joinedView} onClick={() => setJoinedView(true)}>Joined events</button>
           </div>
-          <MyEvents events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} />
+          <MyEvents events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} onRename={handleRename} />
         </section>
         <RoleGuide />
       </main>
