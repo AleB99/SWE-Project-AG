@@ -1,5 +1,6 @@
 // Join code and QR code the presenter shows to the audience
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 
 // "localhost" only works on this computer, so phones scanning the QR code
@@ -27,7 +28,7 @@ function useShareOrigin() {
   return origin;
 }
 
-function EventShare({ session }) {
+function EventShare({ session, projection = false }) {
   const [message, setMessage] = useState("");
   const joinUrl = `${useShareOrigin()}/join/${session.join_code}`;
 
@@ -42,9 +43,18 @@ function EventShare({ session }) {
     }
   }
 
+  if (projection) {
+    return <div className="invite-poster">
+      <QRCodeSVG value={joinUrl} size={512} marginSize={4} title="Scan to join the event" />
+      <span>Join code</span>
+      <strong>{session.join_code}</strong>
+    </div>;
+  }
+
   return (
     <section className="box">
       <h2>Invite Participants</h2>
+      <Link to={`/event/${session.id}/invite`}>Show large QR code</Link>
       <div className="qr-container">
         <p>
           Join code: <strong>{session.join_code}</strong>

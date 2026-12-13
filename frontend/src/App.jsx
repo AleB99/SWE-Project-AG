@@ -9,7 +9,7 @@ function App() {
   const { pathname } = useLocation();
   return (
     <div className={pathname === "/" ? "home-shell" : "container"}>
-      {pathname !== "/" && <header>
+      {pathname !== "/" && !pathname.endsWith("/invite") && <header>
         <h1>
           <Link to="/">Live Q&amp;A</Link>
         </h1>
@@ -17,6 +17,7 @@ function App() {
 
       <Routes key={pathname}>
         <Route path="/" element={<Home />} />
+        <Route path="/event/:id/invite" element={<PresenterEvent invitation />} />
         <Route path="/event/:id" element={<PresenterEvent />} />
         <Route path="/join/:code" element={<ParticipantEvent />} />
         <Route path="*" element={<p className="message">Page not found.</p>} />

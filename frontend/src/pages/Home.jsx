@@ -66,7 +66,7 @@ function Home() {
   async function handleCreate(title) {
     const event = await api.createEvent(title);
     addMyEventId(event.id);
-    navigate(`/event/${event.id}`);
+    navigate(`/event/${event.id}/invite`);
   }
 
   return (

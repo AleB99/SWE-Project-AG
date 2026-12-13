@@ -15,12 +15,12 @@ import EventShare from "../components/EventShare";
 import InterestChart from "../components/InterestChart";
 import QuestionList from "../components/QuestionList";
 
-function PresenterEvent() {
+function PresenterEvent({ invitation = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [questions, refresh, { runAction, eventGone }] = useQuestions(event?.can_manage && event.id, true);
+  const [questions, refresh, { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
   const [editingTitle, setEditingTitle] = useState(null);
   const eventPoller = useRef(null);
   const visible = questions.filter((q) => !q.hidden);
@@ -32,7 +32,7 @@ function PresenterEvent() {
   useEffect(() => {
     const poller = createLivePoller({
       load: () => api.getEvent(id), onData: setEvent,
-      onGone: () => setMessage("Event not found."), interval: 5000,
+      onGone: () => { setEvent(null); setMessage("Event not found."); }, interval: 5000,
     });
     eventPoller.current = poller;
     poller.start();
@@ -140,6 +140,13 @@ function PresenterEvent() {
   }
 
   const isClosed = Boolean(event.closed_at);
+  if (invitation) {
+    return <main className="invite-page">
+      <h1>{event.title}</h1>
+      {isClosed ? <p>This event is closed.</p> : <EventShare session={event} projection />}
+      <button onClick={() => navigate(`/event/${id}`)}>Open presenter view →</button>
+    </main>;
+  }
 
   return (
     <main className="layout">

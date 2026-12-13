@@ -411,3 +411,22 @@ summary { cursor: pointer; }
 
 .question-form { flex-direction: column; align-items: stretch; }
 .question-form button { align-self: flex-start; }
+
+.invite-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 24px);
+  text-align: center;
+  background: #fcf9f4;
+  border-top: 2px solid var(--carrot);
+  padding: 18px;
+  min-height: min-content;
+}
+.invite-page h1 { font-size: clamp(28px, 4vw, 64px); letter-spacing: -.045em; overflow-wrap: anywhere; max-width: 100%; }
+.invite-poster { display: grid; justify-items: center; gap: 6px; }
+.invite-poster svg { width: min(75vw, 50vh, 560px); height: auto; border-radius: 12px; }
+.invite-poster span { color: #675a50; }
+.invite-poster strong { font-size: clamp(30px, 5vw, 70px); letter-spacing: .14em; line-height: 1.1; }
+.invite-page button { background: var(--carrot); border: 0; border-radius: 8px; padding: 12px 20px; font-weight: 650; color: var(--ink); }
