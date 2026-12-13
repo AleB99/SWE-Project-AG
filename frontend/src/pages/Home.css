@@ -1,21 +1,30 @@
 .home-shell {
   --paper: #fcf9f4;
   --line: #c9c7c4;
-  background: var(--paper);
+  background: radial-gradient(circle, #ecc7a8 1px, transparent 1px) 0 0 / 9px 9px var(--paper);
   min-height: 100dvh;
   color: #141412;
 }
 .home-page {
-  max-width: 1330px;
+  box-sizing: border-box;
+  width: calc(100% - clamp(16px, 2vw, 48px));
+  max-width: 1680px;
+  background: var(--paper);
   margin: auto;
-  padding: 24px clamp(20px, 5vw, 80px) 64px;
+  padding: 24px clamp(14px, 1.8vw, 32px) 64px;
+  min-height: 100dvh;
 }
 .home-header, .home-code-row, .dialog-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.home-header { justify-content: space-between; margin: 0; }
+.home-header {
+  justify-content: space-between;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--carrot);
+}
 .home-brand {
   display: inline-flex;
   align-items: center;
@@ -151,7 +160,7 @@
 .dialog-actions { justify-content: flex-end; margin-top: 12px; }
 .home-dialog button:disabled { opacity: .6; }
 @media (max-width: 700px) {
-  .home-page { padding-top: 18px; }
+  .home-page { width: 100%; padding: 18px 16px 48px; }
   .home-hero { display: block; padding: 52px 0 36px; }
   .home-note { display: none; }
   .home-events a { padding-inline: 2px; gap: 10px; }
