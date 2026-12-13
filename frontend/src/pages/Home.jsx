@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { createLivePoller } from "../livePoller";
 import { api } from "../api";
 import { loadJoinedEventIds } from "../joinedEvents";
-import { addMyEventId, loadMyEventIds } from "../myEvents";
+import { addMyEventId, loadMyEventIds, removeMyEventId } from "../myEvents";
 import CreateEvent from "../components/CreateEvent";
 import JoinEvent from "../components/JoinEvent";
 import RoleGuide from "../components/RoleGuide";
@@ -50,6 +50,14 @@ function Home() {
     return poller.stop;
   }, []);
 
+  async function handleDelete(id) {
+    await eventPoller.current.runAction(async () => {
+      await api.deleteEvent(id);
+      removeMyEventId(id);
+      setMyEvents((events) => events.filter((event) => event.id !== id));
+    });
+  }
+
   async function handleRename(id, title) {
     const updated = await eventPoller.current.runAction(() => api.rename(id, title));
     setMyEvents((events) => events.map((event) => event.id === id ? updated : event));
@@ -78,7 +86,7 @@ function Home() {
             <button aria-pressed={!joinedView} onClick={() => setJoinedView(false)}>My events</button>
             <button aria-pressed={joinedView} onClick={() => setJoinedView(true)}>Joined events</button>
           </div>
-          <MyEvents events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} onRename={handleRename} />
+          <MyEvents events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} onRename={handleRename} onDelete={handleDelete} />
         </section>
         <RoleGuide />
       </main>

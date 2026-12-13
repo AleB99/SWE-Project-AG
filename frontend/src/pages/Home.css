@@ -129,6 +129,7 @@
 .home-events li:hover { background: #f1eee8; }
 .home-events .home-pencil { z-index: 1; flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; background: transparent; color: #665b52; border: 0; }
 .home-events .home-pencil:is(:hover, :focus-visible) { color: var(--carrot-hover); background: var(--carrot-tint); }
+.home-events .home-trash:is(:hover, :focus-visible) { color: #a32727; background: #fff0ed; }
 .home-events a { min-width: 0; color: inherit; text-decoration: none; font-size: clamp(18px, 2vw, 28px); }
 .home-events a::after { content: ""; position: absolute; inset: 0; }
 .home-events strong { overflow-wrap: anywhere; letter-spacing: -.035em; }
