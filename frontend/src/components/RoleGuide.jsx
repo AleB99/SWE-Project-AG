@@ -18,7 +18,7 @@ const guides = {
 
 export default function RoleGuide() {
   const section = useRef(null);
-  const [role, setRole] = useState("Participant");
+  const [role, setRole] = useState("Presenter");
   const [index, setIndex] = useState(0);
   const [revision, setRevision] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -53,7 +53,9 @@ export default function RoleGuide() {
         <div className="guide-roles" role="group" aria-label="Choose your guide">
           {Object.keys(guides).map((name) => (
             <button key={name} aria-pressed={name === role} onClick={() => {
+              if (name === role) return;
               setRole(name);
+              setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
               selectStep(0);
             }}>{name}</button>
           ))}
