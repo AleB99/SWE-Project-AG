@@ -190,22 +190,37 @@
   gap: clamp(32px, 6vw, 96px);
   margin-top: 32px;
 }
-.guide-steps { margin: 0; padding-left: 2.4em; list-style-type: decimal-leading-zero; }
-.guide-steps li { padding: 18px 0 18px 8px; border-top: 1px solid var(--line); }
-.guide-steps li::marker { color: var(--carrot-dark); font-weight: 700; }
-.guide-steps h3 { font-size: clamp(21px, 2vw, 30px); letter-spacing: -.035em; margin: 0 0 5px; }
-.guide-steps p { max-width: 52ch; margin: 0; }
-.guide-preview {
-  display: grid;
-  align-content: center;
-  background: var(--carrot-tint);
-  padding: clamp(18px, 4vw, 64px);
-  border-radius: 16px;
+.guide-steps { list-style: none; padding: 0; margin: 0; }
+.guide-steps li { border-top: 1px solid var(--line); position: relative; }
+.guide-steps button {
+  display: block; width: 100%; text-align: left; padding: 18px 0;
+  background: transparent; border: 0; font-size: clamp(20px, 2vw, 29px);
+  letter-spacing: -.035em; color: var(--ink);
 }
-.guide-card { background: var(--paper); border: 1px solid var(--carrot); border-radius: 12px; padding: clamp(18px, 3vw, 42px); }
-.guide-card h3 { font-size: 15px; color: var(--carrot-dark); }
-.guide-card blockquote { margin: 16px 0; font-size: clamp(22px, 2.4vw, 36px); font-weight: 650; letter-spacing: -.04em; line-height: 1.15; }
-.guide-card p { margin-bottom: 20px; }
+.guide-steps button[aria-expanded="true"] { color: var(--carrot-dark); }
+.guide-steps p { max-width: 52ch; padding-bottom: 20px; margin: 0; }
+.guide-track { height: 3px; background: var(--line); }
+.guide-track span {
+  display: block; height: 100%; background: var(--carrot); transform-origin: left;
+  animation: guide-progress 10s linear both;
+}
+@keyframes guide-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.guide-play { margin-top: 16px; }
+.guide-preview {
+  margin: 0; padding: clamp(16px, 3vw, 44px); border-radius: 20px; background: var(--carrot-tint);
+  align-self: start; text-align: center;
+}
+.guide-tablet {
+  padding: clamp(7px, 1vw, 14px); border-radius: 24px; background: #20201e;
+  box-shadow: 0 12px 20px #49250926;
+}
+.guide-screen {
+  aspect-ratio: 4 / 3; background: white; border-radius: 12px; overflow: hidden;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); text-align: left;
+}
+.guide-screen strong { padding: 2% 4%; color: var(--carrot-dark); border-bottom: 1px solid var(--line); }
+.guide-screen img { width: 100%; height: 100%; object-fit: contain; }
+.guide-preview figcaption { margin-top: 15px; font-weight: 650; }
 @media (max-width: 700px) {
   .guide-body { grid-template-columns: 1fr; gap: 16px; }
 }
