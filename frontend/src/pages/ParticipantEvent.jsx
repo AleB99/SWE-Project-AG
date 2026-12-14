@@ -1,6 +1,7 @@
 // Participant page for one event, reached by join code or QR code
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import "./ParticipantEvent.css";
+import { useParams } from "react-router-dom";
 import { api } from "../api";
 import { addJoinedEventId } from "../joinedEvents";
 import { useQuestions } from "../useQuestions";
@@ -9,7 +10,6 @@ import QuestionList from "../components/QuestionList";
 
 function ParticipantEvent() {
   const { code } = useParams();
-  const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
@@ -55,17 +55,10 @@ function ParticipantEvent() {
     }
   }
 
-  const leaveButton = (
-    <button className="btn-small" onClick={() => navigate("/")}>
-      Leave Event
-    </button>
-  );
-
   if (!event) {
     return (
-      <main>
+      <main className="participant-page">
         <p className="message">{message || "Joining event..."}</p>
-        {leaveButton}
       </main>
     );
   }
@@ -73,19 +66,12 @@ function ParticipantEvent() {
   const isClosed = Boolean(event.closed_at) || eventGone;
 
   return (
-    <main className="layout">
-      <div className="side">
-        <section className="box">
-          <h2>{event.title}</h2>
-          <p>
-            Role: <strong>participant</strong>
-          </p>
-          <p>
-            Join code: <strong>{event.join_code}</strong>
-          </p>
-          {leaveButton}
-        </section>
-
+    <main className="participant-page">
+      <div className="participant-heading">
+        <p>Participant <span className={isClosed ? "event-closed" : "event-open"}>{isClosed ? "Closed" : "Open"}</span></p>
+        <h1>{event.title}</h1>
+        <p>Join code <b>{event.join_code}</b></p>
+      </div>
         {isClosed && !eventGone && (
           <p className="message">
             This event is closed. You can still read the questions, but you can no longer
@@ -98,14 +84,18 @@ function ParticipantEvent() {
         ) : (
           message && <p className="message">{message}</p>
         )}
-        {!isClosed && <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />}
-      </div>
+      <div className="participant-content">
+        {!isClosed && <details className="participant-compose" open>
+          <summary>Ask a question</summary>
+          <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
+        </details>}
       <QuestionList
         questions={questions}
         role="participant"
         onRefresh={refresh}
         onVote={isClosed ? undefined : handleVote}
       />
+      </div>
     </main>
   );
 }
