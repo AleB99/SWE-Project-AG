@@ -52,18 +52,21 @@ function EventShare({ session, projection = false }) {
   }
 
   return (
-    <section className="box">
+    <section className="box share-panel">
       <h2>Invite Participants</h2>
-      <Link to={`/event/${session.id}/invite`}>Show large QR code</Link>
-      <div className="qr-container">
-        <p>
-          Join code: <strong>{session.join_code}</strong>
-        </p>
-        <QRCodeSVG value={joinUrl} size={150} />
-        <label htmlFor="share-url">Share link</label>
-        <input id="share-url" readOnly value={joinUrl} />
-        <button onClick={copyLink}>Copy link</button>
-        <span role="status">{message}</span>
+      <div className="share-grid">
+        <QRCodeSVG value={joinUrl} size={160} marginSize={4} title="Scan to join the event" />
+        <div className="share-fields">
+          <span>Join code</span>
+          <strong>{session.join_code}</strong>
+          <Link to={`/event/${session.id}/invite`}>Show large QR code →</Link>
+          <label htmlFor="share-url">Share link</label>
+          <div className="share-copy">
+            <input id="share-url" readOnly value={joinUrl} />
+            <button onClick={copyLink}>Copy link</button>
+          </div>
+          <span role="status">{message}</span>
+        </div>
       </div>
     </section>
   );

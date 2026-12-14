@@ -28,3 +28,24 @@
   font-size: clamp(14px, 1.15vw, 17px);
   font-weight: 650;
 }
+.presenter-page .questions-header h3 { font-size: 19px; }
+.presenter-page .questions-header > button, .presenter-page .filter-label { font-size: 15px; }
+.presenter-page .category-filter button { font-size: 13px; }
+.presenter-page .question-list .actions button { font-size: 14px; }
+.presenter-page .category-select { font-size: clamp(15px, 1.2vw, 18px); }
+.presenter-page .question-body { font-size: clamp(18px, 1.6vw, 23px); }
+.presenter-page details.box > summary { font-size: 17px; }
+.presenter-page .home-dialog .home-primary, .share-copy button { background: var(--carrot); color: var(--ink); }
+.presenter-page .home-dialog input { box-sizing: border-box; width: 100%; padding: 10px; }
+.share-panel { max-width: 760px; }
+.share-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 3vw, 40px); }
+.share-grid svg { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.share-fields { display: grid; gap: 5px; }
+.share-fields strong { font-size: 28px; letter-spacing: .12em; }
+.share-fields a { color: var(--carrot-dark); }
+.share-fields label { margin-top: 12px; }
+.share-copy { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-copy input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+@media (max-width: 600px) {
+  .share-grid { grid-template-columns: minmax(0, 1fr); }
+}
