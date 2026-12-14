@@ -1,3 +1,4 @@
+import "./PresenterEvent.css";
 import DeleteEventButton from "../components/DeleteEventButton";
 // Presenter page for one event: QR code, audience interest chart (US11), questions,
 // close/reopen, delete, removing (AI-flagged) questions and fixing categories (US14).
@@ -21,6 +22,7 @@ function PresenterEvent({ invitation = false }) {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [questions, refresh, { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
+  const [tab, setTab] = useState("Questions");
   const [editingTitle, setEditingTitle] = useState(null);
   const eventPoller = useRef(null);
   const visible = questions.filter((q) => !q.hidden);
@@ -149,26 +151,23 @@ function PresenterEvent({ invitation = false }) {
   }
 
   return (
-    <main className="layout">
-      <div className="side">
-        <section className="box">
-          <h2>{event.title}</h2>
-          <p>
-            Role: <strong>presenter</strong> | Status:{" "}
-            <strong>{isClosed ? "closed" : "open"}</strong>
-          </p>
-          <div className="actions">
-            {backButton}
-            <button onClick={() => setEditingTitle(event.title)}>Rename</button>
-            <button className="btn-small" onClick={handleToggleClosed}>
-              {isClosed ? "Reopen Event" : "Close Event"}
-            </button>
-            <DeleteEventButton className="btn-small btn-danger" event={event} onDelete={handleDelete}>
-              Delete Now
-            </DeleteEventButton>
-          </div>
-        </section>
-
+    <main className="presenter-page">
+      <div className="presenter-heading">
+        <div><div className="presenter-status">Presenter <span className={isClosed ? "event-closed" : "event-open"}>{isClosed ? "Closed" : "Open"}</span></div>
+          <h1>{event.title}</h1>
+        </div>
+        {!isClosed && !eventGone && <button className="presenter-qr" onClick={() => navigate(`/event/${id}/invite`)}>Show QR code</button>}
+      </div>
+      <div className="presenter-tabs" role="group" aria-label="Presenter tools">
+        {["Questions", "Insights", "Event settings"].map((name) =>
+          <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
+      </div>
+      <section hidden={tab !== "Event settings"} className="presenter-settings">
+        <div className="actions">
+          <button onClick={() => setEditingTitle(event.title)}>Rename</button>
+          <button onClick={handleToggleClosed}>{isClosed ? "Reopen Event" : "Close Event"}</button>
+          <DeleteEventButton className="btn-danger" event={event} onDelete={handleDelete}>Delete event</DeleteEventButton>
+        </div>
         {editingTitle !== null && <form className="box" onSubmit={rename}>
           <label htmlFor="event-title">Event title</label>
           <input id="event-title" value={editingTitle} maxLength={150} required
@@ -176,6 +175,8 @@ function PresenterEvent({ invitation = false }) {
           <button disabled={!editingTitle.trim()}>Save title</button>
           <button type="button" onClick={() => setEditingTitle(null)}>Cancel</button>
         </form>}
+        {!isClosed && !eventGone && <EventShare session={event} />}
+      </section>
         {isClosed && (
           <p className="message">
             This event is closed: participants can read questions but can no longer ask
@@ -188,13 +189,14 @@ function PresenterEvent({ invitation = false }) {
         ) : (
           message && <p className="message">{message}</p>
         )}
+      <div hidden={tab !== "Insights"}><div className="presenter-insights">
         {!eventGone && <InterestChart questions={visible} />}
         {!eventGone && <QuestionInsights key={event.id} eventId={event.id} questions={visible} />}
+      </div></div>
+      <div hidden={tab !== "Questions"}>
         {!isClosed && !eventGone && <details className="box"><summary>Ask your own question</summary>
           <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
         </details>}
-        {!isClosed && !eventGone && <EventShare session={event} />}
-      </div>
       <QuestionList
         questions={questions}
         role="presenter"
@@ -205,6 +207,7 @@ function PresenterEvent({ invitation = false }) {
         onSetCategory={handleSetCategory}
         showFilter
       />
+      </div>
     </main>
   );
 }
