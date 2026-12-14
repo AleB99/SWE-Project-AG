@@ -26,14 +26,18 @@
   border-radius: 12px;
   background: white;
 }
-.participant-compose summary, .participant-page .questions-header h3 { font-size: 19px; font-weight: 700; }
+.participant-compose summary { font-size: 19px; font-weight: 700; }
 .participant-compose .box { padding: 0; border: 0; margin: 14px 0 0; }
 .participant-compose .question-form label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .participant-compose textarea { padding: 10px; border: 1px solid #bcb5ac; border-radius: 8px; }
 .participant-page button { border-radius: 8px; }
+.participant-page .questions-header h3 { font-size: 21px; }
+.participant-page .questions-header > button { font-size: 15px; }
+.participant-page .category-filter button { font-size: 13px; }
+.participant-page .question-list .category { font-size: 13px; padding: 2px 7px; }
 .participant-page .question-list li { padding: 14px 0; flex-wrap: wrap; }
-.participant-page .question-body { font-size: clamp(17px, 1.6vw, 22px); min-width: min(185px, 100%); }
-.participant-page .question-list .actions button { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+.participant-page .question-body { font-size: clamp(18px, 1.7vw, 23px); min-width: min(185px, 100%); }
+.participant-page .question-list .actions button { min-height: 40px; padding: 6px 14px; font-size: 16px; }
 .participant-page .questions-panel .question-list { overflow: visible; }
 @media (max-width: 760px) {
   .participant-content { display: flex; flex-direction: column; align-items: stretch; }
