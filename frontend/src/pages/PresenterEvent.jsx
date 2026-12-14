@@ -1,3 +1,4 @@
+import RenameEventButton from "../components/RenameEventButton";
 import "./PresenterEvent.css";
 import DeleteEventButton from "../components/DeleteEventButton";
 // Presenter page for one event: QR code, audience interest chart (US11), questions,
@@ -23,7 +24,6 @@ function PresenterEvent({ invitation = false }) {
   const [message, setMessage] = useState("");
   const [questions, refresh, { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
   const [tab, setTab] = useState("Questions");
-  const [editingTitle, setEditingTitle] = useState(null);
   const eventPoller = useRef(null);
   const visible = questions.filter((q) => !q.hidden);
 
@@ -61,14 +61,8 @@ function PresenterEvent({ invitation = false }) {
     }
   }
 
-  async function rename(e) {
-    e.preventDefault();
-    try {
-      setEvent(await eventPoller.current.runAction(() => api.rename(event.id, editingTitle.trim())));
-      setEditingTitle(null);
-    } catch (error) {
-      failure(error, "Could not rename event.");
-    }
+  async function rename(id, title) {
+    setEvent(await eventPoller.current.runAction(() => api.rename(id, title)));
   }
 
   async function handleHide(q) {
@@ -164,17 +158,10 @@ function PresenterEvent({ invitation = false }) {
       </div>
       <section hidden={tab !== "Event settings"} className="presenter-settings">
         <div className="actions">
-          <button onClick={() => setEditingTitle(event.title)}>Rename</button>
+          <RenameEventButton event={event} onRename={rename}>Rename</RenameEventButton>
           <button onClick={handleToggleClosed}>{isClosed ? "Reopen Event" : "Close Event"}</button>
           <DeleteEventButton className="btn-danger" event={event} onDelete={handleDelete}>Delete event</DeleteEventButton>
         </div>
-        {editingTitle !== null && <form className="box" onSubmit={rename}>
-          <label htmlFor="event-title">Event title</label>
-          <input id="event-title" value={editingTitle} maxLength={150} required
-            onChange={(e) => setEditingTitle(e.target.value)} />
-          <button disabled={!editingTitle.trim()}>Save title</button>
-          <button type="button" onClick={() => setEditingTitle(null)}>Cancel</button>
-        </form>}
         {!isClosed && !eventGone && <EventShare session={event} />}
       </section>
         {isClosed && (
