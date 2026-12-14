@@ -62,19 +62,21 @@ function QuestionList({
       </div>
 
       <div className="category-filter" role="group" aria-label="Question status">
+        {isPresenter && <span className="filter-label">Status</span>}
         {(isPresenter ? ["All", "Open", "Answered", "Hidden"] : ["All", "Open", "Answered"]).map((name) =>
           <button key={name} aria-pressed={status === name} className={status === name ? "selected" : ""}
-            onClick={() => setStatus(name)}>{name}</button>
+            onClick={() => setStatus(name)}>{isPresenter && name === "All" ? "All visible" : name}</button>
         )}
       </div>
       {showFilter && (usedCategories.length > 0 || counts[FLAGGED] > 0) && (
         <div className="category-filter" role="group" aria-label="Category or flag">
+          {isPresenter && <span className="filter-label">Category &amp; flags</span>}
           <button
             aria-pressed={activeFilter === null}
             className={activeFilter === null ? "selected" : ""}
             onClick={() => setFilter(null)}
           >
-            All
+            {isPresenter ? "All categories" : "All"}
           </button>
           {usedCategories.map((c) => (
             <button
@@ -136,7 +138,7 @@ function QuestionList({
                       }
                       aria-label="Category"
                     >
-                      {!q.category && <option value="">Sorting…</option>}
+                      {!q.category && <option value="">Classifying…</option>}
                       {CATEGORIES.map((c) => (
                         <option key={c} value={c}>
                           {c}

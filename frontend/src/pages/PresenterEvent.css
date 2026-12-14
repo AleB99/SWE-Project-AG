@@ -5,8 +5,8 @@
 .presenter-status { font-size: 15px; color: #65584e; }
 .presenter-page button { border-radius: 8px; }
 .presenter-page .presenter-qr { background: var(--carrot); color: var(--ink); padding: 12px 20px; font-weight: 700; border: 0; }
-.presenter-tabs { gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
-.presenter-tabs button { padding: 10px clamp(8px, 2vw, 22px); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 650; }
+.presenter-tabs { flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.presenter-tabs button { font-size: clamp(16px, 1.4vw, 21px); padding: 10px clamp(8px, 2vw, 22px); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 650; }
 .presenter-tabs button[aria-pressed=true] { border-color: var(--carrot); color: var(--carrot-dark); }
 .presenter-page .box { padding: clamp(16px, 2vw, 30px); border-color: #e4dfd6; border-radius: 12px; }
 .presenter-page .question-list li { padding: 16px 0; flex-wrap: wrap; }
@@ -17,3 +17,14 @@
 .presenter-insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
 .presenter-settings > .actions { margin: 0 0 18px; }
 .presenter-settings form { flex-wrap: wrap; }
+
+.presenter-page .category-filter { align-items: center; }
+.presenter-page .filter-label { min-width: 8em; color: #63574f; font-size: 14px; font-weight: 650; }
+.presenter-page .category-select {
+  padding: 5px 8px;
+  margin: 2px 10px 4px 0;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 650;
+}
