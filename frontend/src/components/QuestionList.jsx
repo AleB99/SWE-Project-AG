@@ -12,7 +12,6 @@ function QuestionList({
   onToggleAnswered,
   onRemove,
   onHide,
-  onRefresh,
   onSetCategory,
   showFilter,
 }) {
@@ -44,7 +43,6 @@ function QuestionList({
     <section className="box questions-panel">
       <div className="questions-header">
         <h3>Questions ({questions.length})</h3>
-        <button onClick={onRefresh}>Refresh</button>
         {questions.length > 1 && (
           <div className="category-filter sort-choice" role="group" aria-label="Sort questions">
             {SORT_OPTIONS.map((option) => (
@@ -69,8 +67,8 @@ function QuestionList({
         )}
       </div>
       {showFilter && (usedCategories.length > 0 || counts[FLAGGED] > 0) && (
-        <div className="category-filter" role="group" aria-label="Category or flag">
-          {isPresenter && <span className="filter-label">Category &amp; flags</span>}
+        <div className="category-filter" role="group" aria-label="Categories">
+          {isPresenter && <span className="filter-label">Categories</span>}
           <button
             aria-pressed={activeFilter === null}
             className={activeFilter === null ? "selected" : ""}

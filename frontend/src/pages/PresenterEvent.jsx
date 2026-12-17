@@ -5,7 +5,7 @@ import DeleteEventButton from "../components/DeleteEventButton";
 // close/reopen, delete, removing (AI-flagged) questions and fixing categories (US14).
 // Only the browser that created the event has its presenter key and can manage it (US16).
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { formatDate } from "../formatDate";
 import { removeMyEventId } from "../myEvents";
@@ -20,10 +20,11 @@ import QuestionList from "../components/QuestionList";
 function PresenterEvent({ invitation = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [questions, refresh, { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
-  const [tab, setTab] = useState("Questions");
+  const [questions, , { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
+  const [tab, setTab] = useState(() => ["Questions", "Insights", "Event settings"].includes(location.state?.presenterTab) ? location.state.presenterTab : "Questions");
   const eventPoller = useRef(null);
   const visible = questions.filter((q) => !q.hidden);
 
@@ -140,7 +141,9 @@ function PresenterEvent({ invitation = false }) {
     return <main className="invite-page">
       <h1>{event.title}</h1>
       {isClosed ? <p>This event is closed.</p> : <EventShare session={event} projection />}
-      <button onClick={() => navigate(`/event/${id}`)}>Open presenter view →</button>
+      <button onClick={() => navigate(`/event/${id}`, {
+        state: { presenterTab: location.state?.presenterTab || "Questions" },
+      })}>{location.state?.presenterTab ? "← Back" : "Open presenter view →"}</button>
     </main>;
   }
 
@@ -150,7 +153,7 @@ function PresenterEvent({ invitation = false }) {
         <div><div className="presenter-status">Presenter <span className={isClosed ? "event-closed" : "event-open"}>{isClosed ? "Closed" : "Open"}</span></div>
           <h1>{event.title}</h1>
         </div>
-        {!isClosed && !eventGone && <button className="presenter-qr" onClick={() => navigate(`/event/${id}/invite`)}>Show QR code</button>}
+        {!isClosed && !eventGone && <button className="presenter-qr" onClick={() => navigate(`/event/${id}/invite`, { state: { presenterTab: tab } })}>Show QR code</button>}
       </div>
       <div className="presenter-tabs" role="group" aria-label="Presenter tools">
         {["Questions", "Insights", "Event settings"].map((name) =>
@@ -162,7 +165,7 @@ function PresenterEvent({ invitation = false }) {
           <button onClick={handleToggleClosed}>{isClosed ? "Reopen Event" : "Close Event"}</button>
           <DeleteEventButton className="btn-danger" event={event} onDelete={handleDelete}>Delete event</DeleteEventButton>
         </div>
-        {!isClosed && !eventGone && <EventShare session={event} />}
+        {!isClosed && !eventGone && <EventShare session={event} presenterTab={tab} />}
       </section>
         {isClosed && (
           <p className="message">
@@ -189,7 +192,6 @@ function PresenterEvent({ invitation = false }) {
         role="presenter"
         onToggleAnswered={handleToggleAnswered}
         onHide={handleHide}
-        onRefresh={refresh}
         onRemove={handleRemove}
         onSetCategory={handleSetCategory}
         showFilter

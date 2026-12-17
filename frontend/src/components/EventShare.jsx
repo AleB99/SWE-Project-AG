@@ -28,7 +28,7 @@ function useShareOrigin() {
   return origin;
 }
 
-function EventShare({ session, projection = false }) {
+function EventShare({ session, projection = false, presenterTab }) {
   const [message, setMessage] = useState("");
   const joinUrl = `${useShareOrigin()}/join/${session.join_code}`;
 
@@ -59,7 +59,7 @@ function EventShare({ session, projection = false }) {
         <div className="share-fields">
           <span>Join code</span>
           <strong>{session.join_code}</strong>
-          <Link to={`/event/${session.id}/invite`}>Show large QR code →</Link>
+          <Link to={`/event/${session.id}/invite`} state={{ presenterTab }}>Show large QR code →</Link>
           <label htmlFor="share-url">Share link</label>
           <div className="share-copy">
             <input id="share-url" readOnly value={joinUrl} />

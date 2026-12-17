@@ -13,7 +13,7 @@ function ParticipantEvent() {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
-  const [questions, refresh, { runAction, eventGone }] = useQuestions(event?.id);
+  const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
   const eventId = event?.id;
 
   useEffect(() => {
@@ -92,7 +92,6 @@ function ParticipantEvent() {
       <QuestionList
         questions={questions}
         role="participant"
-        onRefresh={refresh}
         onVote={isClosed ? undefined : handleVote}
       />
       </div>
