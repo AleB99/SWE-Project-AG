@@ -27,6 +27,9 @@ function PresenterEvent({ invitation = false }) {
   const [tab, setTab] = useState(() => ["Questions", "Insights", "Event settings"].includes(location.state?.presenterTab) ? location.state.presenterTab : "Questions");
   const eventPoller = useRef(null);
   const removeDialog = useRef(null);
+  const closeDialog = useRef(null);
+  const [closing, setClosing] = useState(false);
+  const [closeError, setCloseError] = useState("");
   const [questionToRemove, setQuestionToRemove] = useState(null);
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState("");
@@ -102,11 +105,18 @@ function PresenterEvent({ invitation = false }) {
   }
 
   async function handleToggleClosed() {
+    if (closing) return;
+    setClosing(true);
+    setCloseError("");
     try {
       setEvent(await eventPoller.current.runAction(() => api.setClosed(event.id, !event.closed_at)));
+      closeDialog.current?.close();
       setMessage("");
     } catch (error) {
-      failure(error, "Could not update event.");
+      if (event.closed_at) failure(error, "Could not reopen event.");
+      else setCloseError(error?.status === 403 ? "Only the presenter can close this event." : "Could not close the event. Please try again.");
+    } finally {
+      setClosing(false);
     }
   }
 
@@ -178,7 +188,20 @@ function PresenterEvent({ invitation = false }) {
       <section hidden={tab !== "Event settings"} className="presenter-settings">
         <div className="actions">
           <RenameEventButton event={event} onRename={rename}>Rename</RenameEventButton>
-          <button onClick={handleToggleClosed}>{isClosed ? "Reopen Event" : "Close Event"}</button>
+          <button disabled={closing} onClick={() => {
+            if (isClosed) handleToggleClosed();
+            else { setCloseError(""); closeDialog.current.showModal(); }
+          }}>{isClosed ? "Reopen Event" : "Close Event"}</button>
+          <dialog ref={closeDialog} className="home-dialog delete-dialog" aria-labelledby="close-event-title"
+            aria-describedby="close-event-detail" onCancel={(e) => { if (closing) e.preventDefault(); }}>
+            <h2 id="close-event-title">Close event?</h2>
+            <p id="close-event-detail">Participants can still read questions, but cannot ask or vote while <b>{event.title}</b> is closed. You can reopen it later.</p>
+            {closeError && <p role="alert">{closeError}</p>}
+            <div className="dialog-actions">
+              <button type="button" disabled={closing} onClick={() => closeDialog.current.close()}>Cancel</button>
+              <button type="button" className="confirm-close" disabled={closing} onClick={handleToggleClosed}>Close event</button>
+            </div>
+          </dialog>
           <DeleteEventButton className="btn-danger" event={event} onDelete={handleDelete}>Delete event</DeleteEventButton>
         </div>
         {!isClosed && !eventGone && <EventShare session={event} presenterTab={tab} />}

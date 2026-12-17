@@ -83,3 +83,5 @@
   font-size: 18px;
   padding: 6px 12px;
 }
+
+.presenter-page .confirm-close { background: var(--carrot); border-color: var(--carrot); color: var(--ink); }

@@ -71,3 +71,10 @@
   padding: 8px 15px;
   border-radius: 12px;
 }
+
+.participant-page .participant-heading p { font-size: 21px; }
+.participant-page .message { font-size: 18px; line-height: 1.5; }
+.participant-page .questions-panel .category-filter button {
+  font-size: 20px;
+  padding: 8px 15px;
+}
