@@ -18,7 +18,7 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 
 ```text
 browser ─▶ gateway (nginx, port 8080, the only public container)
-             ├─ /api/sessions/{id}/questions…     ─▶ question ──▶ categorizer ──▶ ollama
+             ├─ /api/sessions/{id}/questions…     ─▶ question ──▶ ai-service ──▶ ollama
              ├─ /api/… (events, join codes)       ─▶ event
              └─ everything else (the website)     ─▶ frontend (nginx, static files)
 
@@ -34,9 +34,9 @@ Each service is its own container with its **own SQLite database** and talks to 
 | `gateway` | – | nginx, the API gateway for browsers: routes each path to its service, blocks internal-only endpoints |
 | `frontend` | – | nginx serving the built React website (a second nginx, only for files) |
 | `event` | `events.db` | create, find by join code, close/reopen, delete events; deletes closed events after 7 days |
-| `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the categorizer |
-| `categorizer` | – | AI category + inappropriate flag for a question text |
-| `ollama` | `ollama-models` volume | runs the `qwen3:4b` model for the categorizer |
+| `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the ai-service |
+| `ai-service` | – | AI category + inappropriate flag for a question text |
+| `ollama` | `ollama-models` volume | runs the `qwen3:4b` model for the ai-service |
 | `ollama-pull` | – | one-time helper: downloads the model if missing, then exits (`Exited (0)` is normal) |
 
 ## Project structure
@@ -62,7 +62,7 @@ SWE-Project-AG/
 │       ├── sortQuestions.js    # Top / Newest order of the question list
 │       ├── myEvents.js         # events created in this browser
 │       ├── joinedEvents.js     # events joined in this browser
-│       └── categories.js       # category names, same as the categorizer
+│       └── categories.js       # category names, same as the ai-service
 ├── backend/                    # all backend services, one container each
 │   ├── event-service/          # FastAPI + events.db
 │   │   └── app/
@@ -74,8 +74,8 @@ SWE-Project-AG/
 │   │       ├── main.py         # endpoints, AI catch-up, orphan cleanup
 │   │       ├── database.py     # questions + votes tables
 │   │       ├── events.py       # client for the event service
-│   │       └── categorizer.py  # client for the categorizer
-│   └── categorizer/            # AI microservice, no database
+│   │       └── ai_client.py    # client for the ai-service
+│   └── ai-service/            # AI microservice, no database
 │       ├── app/
 │       │   ├── main.py         # POST /categorize
 │       │   └── categorizer.py  # prompt, categories, flag rules, Ollama call
@@ -138,25 +138,25 @@ Every service is its own image and starts on its own, on any host. If a service 
 | `liveqa-gateway` | 80 | `FRONTEND_URL`, `EVENT_URL`, `QUESTION_URL` | frontend, event, question | starts anyway; that path answers 502/504 |
 | `liveqa-frontend` | 80 | `LIVEQA_PUBLIC_HOST` | – | – |
 | `liveqa-event` | 8000 | `QUESTION_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | question | works; leftover questions are cleaned up later |
-| `liveqa-question` | 8000 | `EVENT_SERVICE_URL`, `CATEGORIZER_URL`, `LIVEQA_DB_PATH`; volume on `/data` | event, categorizer | 503 without event; no category without categorizer (filled in later) |
-| `liveqa-categorizer` | 8000 | `OLLAMA_URL`, `OLLAMA_MODEL` | Ollama | `/categorize` answers 503 |
+| `liveqa-question` | 8000 | `EVENT_SERVICE_URL`, `AI_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | event, ai-service | 503 without event; no category without ai-service (filled in later) |
+| `liveqa-ai-service` | 8000 | `OLLAMA_URL`, `OLLAMA_MODEL` | Ollama | `/categorize` answers 503 |
 | `ollama/ollama:0.40.16` | 11434 | volume on `/root/.ollama` | – | – |
 
 All except Ollama have `GET /health`. Build the images (or `podman-compose build`), then run them, for example each on a different server:
 
 ```bash
 for s in event question; do podman build -t liveqa-$s backend/$s-service; done
-podman build -t liveqa-categorizer backend/categorizer
+podman build -t liveqa-ai-service backend/ai-service
 podman build -t liveqa-frontend frontend
 podman build -t liveqa-gateway gateway
 
 podman run -d --name ollama -p 11434:11434 -v ollama-models:/root/.ollama docker.io/ollama/ollama:0.40.16
 podman exec ollama ollama pull qwen3:4b        # once, ~2.5 GB
-podman run -d -p 8001:8000 -e OLLAMA_URL=http://<ollama-host>:11434 liveqa-categorizer
+podman run -d -p 8001:8000 -e OLLAMA_URL=http://<ollama-host>:11434 liveqa-ai-service
 podman run -d -p 8000:8000 -v event-data:/data \
   -e QUESTION_SERVICE_URL=http://<question-host>:8002 liveqa-event
 podman run -d -p 8002:8000 -v question-data:/data \
-  -e EVENT_SERVICE_URL=http://<event-host>:8000 -e CATEGORIZER_URL=http://<categorizer-host>:8001 liveqa-question
+  -e EVENT_SERVICE_URL=http://<event-host>:8000 -e AI_SERVICE_URL=http://<ai-service-host>:8001 liveqa-question
 podman run -d -p 8081:80 -e LIVEQA_PUBLIC_HOST=<public-host> liveqa-frontend
 podman run -d -p 8080:80 -e FRONTEND_URL=http://<frontend-host>:8081 -e EVENT_URL=http://<event-host>:8000 \
   -e QUESTION_URL=http://<question-host>:8002 liveqa-gateway
@@ -173,7 +173,7 @@ python3 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt  
 
 cd backend/event-service    && ../../.venv/bin/uvicorn app.main:app --reload --port 8000
 cd backend/question-service && ../../.venv/bin/uvicorn app.main:app --reload --port 8002
-cd backend/categorizer      && ../../.venv/bin/uvicorn app.main:app --reload --port 8001   # optional: AI categories
+cd backend/ai-service      && ../../.venv/bin/uvicorn app.main:app --reload --port 8001   # optional: AI categories
 cd frontend && npm install && npm run dev                                         # http://localhost:5173
 ```
 
@@ -184,8 +184,8 @@ API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev d
 | `LIVEQA_DB_PATH` | event, question | `<service>/events.db` · `questions.db` |
 | `EVENT_SERVICE_URL` | question | `http://localhost:8000` |
 | `QUESTION_SERVICE_URL` | event | `http://localhost:8002` |
-| `CATEGORIZER_URL` | question | `http://localhost:8001` |
-| `OLLAMA_URL` / `OLLAMA_MODEL` | categorizer | `http://localhost:11434` / `qwen3:4b` |
+| `AI_SERVICE_URL` | question | `http://localhost:8001` |
+| `OLLAMA_URL` / `OLLAMA_MODEL` | ai-service | `http://localhost:11434` / `qwen3:4b` |
 | `LIVEQA_PUBLIC_HOST` | frontend | auto-detected (dev), needed in Docker |
 
 ## Tests
@@ -193,7 +193,7 @@ API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev d
 Each line from the project root. Every service fakes the others, so no other service or Ollama is needed:
 
 ```bash
-for s in event-service question-service categorizer; do (cd backend/$s && ../../.venv/bin/pytest -q); done
+for s in event-service question-service ai-service; do (cd backend/$s && ../../.venv/bin/pytest -q); done
 .venv/bin/ruff check backend                     # Python lint (rules in backend/ruff.toml; --fix repairs most)
 cd frontend && npm test && npm run lint && npm run build
 ```
@@ -205,10 +205,10 @@ Try one service by hand: start it alone (see Development) and open its `/docs` p
 Try the real model:
 
 ```bash
-cd backend/categorizer
+cd backend/ai-service
 python3 scripts/ask.py "When is the exam?"    # category + flag for any question
 python3 scripts/evaluate.py                   # accuracy on 348 labeled questions (takes a while),
-                                              # each run is added to backend/categorizer/eval-log.md
+                                              # each run is added to backend/ai-service/eval-log.md
 ```
 
 ## API

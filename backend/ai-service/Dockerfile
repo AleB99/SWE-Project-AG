@@ -1,4 +1,4 @@
-# Categorizer service: sorts questions into categories (no database)
+# AI service: sorts questions into categories (no database)
 FROM docker.io/library/python:3.14-slim
 
 WORKDIR /app

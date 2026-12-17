@@ -5,7 +5,7 @@ from app import categorizer
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="LiveQA Categorizer")
+app = FastAPI(title="LiveQA AI Service")
 
 
 class CategorizeRequest(BaseModel):

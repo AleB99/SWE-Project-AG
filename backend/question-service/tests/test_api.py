@@ -333,7 +333,7 @@ def test_grouping_uses_only_visible_event_questions(fake_events, monkeypatch):
         assert {q["id"] for q in questions} == {one, two}
         return [{"title": "Related", "question_ids": [one, two]}]
 
-    monkeypatch.setattr("app.main.categorizer.group", group)
+    monkeypatch.setattr("app.main.ai_client.group", group)
     assert presenter.post(base + "/groups").json()["groups"][0]["question_ids"] == [one, two]
 
     def hide_during_grouping(questions):
@@ -341,10 +341,10 @@ def test_grouping_uses_only_visible_event_questions(fake_events, monkeypatch):
         store.set_hidden(event, one, True)
         return result
 
-    monkeypatch.setattr("app.main.categorizer.group", hide_during_grouping)
+    monkeypatch.setattr("app.main.ai_client.group", hide_during_grouping)
     assert presenter.post(base + "/groups").json() == {"groups": []}
     store.set_hidden(event, one, False)
-    monkeypatch.setattr("app.main.categorizer.group", lambda questions: None)
+    monkeypatch.setattr("app.main.ai_client.group", lambda questions: None)
     assert presenter.post(base + "/groups").status_code == 503
 
 

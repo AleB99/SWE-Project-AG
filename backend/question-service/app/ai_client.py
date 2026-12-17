@@ -1,6 +1,6 @@
-"""HTTP client for the categorizer service (US13, US10).
+"""HTTP client for the ai_client service (US13, US10).
 
-Set CATEGORIZER_URL to use a different server.
+Set AI_SERVICE_URL to use a different server.
 """
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import json
 import os
 import urllib.request
 
-CATEGORIZER_URL = os.environ.get("CATEGORIZER_URL", "http://localhost:8001")
+AI_SERVICE_URL = os.environ.get("AI_SERVICE_URL", "http://localhost:8001")
 # Longer than the service's own 60s model timeout, so the service answers first
 TIMEOUT_SECONDS = 65
 
@@ -17,7 +17,7 @@ def categorize(text: str) -> dict | None:
     """Return {"category": ..., "inappropriate": True/False},
     or None if the service is unavailable or answers badly."""
     request = urllib.request.Request(
-        f"{CATEGORIZER_URL}/categorize",
+        f"{AI_SERVICE_URL}/categorize",
         data=json.dumps({"text": text}).encode(),
         headers={"Content-Type": "application/json"},
     )
@@ -36,7 +36,7 @@ def categorize(text: str) -> dict | None:
 
 def group(questions: list[dict]) -> list[dict] | None:
     request = urllib.request.Request(
-        f"{CATEGORIZER_URL}/groups",
+        f"{AI_SERVICE_URL}/groups",
         data=json.dumps({"questions": questions}).encode(),
         headers={"Content-Type": "application/json"},
     )

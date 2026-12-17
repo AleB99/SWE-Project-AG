@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-# The AI categories; the same names as backend/categorizer/app/categorizer.py
+# The AI categories; the same names as backend/ai-service/app/ai_client.py
 Category = Literal["Theory", "Exercises", "Exam", "Organization", "Feedback", "Other"]
 
 

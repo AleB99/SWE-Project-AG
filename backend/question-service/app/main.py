@@ -1,5 +1,5 @@
 """Question service: asking, listing, voting, answering and removing questions.
-Owns the `questions` and `votes` tables; asks the categorizer for AI categories
+Owns the `questions` and `votes` tables; asks the ai_client for AI categories
 and the event service whether an event exists and is open."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import secrets
 import threading
 from contextlib import asynccontextmanager, suppress
 
-from app import categorizer, events
+from app import ai_client, events
 from app.database import store
 from app.models import Category, PublicQuestion, Question
 from fastapi import BackgroundTasks, Body, FastAPI, HTTPException, Query, Request, Response
@@ -25,7 +25,7 @@ stopping = threading.Event()
 
 def categorize_question(question_id: int, text: str) -> None:
     """Ask the AI for a category and flag and save them. Leaves them empty if the AI is unavailable."""
-    result = categorizer.categorize(text)
+    result = ai_client.categorize(text)
     if result:
         store.set_category(question_id, result["category"], result["inappropriate"])
 
@@ -36,7 +36,7 @@ def categorize_missing() -> int:
     for question in store.uncategorized_questions():
         if stopping.is_set():
             break
-        result = categorizer.categorize(question.text)
+        result = ai_client.categorize(question.text)
         if result is None:
             break  # AI still unavailable: try again next round
         done += store.set_category(question.id, result["category"], result["inappropriate"])
@@ -214,7 +214,7 @@ def group_questions(session_id: int, request: Request):
     visible = store.get_questions(session_id)
     if len(visible) < 2:
         return {"groups": []}
-    groups = categorizer.group([{"id": q.id, "text": q.text} for q in visible])
+    groups = ai_client.group([{"id": q.id, "text": q.text} for q in visible])
     if groups is None:
         raise HTTPException(status_code=503, detail="Question grouping unavailable")
     current = {q.id for q in store.get_questions(session_id)}

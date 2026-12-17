@@ -56,20 +56,20 @@ services:
       timeout: 5s
     restart: unless-stopped
 
-  # Questions and votes; asks event (open?) and categorizer (AI category)
+  # Questions and votes; asks event (open?) and ai-service (AI category)
   question:
     build: ./backend/question-service
     image: liveqa-question
     environment:
       LIVEQA_DB_PATH: /data/questions.db
       EVENT_SERVICE_URL: http://event:8000
-      CATEGORIZER_URL: http://categorizer:8000
+      AI_SERVICE_URL: http://ai-service:8000
     volumes:
       - question-data:/data
     # Starts without waiting for the model download: questions asked meanwhile
     # get their category within a minute once the model is ready
     depends_on:
-      - categorizer
+      - ai-service
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
       interval: 30s
@@ -77,9 +77,9 @@ services:
     restart: unless-stopped
 
   # Sorts questions into categories over HTTP/JSON (only reachable inside this network)
-  categorizer:
-    build: ./backend/categorizer
-    image: liveqa-categorizer
+  ai-service:
+    build: ./backend/ai-service
+    image: liveqa-ai-service
     environment:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
@@ -91,7 +91,7 @@ services:
       timeout: 5s
     restart: unless-stopped
 
-  # The local AI model server (only used by the categorizer).
+  # The local AI model server (only used by the ai-service).
   # Pinned to a tested release, so every install runs the same Ollama;
   # change both image lines together to upgrade.
   ollama:

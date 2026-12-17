@@ -32,7 +32,7 @@ npm run build    # production build into dist/
 | `src/sortQuestions.js` | Top / Newest order of the list |
 | `src/participant.js` | Anonymous browser ID (one vote per question) |
 | `src/myEvents.js`, `src/joinedEvents.js` | Events created / joined in this browser (localStorage) |
-| `src/categories.js` | Category names, the same as the categorizer |
+| `src/categories.js` | Category names, the same as the ai-service |
 | `src/formatDate.js` | Date format for "deleted on …" |
 
 ## Tests

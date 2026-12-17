@@ -16,13 +16,13 @@ import pytest  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def fake_ai(monkeypatch, request):
-    """Replace the AI with a fake so tests never call the categorizer.
+    """Replace the AI with a fake so tests never call the ai_client.
     Tests set fake_ai.answer to choose the category (None = AI unavailable)
     and fake_ai.inappropriate to flag the question.
-    test_categorizer.py tests the real client, so it is left alone there."""
-    from app import categorizer
+    test_ai_client.py tests the real client, so it is left alone there."""
+    from app import ai_client
 
-    if request.module.__name__.endswith("test_categorizer"):
+    if request.module.__name__.endswith("test_ai_client"):
         return None
 
     class FakeAI:
@@ -39,7 +39,7 @@ def fake_ai(monkeypatch, request):
             return {"category": self.answer, "inappropriate": self.inappropriate}
 
     fake = FakeAI()
-    monkeypatch.setattr(categorizer, "categorize", fake.categorize)
+    monkeypatch.setattr(ai_client, "categorize", fake.categorize)
     return fake
 
 

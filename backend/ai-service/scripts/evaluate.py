@@ -1,7 +1,7 @@
 """Measure the categorizer's accuracy on the labeled questions in data/questions.csv.
 They are all appropriate, so every flag counts as a false alarm.
 
-Usage (from backend/categorizer/):  python scripts/evaluate.py
+Usage (from backend/ai-service/):  python scripts/evaluate.py
 
 Every finished run adds one line with the date, time and results to eval-log.md.
 """

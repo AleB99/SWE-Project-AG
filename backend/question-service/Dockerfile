@@ -5,12 +5,12 @@ WORKDIR /app
 # Settings, all overridable with -e when the container is started:
 #   LIVEQA_DB_PATH     SQLite file (mount a volume on /data to keep it)
 #   EVENT_SERVICE_URL  checks that an event exists and is open
-#   CATEGORIZER_URL    AI categories; without it questions just get none
+#   AI_SERVICE_URL    AI categories; without it questions just get none
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     LIVEQA_DB_PATH=/data/questions.db \
     EVENT_SERVICE_URL=http://event:8000 \
-    CATEGORIZER_URL=http://categorizer:8000
+    AI_SERVICE_URL=http://ai-service:8000
 VOLUME /data
 
 COPY requirements.txt .
