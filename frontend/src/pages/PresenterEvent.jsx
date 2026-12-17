@@ -26,6 +26,10 @@ function PresenterEvent({ invitation = false }) {
   const [questions, , { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
   const [tab, setTab] = useState(() => ["Questions", "Insights", "Event settings"].includes(location.state?.presenterTab) ? location.state.presenterTab : "Questions");
   const eventPoller = useRef(null);
+  const removeDialog = useRef(null);
+  const [questionToRemove, setQuestionToRemove] = useState(null);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState("");
   const visible = questions.filter((q) => !q.hidden);
 
   // 403 means this browser doesn't have the event's presenter cookie
@@ -74,14 +78,26 @@ function PresenterEvent({ invitation = false }) {
     }
   }
 
-  async function handleRemove(question) {
-    const ok = window.confirm(`Remove the question "${question.text}"? This cannot be undone.`);
-    if (!ok) return;
+  function handleRemove(question) {
+    setRemoveError("");
+    setQuestionToRemove(question);
+    removeDialog.current.showModal();
+  }
+
+  async function confirmRemove() {
+    if (removing || !questionToRemove) return;
+    setRemoving(true);
     try {
-      await runAction(() => api.deleteQuestion(event.id, question.id));
+      await runAction(() => api.deleteQuestion(event.id, questionToRemove.id));
+      removeDialog.current.close();
+      setQuestionToRemove(null);
       setMessage("");
     } catch (error) {
-      failure(error, "Could not remove question.");
+      setRemoveError(error?.status === 403
+        ? "Only the presenter can remove this question."
+        : "Could not remove the question. Please try again.");
+    } finally {
+      setRemoving(false);
     }
   }
 
@@ -187,6 +203,16 @@ function PresenterEvent({ invitation = false }) {
         {!isClosed && !eventGone && <details className="box"><summary>Ask your own question</summary>
           <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
         </details>}
+      <dialog ref={removeDialog} className="home-dialog delete-dialog" aria-labelledby="remove-question-title"
+        aria-describedby="remove-question-detail" onCancel={(e) => { if (removing) e.preventDefault(); }}>
+        <h2 id="remove-question-title">Remove question?</h2>
+        <p id="remove-question-detail">This permanently removes <b>{questionToRemove?.text}</b>.</p>
+        {removeError && <p role="alert">{removeError}</p>}
+        <div className="dialog-actions">
+          <button type="button" disabled={removing} onClick={() => removeDialog.current.close()}>Cancel</button>
+          <button type="button" className="confirm-delete" disabled={removing} onClick={confirmRemove}>Remove question</button>
+        </div>
+      </dialog>
       <QuestionList
         questions={questions}
         role="presenter"

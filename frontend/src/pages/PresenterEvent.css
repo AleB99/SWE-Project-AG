@@ -78,3 +78,8 @@
 .presenter-page .share-grid { font-size: 18px; }
 .presenter-page .share-fields strong { font-size: 34px; }
 .presenter-page .share-copy :is(input, button) { font-size: 17px; }
+
+.presenter-page .category-filter button.filter-flagged {
+  font-size: 18px;
+  padding: 6px 12px;
+}
