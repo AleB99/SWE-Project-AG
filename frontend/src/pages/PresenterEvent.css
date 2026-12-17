@@ -53,3 +53,19 @@
 @media (max-width: 600px) {
   .share-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keep controls and moderation labels readable when presenting. */
+.presenter-page { font-size: 17px; }
+.presenter-page button,
+.presenter-page .questions-header > button,
+.presenter-page .filter-label,
+.presenter-page .category-filter button,
+.presenter-page .question-list .actions button { font-size: 16px; }
+.presenter-page .category-filter button,
+.presenter-page .question-list .actions button { padding: 6px 12px; }
+.presenter-page .question-list .flag {
+  font-size: clamp(15px, 1.2vw, 18px);
+  padding: 5px 8px;
+  border-radius: 9px;
+}
+.presenter-settings .btn-small { font-size: 16px; }

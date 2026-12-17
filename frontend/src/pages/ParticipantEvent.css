@@ -46,3 +46,11 @@
 .similar-question p { margin: 6px 0; }
 .similar-question small { display: block; margin-bottom: 8px; }
 .participant-compose .similar-question button:not(:disabled) { background: white; border: 1px solid var(--carrot-dark); }
+
+.participant-page { font-size: 17px; }
+.participant-page .questions-header > button,
+.participant-page .category-filter button,
+.participant-page .question-list .category { font-size: 15px; }
+.participant-page .category-filter button { padding: 6px 12px; }
+.participant-page .question-list .category { padding: 4px 8px; }
+.participant-page .question-form button { font-size: 16px; }
