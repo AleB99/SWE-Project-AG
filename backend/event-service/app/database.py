@@ -1,4 +1,5 @@
 """The event service's own SQLite database: one table, `sessions` (the events)."""
+
 from __future__ import annotations
 
 import hashlib
@@ -12,9 +13,7 @@ from pathlib import Path
 from app.models import Session
 
 # Set LIVEQA_DB_PATH to use a different database file (the tests do this).
-DATABASE_PATH = Path(
-    os.environ.get("LIVEQA_DB_PATH", Path(__file__).resolve().parent.parent / "events.db")
-)
+DATABASE_PATH = Path(os.environ.get("LIVEQA_DB_PATH", Path(__file__).resolve().parent.parent / "events.db"))
 
 
 class EventStore:
@@ -38,6 +37,9 @@ class EventStore:
             if "presenter_key_hash" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN presenter_key_hash TEXT")
 
+            if "owner_id" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN owner_id INTEGER")
+
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
         connection.row_factory = sqlite3.Row
@@ -46,11 +48,14 @@ class EventStore:
     @staticmethod
     def _session_from_row(row: sqlite3.Row) -> Session:
         return Session(
-            id=row["id"], title=row["title"], join_code=row["join_code"], closed_at=row["closed_at"],
+            id=row["id"],
+            title=row["title"],
+            join_code=row["join_code"],
+            closed_at=row["closed_at"],
             protected=row["presenter_key_hash"] is not None,
         )
 
-    def create_session(self, title: str) -> tuple[Session, str]:
+    def create_session(self, title: str, owner_id: int | None = None) -> tuple[Session, str]:
         """Create an event with a new secret presenter token. Only its hash is stored."""
         presenter_token = secrets.token_hex(32)
         with self._connect() as connection:
@@ -58,31 +63,41 @@ class EventStore:
                 join_code = secrets.token_hex(3).upper()
                 try:
                     cursor = connection.execute(
-                        "INSERT INTO sessions (title, join_code, presenter_key_hash) VALUES (?, ?, ?)",
-                        (title, join_code, hash_key(presenter_token)),
+                        "INSERT INTO sessions (title, join_code, presenter_key_hash, owner_id) "
+                        "VALUES (?, ?, ?, ?)",
+                        (title, join_code, hash_key(presenter_token), owner_id),
                     )
                     break
                 except sqlite3.IntegrityError:
                     continue  # join code already taken: try another one
-            row = connection.execute(
-                "SELECT * FROM sessions WHERE id = ?", (cursor.lastrowid,)
-            ).fetchone()
+            row = connection.execute("SELECT * FROM sessions WHERE id = ?", (cursor.lastrowid,)).fetchone()
             return self._session_from_row(row), presenter_token
 
-    def is_presenter(self, session_id: int, presenter_key: str | None) -> bool | None:
+    def is_presenter(
+        self, session_id: int, presenter_key: str | None, account_id: int | None = None
+    ) -> bool | None:
         """Whether the key belongs to this event. None if the event doesn't exist.
         Events from before US16 have no key and can be managed by anyone."""
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT presenter_key_hash FROM sessions WHERE id = ?", (session_id,)
+                "SELECT presenter_key_hash, owner_id FROM sessions WHERE id = ?", (session_id,)
             ).fetchone()
         if row is None:
             return None
+        if account_id is not None and row["owner_id"] == account_id:
+            return True
         if row["presenter_key_hash"] is None:
             return True
         return presenter_key is not None and hmac.compare_digest(
             row["presenter_key_hash"], hash_key(presenter_key)
         )
+
+    def list_owned_sessions(self, account_id: int) -> list[Session]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM sessions WHERE owner_id = ? ORDER BY id", (account_id,)
+            ).fetchall()
+            return [self._session_from_row(row) for row in rows]
 
     def list_sessions(self) -> list[Session]:
         with self._connect() as connection:
@@ -91,9 +106,7 @@ class EventStore:
 
     def get_session(self, session_id: int) -> Session | None:
         with self._connect() as connection:
-            row = connection.execute(
-                "SELECT * FROM sessions WHERE id = ?", (session_id,)
-            ).fetchone()
+            row = connection.execute("SELECT * FROM sessions WHERE id = ?", (session_id,)).fetchone()
             return self._session_from_row(row) if row else None
 
     def get_session_by_code(self, join_code: str) -> Session | None:
@@ -120,12 +133,8 @@ class EventStore:
                     (now, session_id),
                 )
             else:
-                connection.execute(
-                    "UPDATE sessions SET closed_at = NULL WHERE id = ?", (session_id,)
-                )
-            row = connection.execute(
-                "SELECT * FROM sessions WHERE id = ?", (session_id,)
-            ).fetchone()
+                connection.execute("UPDATE sessions SET closed_at = NULL WHERE id = ?", (session_id,))
+            row = connection.execute("SELECT * FROM sessions WHERE id = ?", (session_id,)).fetchone()
             return self._session_from_row(row) if row else None
 
     def delete_session(self, session_id: int) -> bool:

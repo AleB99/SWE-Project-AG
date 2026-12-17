@@ -1,6 +1,7 @@
 """Question service: asking, listing, voting, answering and removing questions.
 Owns the `questions` and `votes` tables; asks the ai_client for AI categories
 and the event service whether an event exists and is open."""
+
 from __future__ import annotations
 
 import asyncio
@@ -107,7 +108,11 @@ def require_presenter(session_id: int, request: Request) -> None:
     """Only the event's presenter may manage its questions (US16). The event service checks the cookie."""
     presenter_token = read_hex_cookie(request, f"{PRESENTER_COOKIE_PREFIX}{session_id}")
     try:
-        allowed = events.is_presenter(session_id, presenter_token)
+        account_token = read_hex_cookie(request, "liveqa_account")
+        if account_token:
+            allowed = events.is_presenter(session_id, presenter_token, account_token)
+        else:
+            allowed = events.is_presenter(session_id, presenter_token)
     except events.EventServiceUnavailable:
         raise HTTPException(status_code=503, detail="The event service is unavailable") from None
     if allowed is None:
@@ -187,9 +192,7 @@ def vote_question(session_id: int, question_id: int, request: Request):
     ensure_open(get_event_or_404(session_id))
     participant_id = read_hex_cookie(request, PARTICIPANT_COOKIE)
     if participant_id is None:
-        raise HTTPException(
-            status_code=400, detail="Please reload the questions and allow cookies to vote."
-        )
+        raise HTTPException(status_code=400, detail="Please reload the questions and allow cookies to vote.")
     removing = request.method == "DELETE"
     question, counted = store.change_vote(session_id, question_id, participant_id, removing)
     if question is None:

@@ -1,4 +1,5 @@
 """Event service: creates, finds, closes and deletes events. Owns the `sessions` table."""
+
 from __future__ import annotations
 
 import asyncio
@@ -57,8 +58,17 @@ def is_secure_request(request: Request) -> bool:
     return request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https"
 
 
+def account_id_for_request(request: Request) -> int | None:
+    account = accounts.account_for_token(request.cookies.get("liveqa_account"))
+    return account["id"] if account else None
+
+
 def with_can_manage(session: Session, request: Request) -> Session:
-    can_manage = bool(store.is_presenter(session.id, read_presenter_token(request, session.id)))
+    can_manage = bool(
+        store.is_presenter(
+            session.id, read_presenter_token(request, session.id), account_id_for_request(request)
+        )
+    )
     return session.model_copy(update={"can_manage": can_manage})
 
 
@@ -69,9 +79,9 @@ def get_session_or_404(session_id: int) -> Session:
     return session
 
 
-def require_presenter(session_id: int, presenter_token: str | None) -> None:
+def require_presenter(session_id: int, presenter_token: str | None, account_id: int | None = None) -> None:
     """Only the event's presenter may manage it (US16): 404 if it doesn't exist, 403 for others."""
-    allowed = store.is_presenter(session_id, presenter_token)
+    allowed = store.is_presenter(session_id, presenter_token, account_id)
     if allowed is None:
         raise HTTPException(status_code=404, detail="Session not found")
     if not allowed:
@@ -92,7 +102,7 @@ def create_session(
     clean_title = title.strip()
     if not clean_title:
         raise HTTPException(status_code=400, detail="Title cannot be empty")
-    session, presenter_token = store.create_session(clean_title)
+    session, presenter_token = store.create_session(clean_title, account_id_for_request(request))
     response.set_cookie(
         key=presenter_cookie_name(session.id),
         value=presenter_token,
@@ -112,6 +122,17 @@ def get_sessions(request: Request, response: Response):
     return [with_can_manage(s, request) for s in store.list_sessions()]
 
 
+@app.get("/account/events", response_model=list[Session])
+def account_events(request: Request, response: Response):
+    account_id = account_id_for_request(request)
+    if account_id is None:
+        raise HTTPException(401, "Not signed in")
+    response.headers["Cache-Control"] = "no-store"
+    return [
+        session.model_copy(update={"can_manage": True}) for session in store.list_owned_sessions(account_id)
+    ]
+
+
 @app.get("/sessions/{session_id}", response_model=Session)
 def get_session(session_id: int, request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
@@ -129,7 +150,7 @@ def join_session(join_code: str, request: Request, response: Response):
 
 @app.patch("/sessions/{session_id}/title", response_model=Session)
 def rename_session(session_id: int, request: Request, response: Response, title: str):
-    require_presenter(session_id, read_presenter_token(request, session_id))
+    require_presenter(session_id, read_presenter_token(request, session_id), account_id_for_request(request))
     if not 1 <= len(title.strip()) <= 150:
         raise HTTPException(status_code=400, detail="Use a title of 1–150 characters")
     session = store.rename(session_id, title.strip())
@@ -146,16 +167,14 @@ def set_session_closed(
     response: Response,
     closed: bool = Query(..., description="True to close the event, false to reopen it"),
 ):
-    require_presenter(session_id, read_presenter_token(request, session_id))
+    require_presenter(session_id, read_presenter_token(request, session_id), account_id_for_request(request))
     response.headers["Cache-Control"] = "no-store"
     return store.set_closed(session_id, closed).model_copy(update={"can_manage": True})
 
 
 @app.delete("/sessions/{session_id}", status_code=204)
-def delete_session(
-    session_id: int, request: Request, response: Response, background_tasks: BackgroundTasks
-):
-    require_presenter(session_id, read_presenter_token(request, session_id))
+def delete_session(session_id: int, request: Request, response: Response, background_tasks: BackgroundTasks):
+    require_presenter(session_id, read_presenter_token(request, session_id), account_id_for_request(request))
     if not store.delete_session(session_id):
         raise HTTPException(status_code=404, detail="Session not found")
     response.delete_cookie(
@@ -174,15 +193,22 @@ def delete_session(
 def check_presenter(session_id: int, request: Request):
     """For the question service: is this the event's presenter? 204 yes, 403 no.
     Internal only: the gateway does not let browsers call it."""
-    require_presenter(session_id, read_presenter_token(request, session_id))
+    require_presenter(session_id, read_presenter_token(request, session_id), account_id_for_request(request))
 
 
 ACCOUNT_COOKIE = "liveqa_account"
 
 
 def set_account_cookie(response: Response, request: Request, account_id: int):
-    response.set_cookie(ACCOUNT_COOKIE, accounts.create_session(account_id), max_age=86400 * 30,
-                        httponly=True, samesite="lax", secure=is_secure_request(request), path="/")
+    response.set_cookie(
+        ACCOUNT_COOKIE,
+        accounts.create_session(account_id),
+        max_age=86400 * 30,
+        httponly=True,
+        samesite="lax",
+        secure=is_secure_request(request),
+        path="/",
+    )
     response.headers["Cache-Control"] = "no-store"
 
 
@@ -216,6 +242,7 @@ def current_account(request: Request, response: Response):
 @app.post("/account/logout", status_code=204)
 def logout_account(request: Request, response: Response):
     accounts.logout(request.cookies.get(ACCOUNT_COOKIE))
-    response.delete_cookie(ACCOUNT_COOKIE, path="/", httponly=True, samesite="lax",
-                           secure=is_secure_request(request))
+    response.delete_cookie(
+        ACCOUNT_COOKIE, path="/", httponly=True, samesite="lax", secure=is_secure_request(request)
+    )
     response.headers["Cache-Control"] = "no-store"

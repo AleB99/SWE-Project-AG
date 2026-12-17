@@ -2,6 +2,7 @@
 
 Set EVENT_SERVICE_URL to use a different server.
 """
+
 from __future__ import annotations
 
 import json
@@ -35,9 +36,11 @@ def get_event(event_id: int) -> dict | None:
     return event
 
 
-def is_presenter(event_id: int, presenter_token: str | None) -> bool | None:
+def is_presenter(event_id: int, presenter_token: str | None, account_token: str | None = None) -> bool | None:
     """Whether the cookie belongs to the event's presenter (US16). None if the event doesn't exist."""
     headers = {"Cookie": f"liveqa_presenter_{event_id}={presenter_token}"} if presenter_token else {}
+    if account_token:
+        headers["Cookie"] = (headers.get("Cookie", "") + f"; liveqa_account={account_token}").lstrip("; ")
     request = urllib.request.Request(
         f"{EVENT_SERVICE_URL}/sessions/{event_id}/presenter-check", headers=headers
     )
