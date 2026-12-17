@@ -69,3 +69,12 @@
   border-radius: 9px;
 }
 .presenter-settings .btn-small { font-size: 16px; }
+
+.presenter-tabs button { font-size: clamp(19px, 1.7vw, 23px); }
+.presenter-page .filter-label,
+.presenter-page .category-filter button { font-size: 18px; }
+.presenter-page .share-panel { max-width: 860px; }
+.presenter-page .share-panel h2 { font-size: 23px; }
+.presenter-page .share-grid { font-size: 18px; }
+.presenter-page .share-fields strong { font-size: 34px; }
+.presenter-page .share-copy :is(input, button) { font-size: 17px; }

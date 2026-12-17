@@ -54,3 +54,15 @@
 .participant-page .category-filter button { padding: 6px 12px; }
 .participant-page .question-list .category { padding: 4px 8px; }
 .participant-page .question-form button { font-size: 16px; }
+
+.participant-page { font-size: 19px; }
+.participant-heading p { font-size: 18px; }
+.participant-compose summary, .participant-page .questions-header h3 { font-size: 23px; }
+.participant-compose textarea { font-size: 18px; }
+.participant-compose small, .participant-compose [role="status"] { font-size: 16px; }
+.participant-page .questions-header > button,
+.participant-page .category-filter button,
+.participant-page .question-list .category { font-size: 17px; }
+.participant-page .question-body { font-size: clamp(20px, 1.9vw, 25px); }
+.participant-page .question-list .actions button,
+.participant-page .question-form button { font-size: 18px; }
