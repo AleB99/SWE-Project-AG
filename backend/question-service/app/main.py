@@ -258,3 +258,23 @@ def delete_question(session_id: int, question_id: int, request: Request):
 def delete_event_questions(session_id: int):
     """Called by the event service when an event is deleted. Not reachable through the gateway."""
     store.delete_for_session(session_id)
+
+
+suggestion_slots = threading.BoundedSemaphore(2)
+
+
+@app.post("/sessions/{session_id}/questions/similar")
+def suggest_similar(session_id: int, text: str = Body(embed=True, min_length=1, max_length=2000)):
+    ensure_open(get_event_or_404(session_id))
+    candidates = [q for q in store.get_questions(session_id) if not q.answered][:40]
+    if not candidates or not suggestion_slots.acquire(blocking=False):
+        return {"question_id": None}
+    try:
+        match = ai_client.similar(text, [{"id": q.id, "text": q.text} for q in candidates])
+    finally:
+        suggestion_slots.release()
+    if match in {q.id for q in candidates}:
+        current = store.get_question(session_id, match)
+        if current and not current.hidden and not current.answered:
+            return {"question_id": match}
+    return {"question_id": None}

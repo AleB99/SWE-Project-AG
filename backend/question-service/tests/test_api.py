@@ -368,3 +368,21 @@ def test_existing_database_migrates_with_votes_and_moderation_intact(tmp_path):
     assert question.answered and question.category_by_presenter and question.category == "Exam"
     assert upgraded.delete_for_session(7) == 1
     assert QuestionStore(path).add_question(7, "Late") is None
+
+
+def test_similar_draft_only_matches_open_visible_questions_in_event(fake_events, monkeypatch):
+    event, other = fake_events.open(1), fake_events.open(2)
+    visible = ask(event, "What is recursion?").json()["id"]
+    hidden = ask(event, "hidden").json()["id"]
+    answered = ask(event, "answered").json()["id"]
+    ask(other, "another event")
+    store.set_hidden(event, hidden, True)
+    store.mark_question_answered(answered, True)
+
+    def match(draft, questions):
+        assert questions == [{"id": visible, "text": "What is recursion?"}]
+        return visible
+
+    monkeypatch.setattr("app.main.ai_client.similar", match)
+    result = client.post(f"/sessions/{event}/questions/similar", json={"text": "Explain recursion?"})
+    assert result.json() == {"question_id": visible}

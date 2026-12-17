@@ -87,7 +87,7 @@ function ParticipantEvent() {
       <div className="participant-content">
         {!isClosed && <details className="participant-compose" open>
           <summary>Ask a question</summary>
-          <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
+          <QuestionForm eventId={event.id} questions={questions} onVote={handleVote} onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
         </details>}
       <QuestionList
         questions={questions}

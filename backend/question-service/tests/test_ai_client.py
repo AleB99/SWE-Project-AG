@@ -1,4 +1,4 @@
-"""Tests for the client that calls the ai_client service, with a fake HTTP layer."""
+"""Tests for the client that calls the AI service, with a fake HTTP layer."""
 import io
 import json
 import urllib.error

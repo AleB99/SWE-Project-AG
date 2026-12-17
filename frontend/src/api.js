@@ -27,6 +27,10 @@ export const api = {
   // no-store: a refresh must always ask the server, never the browser cache
   getQuestions: (eventId, presenter = false) =>
     request(`/sessions/${eventId}/questions?presenter=${presenter}`, { cache: "no-store" }),
+  similarQuestion: (id, text, signal) =>
+    request(`/sessions/${id}/questions/similar`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal,
+    }),
   askQuestion: (eventId, text) =>
     request(`/sessions/${eventId}/questions`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),

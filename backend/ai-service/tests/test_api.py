@@ -52,3 +52,10 @@ def test_group_contract(monkeypatch, groups, status):
     assert response.status_code == status
     if status == 200:
         assert response.json() == {"groups": groups}
+
+
+@pytest.mark.parametrize(("suggestion", "expected"), [(5, 5), (99, None), (None, None)])
+def test_match_is_limited_to_candidates(monkeypatch, suggestion, expected):
+    monkeypatch.setattr(categorizer, "ask_model", lambda *args: {"question_id": suggestion})
+    body = {"draft": "Explain recursion?", "questions": [{"id": 5, "text": "What is recursion?"}]}
+    assert client.post("/similar", json=body).json() == {"question_id": expected}

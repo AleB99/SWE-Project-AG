@@ -255,3 +255,5 @@ locust -f tests/load/locustfile.py --host http://localhost:8080 --event-code ABC
 ```
 
 Open the Locust UI on port 8089 to choose the number of users. The read-only profile joins and polls questions every two seconds and event details every five seconds. The mixed profile also submits questions and adds or withdraws votes.
+
+While a participant drafts a question, the question service can ask `ai-service` for one similar open, visible question from the same event. The participant can vote, undo their vote or submit their own draft. An unavailable AI service never blocks submission.

@@ -1,4 +1,4 @@
-"""HTTP client for the ai_client service (US13, US10).
+"""HTTP client for the AI service (US13, US10).
 
 Set AI_SERVICE_URL to use a different server.
 """
@@ -46,3 +46,17 @@ def group(questions: list[dict]) -> list[dict] | None:
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return result if isinstance(result, list) else None
+
+
+def similar(draft: str, questions: list[dict]) -> int | None:
+    request = urllib.request.Request(
+        f"{AI_SERVICE_URL}/similar",
+        data=json.dumps({"draft": draft, "questions": questions}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            result = json.load(response)["question_id"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return result if type(result) is int else None
