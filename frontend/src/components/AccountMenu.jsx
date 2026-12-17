@@ -1,13 +1,21 @@
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 import { api } from "../api";
 
-export default function AccountMenu({ account, onChange }) {
+export default function AccountMenu({ account, onChange, ref }) {
   const dialog = useRef(null);
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+
+  useImperativeHandle(ref, () => ({
+    open(nextMode = "login") {
+      setMode(nextMode);
+      setError("");
+      dialog.current.showModal();
+    },
+  }));
 
   async function submit(event) {
     event.preventDefault();
@@ -41,8 +49,8 @@ export default function AccountMenu({ account, onChange }) {
 
   return <>
     {account ? <div className="account-signed-in">
-      <span>{account.email}</span>
-      <button disabled={pending} onClick={signOut}>Sign out</button>
+      <button className="account-open" disabled={pending} onClick={signOut}>Sign out</button>
+      <span className="account-email">{account.email}</span>
       {error && <span role="alert">{error}</span>}
     </div> : <button className="account-open" onClick={() => {
       setError("");
@@ -51,6 +59,7 @@ export default function AccountMenu({ account, onChange }) {
     <dialog ref={dialog} className="home-dialog account-dialog" aria-labelledby="account-title"
       onCancel={(event) => { if (pending) event.preventDefault(); }}>
       <h2 id="account-title">{mode === "login" ? "Sign in" : "Create account"}</h2>
+      {mode === "register" && <p className="account-explanation">Create an account to find and manage your events from any device.</p>}
       <form onSubmit={submit}>
         <label htmlFor="account-email">Email</label>
         <input id="account-email" type="email" autoComplete="email" maxLength={254}

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-export default function CreateEvent({ onCreate }) {
+export default function CreateEvent({ onCreate, account, onOpenAccount }) {
   const dialog = useRef(null);
   const [title, setTitle] = useState("");
   const [pending, setPending] = useState(false);
@@ -29,6 +29,13 @@ export default function CreateEvent({ onCreate }) {
       <dialog ref={dialog} className="home-dialog" aria-labelledby="create-title"
         onCancel={(event) => { if (pending) event.preventDefault(); }}>
         <h2 id="create-title">Create event</h2>
+        {!account && <p className="account-explanation">
+          Sign in or create an account to manage your events from any device. You can also create an event as a guest.
+          {" "}<button type="button" className="account-inline" onClick={() => {
+            dialog.current.close();
+            onOpenAccount();
+          }}>Sign in or create account</button>
+        </p>}
         <form onSubmit={submit}>
           <label htmlFor="new-event-title">Event title</label>
           <input id="new-event-title" type="text" placeholder="Event title" value={title}

@@ -225,9 +225,10 @@
 .delete-dialog .confirm-delete { color: white; background: #a32727; border-color: #a32727; }
 .delete-dialog .confirm-delete:hover { background: #852020; }
 
-.home-header-actions, .account-signed-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.home-header-actions { display: grid; grid-template-columns: auto auto; align-items: start; gap: 0 12px; }
+.account-signed-in { display: contents; }
 .account-signed-in span { overflow-wrap: anywhere; }
-.home-page .account-open, .home-page .account-signed-in button, .home-page .account-switch {
+.home-page .account-switch {
   color: var(--carrot-dark); background: transparent; border: 0;
 }
 .account-dialog form { display: grid; gap: 10px; }
@@ -236,3 +237,19 @@
 @media (max-width: 700px) {
   .home-header { flex-wrap: wrap; }
 }
+
+.home-page .account-open {
+  color: var(--ink);
+  background: var(--carrot);
+  border: 2px solid var(--carrot);
+}
+.home-page .account-open:hover { background: var(--carrot-hover); border-color: var(--carrot-hover); }
+.home-page .account-open {
+  padding: .48em .85em;
+  font-size: clamp(15px, 1.6vw, 22px);
+}
+
+
+.account-email { grid-column: 1 / -1; justify-self: end; margin-top: 6px; font-size: 19px; color: var(--carrot-dark); overflow-wrap: anywhere; text-align: right; max-width: 100%; }
+.account-explanation { font-size: 15px; line-height: 1.5; margin: 0 0 18px; color: #594e47; }
+.home-page .account-inline { padding: 0; border: 0; background: transparent; color: var(--carrot-dark); text-decoration: underline; font-size: inherit; }

@@ -16,6 +16,7 @@ import "./Home.css";
 
 function Home() {
   const eventPoller = useRef(null);
+  const accountMenu = useRef(null);
   const navigate = useNavigate();
   const [myEvents, setMyEvents] = useState([]);
   const [joinedEvents, setJoinedEvents] = useState([]);
@@ -88,8 +89,8 @@ function Home() {
       <header className="home-header">
         <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
         <div className="home-header-actions">
-          <AccountMenu account={account} onChange={setAccount} />
-          <CreateEvent onCreate={handleCreate} />
+          <CreateEvent onCreate={handleCreate} account={account} onOpenAccount={() => accountMenu.current.open()} />
+          <AccountMenu ref={accountMenu} account={account} onChange={setAccount} />
         </div>
       </header>
       <main>
