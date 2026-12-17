@@ -19,3 +19,8 @@ export function addJoinedEventId(id) {
     // Storage unavailable (e.g. private window): the list just won't persist
   }
 }
+
+export function removeJoinedEventId(id) {
+  const others = loadJoinedEventIds().filter((other) => other !== id);
+  localStorage.setItem(KEY, JSON.stringify(others));
+}

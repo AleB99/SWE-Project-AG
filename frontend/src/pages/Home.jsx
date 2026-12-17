@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createLivePoller } from "../livePoller";
 import { api } from "../api";
-import { loadJoinedEventIds } from "../joinedEvents";
+import { loadJoinedEventIds, removeJoinedEventId } from "../joinedEvents";
 import { addMyEventId, loadMyEventIds, removeMyEventId } from "../myEvents";
 import AccountMenu from "../components/AccountMenu";
 import CreateEvent from "../components/CreateEvent";
@@ -21,6 +21,7 @@ function Home() {
   const [myEvents, setMyEvents] = useState([]);
   const [joinedEvents, setJoinedEvents] = useState([]);
   const [account, setAccount] = useState(null);
+  const [leaveError, setLeaveError] = useState("");
   const [joinedView, setJoinedView] = useState(false);
 
   useEffect(() => {
@@ -65,6 +66,18 @@ function Home() {
     return poller.stop;
   }, [account]);
 
+  async function handleLeave(id) {
+    setLeaveError("");
+    try {
+      await eventPoller.current.runAction(() => {
+        removeJoinedEventId(id);
+        setJoinedEvents((events) => events.filter((event) => event.id !== id));
+      });
+    } catch {
+      setLeaveError("Could not remove the event from your list. Please try again.");
+    }
+  }
+
   async function handleDelete(id) {
     await eventPoller.current.runAction(async () => {
       await api.deleteEvent(id);
@@ -104,7 +117,8 @@ function Home() {
             <button aria-pressed={!joinedView} onClick={() => setJoinedView(false)}>My events</button>
             <button aria-pressed={joinedView} onClick={() => setJoinedView(true)}>Joined events</button>
           </div>
-          <MyEvents events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} onRename={handleRename} onDelete={handleDelete} />
+          {leaveError && joinedView && <p role="alert">{leaveError}</p>}
+          <MyEvents onLeave={handleLeave} events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} onRename={handleRename} onDelete={handleDelete} />
         </section>
         <RoleGuide />
       </main>

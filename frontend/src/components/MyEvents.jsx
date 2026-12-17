@@ -2,7 +2,7 @@ import DeleteEventButton from "./DeleteEventButton";
 import RenameEventButton from "./RenameEventButton";
 import { Link } from "react-router-dom";
 
-function EventRow({ event, joined, onRename, onDelete }) {
+function EventRow({ event, joined, onRename, onDelete, onLeave }) {
   const canManage = !joined && event.can_manage;
   return <li>
     <Link to={joined ? `/join/${event.join_code}` : `/event/${event.id}`}>
@@ -23,18 +23,20 @@ function EventRow({ event, joined, onRename, onDelete }) {
       </DeleteEventButton>
 
     </>}
+    {joined && <button className="home-leave" onClick={() => onLeave(event.id)}
+      aria-label={`Leave ${event.title}`}>Leave</button>}
     <span className={event.closed_at ? "event-closed" : "event-open"}>{event.closed_at ? "Closed" : "Open"}</span>
     <span aria-hidden="true">→</span>
   </li>;
 }
 
-export default function MyEvents({ events, joined, onRename, onDelete }) {
+export default function MyEvents({ events, joined, onRename, onDelete, onLeave }) {
   if (!events.length) {
     return <p className="home-empty">{joined ? "Events you join will appear here." : "Events you create will appear here."}</p>;
   }
   return (
     <ul className="home-events">
-      {events.map((event) => <EventRow key={event.id} event={event} joined={joined} onRename={onRename} onDelete={onDelete} />)}
+      {events.map((event) => <EventRow key={event.id} event={event} joined={joined} onRename={onRename} onDelete={onDelete} onLeave={onLeave} />)}
     </ul>
   );
 }

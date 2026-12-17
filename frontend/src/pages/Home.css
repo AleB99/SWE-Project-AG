@@ -253,3 +253,10 @@
 .account-email { grid-column: 1 / -1; justify-self: end; margin-top: 6px; font-size: 19px; color: var(--carrot-dark); overflow-wrap: anywhere; text-align: right; max-width: 100%; }
 .account-explanation { font-size: 15px; line-height: 1.5; margin: 0 0 18px; color: #594e47; }
 .home-page .account-inline { padding: 0; border: 0; background: transparent; color: var(--carrot-dark); text-decoration: underline; font-size: inherit; }
+
+.home-events .home-leave {
+  position: relative; z-index: 1; background: transparent;
+  color: var(--carrot-dark); border: 1px solid var(--carrot-dark);
+  margin-left: 10px; padding: 4px 9px; font-size: 13px;
+}
+.home-events .home-leave:hover { background: var(--carrot-tint); }
