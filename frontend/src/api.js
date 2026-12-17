@@ -12,6 +12,14 @@ async function request(path, options) {
 }
 
 export const api = {
+  account: () => request("/account", { cache: "no-store" }),
+  accountEvents: () => request("/account/events", { cache: "no-store" }),
+  authenticate: (mode, email, password) =>
+    request(`/account/${mode}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }),
+  logout: () => request("/account/logout", { method: "POST" }),
   createEvent: (title) =>
     request(`/sessions?title=${encodeURIComponent(title)}`, { method: "POST" }),
   getEvent: (id) => request(`/sessions/${id}`, { cache: "no-store" }),

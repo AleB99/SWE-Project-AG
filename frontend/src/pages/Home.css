@@ -224,3 +224,15 @@
 .delete-dialog { background: #fcf9f4; border-color: #c9c7c4; overflow-wrap: anywhere; }
 .delete-dialog .confirm-delete { color: white; background: #a32727; border-color: #a32727; }
 .delete-dialog .confirm-delete:hover { background: #852020; }
+
+.home-header-actions, .account-signed-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.account-signed-in span { overflow-wrap: anywhere; }
+.home-page .account-open, .home-page .account-signed-in button, .home-page .account-switch {
+  color: var(--carrot-dark); background: transparent; border: 0;
+}
+.account-dialog form { display: grid; gap: 10px; }
+.account-dialog input[type="password"] { box-sizing: border-box; padding: .62em .85em; border: 1.5px solid #83838a; border-radius: 8px; background: #fffdf9; }
+.account-dialog .account-switch { margin-top: 16px; }
+@media (max-width: 700px) {
+  .home-header { flex-wrap: wrap; }
+}

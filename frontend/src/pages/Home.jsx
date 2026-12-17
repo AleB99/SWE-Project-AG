@@ -5,6 +5,7 @@ import { createLivePoller } from "../livePoller";
 import { api } from "../api";
 import { loadJoinedEventIds } from "../joinedEvents";
 import { addMyEventId, loadMyEventIds, removeMyEventId } from "../myEvents";
+import AccountMenu from "../components/AccountMenu";
 import CreateEvent from "../components/CreateEvent";
 import JoinEvent from "../components/JoinEvent";
 import RoleGuide from "../components/RoleGuide";
@@ -18,7 +19,12 @@ function Home() {
   const navigate = useNavigate();
   const [myEvents, setMyEvents] = useState([]);
   const [joinedEvents, setJoinedEvents] = useState([]);
+  const [account, setAccount] = useState(null);
   const [joinedView, setJoinedView] = useState(false);
+
+  useEffect(() => {
+    api.account().then(setAccount).catch(() => setAccount(null));
+  }, []);
 
   // Load this browser's events, skipping any that no longer exist
   useEffect(() => {
@@ -35,10 +41,14 @@ function Home() {
     };
     const poller = createLivePoller({
       interval: 5000,
-      load: () => {
+      load: async () => {
         const mine = loadMyEventIds();
-        const joined = loadJoinedEventIds().filter((id) => !mine.includes(id));
-        return Promise.all([loadEvents(mine), loadEvents(joined)]);
+        const owned = account ? await api.accountEvents() : [];
+        const ownedIds = new Set(owned.map((event) => event.id));
+        const guestEvents = await loadEvents(mine.filter((id) => !ownedIds.has(id)));
+        const myIds = new Set([...mine, ...ownedIds]);
+        const joined = loadJoinedEventIds().filter((id) => !myIds.has(id));
+        return [[...guestEvents, ...owned], await loadEvents(joined)];
       },
       onData: ([mine, joined]) => {
         setMyEvents(mine);
@@ -48,7 +58,7 @@ function Home() {
     eventPoller.current = poller;
     poller.start();
     return poller.stop;
-  }, []);
+  }, [account]);
 
   async function handleDelete(id) {
     await eventPoller.current.runAction(async () => {
@@ -73,7 +83,10 @@ function Home() {
     <div className="home-page">
       <header className="home-header">
         <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
-        <CreateEvent onCreate={handleCreate} />
+        <div className="home-header-actions">
+          <AccountMenu account={account} onChange={setAccount} />
+          <CreateEvent onCreate={handleCreate} />
+        </div>
       </header>
       <main>
         <section className="home-hero">
