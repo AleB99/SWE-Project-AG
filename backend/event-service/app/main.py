@@ -6,7 +6,7 @@ import re
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 
-from app import notify
+from app import accounts, notify
 from app.database import store
 from app.models import CLOSED_EVENT_RETENTION, Session
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
@@ -41,6 +41,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LiveQA Event Service", lifespan=lifespan)
+accounts.initialize()
 
 
 def presenter_cookie_name(session_id: int) -> str:
@@ -174,3 +175,47 @@ def check_presenter(session_id: int, request: Request):
     """For the question service: is this the event's presenter? 204 yes, 403 no.
     Internal only: the gateway does not let browsers call it."""
     require_presenter(session_id, read_presenter_token(request, session_id))
+
+
+ACCOUNT_COOKIE = "liveqa_account"
+
+
+def set_account_cookie(response: Response, request: Request, account_id: int):
+    response.set_cookie(ACCOUNT_COOKIE, accounts.create_session(account_id), max_age=86400 * 30,
+                        httponly=True, samesite="lax", secure=is_secure_request(request), path="/")
+    response.headers["Cache-Control"] = "no-store"
+
+
+@app.post("/account/register", status_code=201)
+def register_account(credentials: accounts.Credentials, request: Request, response: Response):
+    account_id = accounts.register(credentials.email, credentials.password)
+    if account_id is None:
+        raise HTTPException(409, "Email already registered")
+    set_account_cookie(response, request, account_id)
+    return {"email": credentials.email}
+
+
+@app.post("/account/login")
+def login_account(credentials: accounts.Credentials, request: Request, response: Response):
+    account_id = accounts.authenticate(credentials.email, credentials.password)
+    if account_id is None:
+        raise HTTPException(401, "Invalid email or password")
+    set_account_cookie(response, request, account_id)
+    return {"email": credentials.email}
+
+
+@app.get("/account")
+def current_account(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    account = accounts.account_for_token(request.cookies.get(ACCOUNT_COOKIE))
+    if account is None:
+        raise HTTPException(401, "Not signed in")
+    return {"email": account["email"]}
+
+
+@app.post("/account/logout", status_code=204)
+def logout_account(request: Request, response: Response):
+    accounts.logout(request.cookies.get(ACCOUNT_COOKIE))
+    response.delete_cookie(ACCOUNT_COOKIE, path="/", httponly=True, samesite="lax",
+                           secure=is_secure_request(request))
+    response.headers["Cache-Control"] = "no-store"
