@@ -20,7 +20,8 @@ export default function AccountMenu({ account, onChange }) {
       dialog.current.close();
     } catch (failure) {
       setError(failure.status === 409 ? "This email is already registered." :
-        failure.status === 401 ? "Email or password is incorrect." : "Could not sign in. Please try again.");
+        failure.status === 401 ? "Email or password is incorrect." :
+        failure.status === 429 ? "Too many attempts. Please try again later." : "Could not sign in. Please try again.");
     } finally {
       setPending(false);
     }

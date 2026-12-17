@@ -223,9 +223,12 @@ def register_account(credentials: accounts.Credentials, request: Request, respon
 
 @app.post("/account/login")
 def login_account(credentials: accounts.Credentials, request: Request, response: Response):
+    if not accounts.reserve_login_attempt(credentials.email):
+        raise HTTPException(429, "Too many attempts. Try again later.", headers={"Retry-After": "900"})
     account_id = accounts.authenticate(credentials.email, credentials.password)
     if account_id is None:
         raise HTTPException(401, "Invalid email or password")
+    accounts.clear_login_attempts(credentials.email)
     set_account_cookie(response, request, account_id)
     return {"email": credentials.email}
 

@@ -29,14 +29,19 @@ def initialize():
             id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE,
             salt TEXT NOT NULL, password_hash TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS login_attempts (
+            email TEXT NOT NULL, attempted_at INTEGER NOT NULL
+        )""")
         db.execute("""CREATE TABLE IF NOT EXISTS account_sessions (
             token_hash TEXT PRIMARY KEY, account_id INTEGER NOT NULL,
             expires_at INTEGER NOT NULL
         )""")
 
 
-def password_hash(password, salt):
-    return hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
+def password_hash(password, salt, parallelism=5):
+    return hashlib.scrypt(
+        password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=parallelism
+    ).hex()
 
 
 def register(email, password):
@@ -59,6 +64,11 @@ def authenticate(email, password):
     salt = row["salt"] if row else "00" * 16
     digest = password_hash(password, salt)
     if row and hmac.compare_digest(digest, row["password_hash"]):
+        return row["id"]
+    if row and hmac.compare_digest(password_hash(password, salt, parallelism=1), row["password_hash"]):
+        with store._connect() as db:
+            db.execute("UPDATE accounts SET password_hash = ? WHERE id = ? AND password_hash = ?",
+                       (digest, row["id"], row["password_hash"]))
         return row["id"]
     return None
 
@@ -89,3 +99,22 @@ def logout(token):
         with store._connect() as db:
             db.execute("DELETE FROM account_sessions WHERE token_hash = ?",
                        (hashlib.sha256(token.encode()).hexdigest(),))
+
+
+def reserve_login_attempt(email):
+    now = int(time.time())
+    with store._connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DELETE FROM login_attempts WHERE attempted_at <= ?", (now - 900,))
+        attempts = db.execute(
+            "SELECT count(*) FROM login_attempts WHERE email = ?", (email,)
+        ).fetchone()[0]
+        if attempts >= 5:
+            return False
+        db.execute("INSERT INTO login_attempts VALUES (?, ?)", (email, now))
+    return True
+
+
+def clear_login_attempts(email):
+    with store._connect() as db:
+        db.execute("DELETE FROM login_attempts WHERE email = ?", (email,))

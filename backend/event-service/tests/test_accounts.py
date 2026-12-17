@@ -40,3 +40,18 @@ def test_account_owner_can_manage_from_another_browser(tmp_path, monkeypatch):
     assert other_browser.get(f"/sessions/{event_id}/presenter-check").status_code == 204
     assert other_browser.post("/account/logout").status_code == 204
     assert other_browser.patch(f"/sessions/{event_id}/title", params={"title": "Denied"}).status_code == 403
+
+
+def test_login_is_throttled_and_expires(tmp_path, monkeypatch):
+    monkeypatch.setattr(accounts, "store", EventStore(tmp_path / "throttle.db"))
+    accounts.initialize()
+    monkeypatch.setattr(accounts.time, "time", lambda: 10_000)
+    client = TestClient(app)
+    credentials = {"email": "owner@example.org", "password": "long-password"}
+    assert client.post("/account/register", json=credentials).status_code == 201
+    wrong_password = {**credentials, "password": "wrong-password"}
+    for _ in range(5):
+        assert client.post("/account/login", json=wrong_password).status_code == 401
+    assert client.post("/account/login", json=credentials).status_code == 429
+    monkeypatch.setattr(accounts.time, "time", lambda: 10_901)
+    assert client.post("/account/login", json=credentials).status_code == 200
