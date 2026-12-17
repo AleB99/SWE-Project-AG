@@ -45,12 +45,16 @@ function Home() {
         const mine = loadMyEventIds();
         const owned = account ? await api.accountEvents() : [];
         const ownedIds = new Set(owned.map((event) => event.id));
-        const guestEvents = await loadEvents(mine.filter((id) => !ownedIds.has(id)));
+        const guestEvents = (await loadEvents(mine.filter((id) => !ownedIds.has(id))))
+          .filter((event) => !event.account_owned);
         const myIds = new Set([...mine, ...ownedIds]);
         const joined = loadJoinedEventIds().filter((id) => !myIds.has(id));
         return [[...guestEvents, ...owned], await loadEvents(joined)];
       },
       onData: ([mine, joined]) => {
+        for (const event of mine) {
+          if (event.account_owned) removeMyEventId(event.id);
+        }
         setMyEvents(mine);
         setJoinedEvents(joined);
       },
@@ -75,7 +79,7 @@ function Home() {
 
   async function handleCreate(title) {
     const event = await api.createEvent(title);
-    addMyEventId(event.id);
+    if (!event.account_owned) addMyEventId(event.id);
     navigate(`/event/${event.id}/invite`);
   }
 

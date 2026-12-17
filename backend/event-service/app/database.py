@@ -53,6 +53,7 @@ class EventStore:
             join_code=row["join_code"],
             closed_at=row["closed_at"],
             protected=row["presenter_key_hash"] is not None,
+            account_owned=row["owner_id"] is not None,
         )
 
     def create_session(self, title: str, owner_id: int | None = None) -> tuple[Session, str]:
@@ -84,8 +85,8 @@ class EventStore:
             ).fetchone()
         if row is None:
             return None
-        if account_id is not None and row["owner_id"] == account_id:
-            return True
+        if row["owner_id"] is not None:
+            return account_id is not None and row["owner_id"] == account_id
         if row["presenter_key_hash"] is None:
             return True
         return presenter_key is not None and hmac.compare_digest(

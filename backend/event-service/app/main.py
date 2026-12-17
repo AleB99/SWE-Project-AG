@@ -103,15 +103,16 @@ def create_session(
     if not clean_title:
         raise HTTPException(status_code=400, detail="Title cannot be empty")
     session, presenter_token = store.create_session(clean_title, account_id_for_request(request))
-    response.set_cookie(
-        key=presenter_cookie_name(session.id),
-        value=presenter_token,
-        max_age=COOKIE_MAX_AGE,
-        path="/",
-        httponly=True,
-        samesite="lax",
-        secure=is_secure_request(request),
-    )
+    if not session.account_owned:
+        response.set_cookie(
+            key=presenter_cookie_name(session.id),
+            value=presenter_token,
+            max_age=COOKIE_MAX_AGE,
+            path="/",
+            httponly=True,
+            samesite="lax",
+            secure=is_secure_request(request),
+        )
     response.headers["Cache-Control"] = "no-store"
     return session.model_copy(update={"can_manage": True})
 

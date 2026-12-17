@@ -18,6 +18,7 @@ class Session(BaseModel):
     # True when managing the event needs its presenter cookie (all events created since US16)
     protected: bool = False
     can_manage: bool = False
+    account_owned: bool = False
 
     @computed_field
     @property

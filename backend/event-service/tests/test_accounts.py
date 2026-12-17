@@ -31,6 +31,8 @@ def test_account_owner_can_manage_from_another_browser(tmp_path, monkeypatch):
     credentials = {"email": "owner@example.org", "password": "long-password"}
     assert creator.post("/account/register", json=credentials).status_code == 201
     event_id = creator.post("/sessions", params={"title": "Lecture"}).json()["id"]
+    assert creator.post("/account/logout").status_code == 204
+    assert creator.patch(f"/sessions/{event_id}/title", params={"title": "Denied"}).status_code == 403
 
     other_browser = TestClient(app)
     assert other_browser.patch(f"/sessions/{event_id}/title", params={"title": "Denied"}).status_code == 403
