@@ -66,3 +66,8 @@
 .participant-page .question-body { font-size: clamp(20px, 1.9vw, 25px); }
 .participant-page .question-list .actions button,
 .participant-page .question-form button { font-size: 18px; }
+.participant-page .category-filter button {
+  font-size: 19px;
+  padding: 8px 15px;
+  border-radius: 12px;
+}
