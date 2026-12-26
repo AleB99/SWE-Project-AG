@@ -1,9 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { topFive } from "../sortQuestions";
 
-export default function QuestionInsights({ eventId, questions }) {
-  const [groups, setGroups] = useState([]);
+function readGroups(storageKey) {
+  try {
+    const groups = JSON.parse(sessionStorage.getItem(storageKey));
+    return Array.isArray(groups) ? groups : [];
+  } catch {
+    return [];
+  }
+}
+
+export default function QuestionInsights({ eventId, questions, questionsLoaded }) {
+  const storageKey = `liveqa-ai-groups:${eventId}`;
+  const [groups, setGroups] = useState(() => readGroups(storageKey));
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const byId = new Map(questions.map((q) => [q.id, q]));
@@ -11,12 +21,20 @@ export default function QuestionInsights({ eventId, questions }) {
   const currentGroups = groups.filter((g) => g.question_ids.every((id) => byId.has(id)));
 
   // Once a group loses a member, restoring that question requires fresh suggestions.
-  if (currentGroups.length !== groups.length) setGroups(currentGroups);
+  if (questionsLoaded && currentGroups.length !== groups.length) setGroups(currentGroups);
+
+  useEffect(() => {
+    try {
+      if (groups.length) sessionStorage.setItem(storageKey, JSON.stringify(groups));
+      else sessionStorage.removeItem(storageKey);
+    } catch {
+      // Grouping still works when browser storage is unavailable.
+    }
+  }, [groups, storageKey]);
 
   async function groupQuestions() {
     setBusy(true);
     setStatus("Finding related questions…");
-    setGroups([]);
     try {
       const result = await api.groups(eventId);
       setGroups(result.groups);

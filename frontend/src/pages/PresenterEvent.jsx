@@ -23,8 +23,8 @@ function PresenterEvent({ invitation = false }) {
   const location = useLocation();
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
-  const [questions, , { runAction, eventGone }] = useQuestions(!invitation && event?.can_manage && event.id, true);
-  const [tab, setTab] = useState(() => ["Questions", "Insights", "Event settings"].includes(location.state?.presenterTab) ? location.state.presenterTab : "Questions");
+  const [questions, , { runAction, eventGone, questionsLoaded }] = useQuestions(!invitation && event?.can_manage && event.id, true);
+  const tab = ["Questions", "Insights", "Event settings"].includes(location.state?.presenterTab) ? location.state.presenterTab : "Questions";
   const eventPoller = useRef(null);
   const removeDialog = useRef(null);
   const closeDialog = useRef(null);
@@ -183,7 +183,9 @@ function PresenterEvent({ invitation = false }) {
       </div>
       <div className="presenter-tabs" role="group" aria-label="Presenter tools">
         {["Questions", "Insights", "Event settings"].map((name) =>
-          <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
+          <button key={name} aria-pressed={tab === name} onClick={() => navigate(location.pathname + location.search + location.hash, {
+            replace: true, state: { ...location.state, presenterTab: name },
+          })}>{name}</button>)}
       </div>
       <section hidden={tab !== "Event settings"} className="presenter-settings">
         <div className="actions">
@@ -220,7 +222,7 @@ function PresenterEvent({ invitation = false }) {
         )}
       <div hidden={tab !== "Insights"}><div className="presenter-insights">
         {!eventGone && <InterestChart questions={visible} />}
-        {!eventGone && <QuestionInsights key={event.id} eventId={event.id} questions={visible} />}
+        {!eventGone && <QuestionInsights key={event.id} eventId={event.id} questions={visible} questionsLoaded={questionsLoaded} />}
       </div></div>
       <div hidden={tab !== "Questions"}>
         {!isClosed && !eventGone && <details className="box"><summary>Ask your own question</summary>
