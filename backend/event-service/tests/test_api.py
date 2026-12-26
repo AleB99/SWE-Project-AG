@@ -194,7 +194,7 @@ def test_only_the_key_hash_is_stored():
     assert len(stored) == 64  # SHA-256
 
 
-def test_events_from_before_keys_stay_manageable(tmp_path):
+def test_events_from_before_keys_have_no_presenter(tmp_path):
     # A database from before US16: no key column
     import sqlite3
 
@@ -211,7 +211,7 @@ def test_events_from_before_keys_stay_manageable(tmp_path):
         )
     old = EventStore(path)
     assert old.get_session(1).protected is False
-    assert old.is_presenter(1, None) is True
+    assert old.is_presenter(1, None) is False
     session, _ = old.create_session("New")
     assert session.protected is True
 

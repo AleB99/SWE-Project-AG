@@ -33,7 +33,7 @@ class EventStore:
                 )
                 """
             )
-            # Databases from before US16 lack the key column; their events stay unprotected
+            # Databases from before US16 lack the key column. Those events have no presenter.
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(sessions)")}
             if "presenter_key_hash" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN presenter_key_hash TEXT")
@@ -83,7 +83,7 @@ class EventStore:
         self, session_id: int, presenter_key: str | None, account_id: int | None = None
     ) -> bool | None:
         """Whether the key belongs to this event. None if the event doesn't exist.
-        Events from before US16 have no key and can be managed by anyone."""
+        Events without an owner or presenter key cannot be managed."""
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT presenter_key_hash, owner_id FROM sessions WHERE id = ?", (session_id,)
@@ -93,7 +93,7 @@ class EventStore:
         if row["owner_id"] is not None:
             return account_id is not None and row["owner_id"] == account_id
         if row["presenter_key_hash"] is None:
-            return True
+            return False
         return presenter_key is not None and hmac.compare_digest(
             row["presenter_key_hash"], hash_key(presenter_key)
         )

@@ -7,7 +7,7 @@ A live question-and-answer app for lectures. The presenter creates an event and 
 ## Features
 
 - **Presenter:** create events, show join code + QR code, see a chart of votes per category (audience interest), filter questions by category, sort them (Top / Newest), fix a wrong AI category, mark questions answered, hide/restore or remove them, close or delete the event (closed events are deleted after 7 days)
-- **Only the presenter can manage an event:** creating it sets an event-specific HttpOnly presenter cookie; closing, deleting, answering, removing and changing categories need it (403 otherwise). Events created before this existed stay manageable without a key
+- **Only the presenter can manage an event:** creating it sets an event-specific HttpOnly presenter cookie; closing, deleting, answering, removing and changing categories need it (403 otherwise). Older events without a presenter token or account owner remain readable, but cannot be managed.
 - **Participant:** join by code, QR code or link, ask questions, vote once per question, sort questions (Top / Newest), rejoin from the home page
 - **AI (local, no data leaves the computer):** category (Theory, Exercises, Exam, Organization, Feedback, Other) and an _inappropriate_ flag that only the presenter sees: insults, harassment, hate, sexual content, threats, spam, and sharing or asking for personal data (phone number, address, private social media, age, relationship). The flag never removes anything; the presenter decides
 - Presenters can rename an event, copy its join link, submit questions, see the five most-voted visible questions, and request temporary AI suggestions for questions to answer together.

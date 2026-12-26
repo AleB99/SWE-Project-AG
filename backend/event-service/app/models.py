@@ -15,7 +15,7 @@ class Session(BaseModel):
     title: str
     join_code: str
     closed_at: datetime | None = None
-    # True when managing the event needs its presenter cookie (all events created since US16)
+    # Whether the event was issued a presenter token.
     protected: bool = False
     can_manage: bool = False
     account_owned: bool = False
