@@ -8,7 +8,6 @@ import { addMyEventId, loadMyEventIds, removeMyEventId } from "../myEvents";
 import AccountMenu from "../components/AccountMenu";
 import CreateEvent from "../components/CreateEvent";
 import JoinEvent from "../components/JoinEvent";
-import RoleGuide from "../components/RoleGuide";
 import MyEvents from "../components/MyEvents";
 
 import note from "../assets/conversation-note.jpg";
@@ -100,7 +99,10 @@ function Home({ themeToggle }) {
   return (
     <div className="home-page">
       <header className="home-header">
-        <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
+        <div className="home-header-links">
+          <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
+          <Link className="home-tutorial-link" to="/tutorial">View tutorial</Link>
+        </div>
         <div className="home-header-actions">
           {themeToggle}
           <CreateEvent onCreate={handleCreate} account={account} onOpenAccount={() => accountMenu.current.open()} />
@@ -121,7 +123,6 @@ function Home({ themeToggle }) {
           {leaveError && joinedView && <p role="alert">{leaveError}</p>}
           <MyEvents onLeave={handleLeave} events={joinedView ? joinedEvents : [...myEvents].reverse()} joined={joinedView} onRename={handleRename} onDelete={handleDelete} />
         </section>
-        <RoleGuide />
       </main>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import GuideScene from "./GuideScenes";
+import "./RoleGuide.css";
 
 const guides = {
   Presenter: [
@@ -49,7 +50,7 @@ export default function RoleGuide() {
   return (
     <section ref={section} className="role-guide" aria-labelledby="guide-title">
       <div className="guide-header">
-        <h2 id="guide-title">How it works</h2>
+        <h1 id="guide-title">How it works</h1>
         <div className="guide-roles" role="group" aria-label="Choose your guide">
           {Object.keys(guides).map((name) => (
             <button key={name} aria-pressed={name === role} onClick={() => {
