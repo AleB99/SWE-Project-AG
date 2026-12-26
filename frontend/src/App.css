@@ -8,7 +8,7 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 12px 20px;
-  color: #222;
+  color: var(--theme-text, #222);
 }
 
 header {
@@ -89,17 +89,17 @@ p {
 }
 
 .box {
-  border: 1px solid #ddd;
+  border: 1px solid var(--theme-border, #ddd);
   border-radius: 4px;
   padding: 14px;
   margin-bottom: 12px;
-  background-color: #fff;
+  background-color: var(--theme-surface, #fff);
 }
 
 input[type="text"] {
   padding: 8px 10px;
   font-size: 14px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--theme-border, #ccc);
   border-radius: 4px;
   margin-right: 8px;
   margin-bottom: 8px;
@@ -109,14 +109,14 @@ input[type="text"] {
 button {
   padding: 8px 14px;
   font-size: 14px;
-  border: 1px solid #bbb;
+  border: 1px solid var(--theme-border, #bbb);
   border-radius: 4px;
-  background-color: #f7f7f7;
+  background-color: var(--theme-hover, #f7f7f7);
   cursor: pointer;
 }
 
 button:hover {
-  background-color: #eee;
+  background-color: var(--theme-hover, #eee);
 }
 
 .btn-small {
@@ -127,8 +127,8 @@ button:hover {
 
 .message {
   padding: 8px 12px;
-  background-color: #f0f0f0;
-  border-left: 3px solid #666;
+  background-color: var(--theme-hover, #f0f0f0);
+  border-left: 3px solid var(--theme-muted, #666);
   margin-bottom: 12px;
   font-size: 14px;
 }
@@ -147,7 +147,7 @@ button:hover {
 
 .hint {
   font-size: 12px;
-  color: #666;
+  color: var(--theme-muted, #666);
   margin-top: 6px;
   word-break: break-all;
 }
@@ -166,7 +166,7 @@ button:hover {
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--theme-hover, #eee);
 }
 
 .question-list li:last-child,
@@ -231,8 +231,8 @@ button.voted:hover {
   font-size: 11px;
   font-weight: 600;
   vertical-align: 1px;
-  background-color: #eee;
-  color: #444;
+  background-color: var(--theme-hover, #eee);
+  color: var(--theme-muted, #444);
 }
 
 .category-theory { background-color: #e7f0fd; color: #1a56b0; }
@@ -348,7 +348,7 @@ button.voted:hover {
 }
 
 .category-select:hover {
-  border-color: #bbb;
+  border-color: var(--theme-border, #bbb);
 }
 
 /* Audience interest chart on the presenter page (US11) */
@@ -376,7 +376,7 @@ button.voted:hover {
 
 .interest-track {
   height: 14px;
-  background-color: #f0f0f0;
+  background-color: var(--theme-hover, #f0f0f0);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -394,7 +394,7 @@ button.voted:hover {
 }
 
 .interest-value small {
-  color: #666;
+  color: var(--theme-muted, #666);
 }
 
 .bar-theory { background-color: #1a56b0; }
@@ -403,7 +403,7 @@ button.voted:hover {
 .bar-organization { background-color: #c77700; }
 .bar-feedback { background-color: #6b2fb3; }
 .bar-other { background-color: #777; }
-.bar-unsorted { background-color: #bbb; }
+.bar-unsorted { background-color: var(--theme-border, #bbb); }
 
 .question-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }
@@ -449,14 +449,14 @@ summary { cursor: pointer; }
   justify-content: center;
   gap: clamp(12px, 2vh, 24px);
   text-align: center;
-  background: #fcf9f4;
+  background: var(--theme-paper, #fcf9f4);
   padding: 18px;
   min-height: min-content;
 }
 .invite-page h1 { font-size: clamp(28px, 4vw, 64px); letter-spacing: -.045em; overflow-wrap: anywhere; max-width: 100%; }
 .invite-poster { display: grid; justify-items: center; gap: 6px; }
 .invite-poster svg { width: min(75vw, 50vh, 560px); height: auto; border-radius: 12px; }
-.invite-poster span { color: #675a50; }
+.invite-poster span { color: var(--theme-muted, #675a50); }
 .invite-poster strong { font-size: clamp(30px, 5vw, 70px); letter-spacing: .14em; line-height: 1.1; }
 .invite-page button { background: var(--carrot); border: 0; border-radius: 8px; padding: 12px 20px; font-weight: 650; color: var(--ink); }
 

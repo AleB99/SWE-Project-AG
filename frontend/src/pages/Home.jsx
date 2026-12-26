@@ -14,7 +14,7 @@ import MyEvents from "../components/MyEvents";
 import note from "../assets/conversation-note.jpg";
 import "./Home.css";
 
-function Home() {
+function Home({ themeToggle }) {
   const eventPoller = useRef(null);
   const accountMenu = useRef(null);
   const navigate = useNavigate();
@@ -102,6 +102,7 @@ function Home() {
       <header className="home-header">
         <Link className="home-brand" to="/"><i aria-hidden="true" />LiveFragen</Link>
         <div className="home-header-actions">
+          {themeToggle}
           <CreateEvent onCreate={handleCreate} account={account} onOpenAccount={() => accountMenu.current.open()} />
           <AccountMenu ref={accountMenu} account={account} onChange={setAccount} />
         </div>

@@ -15,5 +15,97 @@ body {
   margin: 0;
   padding: 0;
   line-height: 1.5;
-  background-color: #fafafa;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-paper: #211b17;
+  --theme-text: #f5ebe1;
+  --theme-muted: #c9b9ac;
+  --theme-surface: #2e2520;
+  --theme-hover: #3b3029;
+  --theme-border: #726054;
+  --theme-dot: #483428;
+  --carrot-dark: #ffad73;
+  --carrot-tint: #432b1e;
+}
+
+body {
+  color: var(--theme-text, #141412);
+  background-color: var(--theme-paper, #fafafa);
+}
+
+.theme-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  padding: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+button.theme-toggle:hover {
+  background: var(--carrot-tint);
+}
+
+.theme-toggle-track {
+  display: flex;
+  box-sizing: border-box;
+  width: 36px;
+  height: 22px;
+  padding: 3px;
+  border: 1px solid var(--theme-border, #83838a);
+  border-radius: 999px;
+  background: var(--theme-hover, #eee);
+}
+
+.theme-toggle-track::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--theme-muted, #665b52);
+}
+
+.theme-toggle[aria-checked="true"] .theme-toggle-track {
+  justify-content: flex-end;
+  background: var(--carrot);
+  border-color: var(--carrot);
+}
+
+.theme-toggle[aria-checked="true"] .theme-toggle-track::before {
+  background: var(--ink);
+}
+
+[data-theme="dark"] .home-note {
+  mix-blend-mode: normal;
+}
+
+[data-theme="dark"] .guide-steps button,
+[data-theme="dark"] .scene-stage {
+  color: var(--theme-text);
+}
+
+[data-theme="dark"] .guide-steps button[aria-expanded="true"] {
+  color: var(--carrot-dark);
+}
+
+[data-theme="dark"] .guide-roles button[aria-pressed="true"] {
+  background: var(--carrot);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .scene-action {
+  color: var(--ink);
 }
