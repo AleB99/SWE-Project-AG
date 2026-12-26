@@ -31,13 +31,12 @@
 .presenter-page .questions-header h3,
 .presenter-insights :is(h3, summary) { font-size: 19px; font-weight: 700; }
 .presenter-page .questions-header > button, .presenter-page .filter-label,
-.presenter-insights :is(button, .hint, .interest-value small, [role="status"]) { font-size: 15px; }
+.presenter-insights :is(button, .hint, [role="status"]) { font-size: 15px; }
 .presenter-page .category-filter button { font-size: 13px; }
 .presenter-page .question-list .actions button { font-size: 14px; }
 .presenter-page .category-select { font-size: clamp(15px, 1.2vw, 18px); }
 .presenter-page .question-body,
 .presenter-insights :is(li, details p, strong) { font-size: clamp(18px, 1.6vw, 23px); }
-.presenter-insights .interest-chart li { grid-template-columns: minmax(0, 7.5em) minmax(20px, 1fr) auto; }
 .presenter-page details.box > summary { font-size: 17px; }
 .presenter-page .home-dialog .home-primary, .share-copy button { background: var(--carrot); color: var(--ink); }
 .presenter-page .home-dialog input { box-sizing: border-box; width: 100%; padding: 10px; }

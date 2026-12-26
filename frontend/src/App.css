@@ -352,58 +352,69 @@ button.voted:hover {
 }
 
 /* Audience interest chart on the presenter page (US11) */
+.interest-top-question {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--carrot-dark);
+  background: var(--carrot-tint);
+}
+
+.interest-top-question p {
+  margin: 4px 0 0;
+}
+
 .interest-chart {
   list-style: none;
   padding: 0;
-  margin: 6px 0 0;
+  margin: 16px 0 0;
   display: grid;
-  gap: 6px;
+  gap: 14px;
 }
 
 .interest-chart li {
   display: grid;
-  grid-template-columns: 7.5em minmax(0, 1fr) 4.5em;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
+}
+
+.interest-row-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
 }
 
 .interest-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 650;
 }
 
 .interest-track {
-  height: 14px;
+  height: 12px;
   background-color: var(--theme-hover, #f0f0f0);
-  border-radius: 3px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .interest-bar {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: inherit;
+  background-color: var(--carrot-dark);
   transition: width 0.4s ease;
 }
 
 .interest-value {
-  text-align: right;
+  color: var(--theme-muted, #666);
+  font-size: .9em;
   font-variant-numeric: tabular-nums;
 }
 
-.interest-value small {
-  color: var(--theme-muted, #666);
+.interest-value strong {
+  color: var(--theme-text, #222);
 }
 
-.bar-theory { background-color: #1a56b0; }
-.bar-exercises { background-color: #1a7f37; }
-.bar-exam { background-color: #b00020; }
-.bar-organization { background-color: #c77700; }
-.bar-feedback { background-color: #6b2fb3; }
-.bar-other { background-color: #777; }
-.bar-unsorted { background-color: var(--theme-border, #bbb); }
+@media (prefers-reduced-motion: reduce) {
+  .interest-bar { transition: none; }
+}
 
 .question-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }

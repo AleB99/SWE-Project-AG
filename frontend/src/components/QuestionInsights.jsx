@@ -53,7 +53,6 @@ export default function QuestionInsights({ eventId, questions, questionsLoaded }
         {ranked.length === 0 ? <p>No votes yet.</p> :
           <ol>{ranked.map((q) => <li key={q.id}>
             {q.text} · {q.votes} {q.votes === 1 ? "vote" : "votes"}
-            <progress aria-label={q.text} value={q.votes} max={ranked[0].votes} />
           </li>)}</ol>}
       </details>
       <h3>Related questions</h3>

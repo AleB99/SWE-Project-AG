@@ -2,36 +2,55 @@
 // so the presenter sees at a glance which topics the audience cares about most.
 // It updates live with the question list.
 import { CATEGORIES } from "../categories";
-import { UNSORTED, barWidth, interestByCategory } from "../interest";
+import { barWidth, interestByCategory } from "../interest";
+import { topFive } from "../sortQuestions";
 
 function InterestChart({ questions }) {
   const rows = interestByCategory(questions, CATEGORIES);
+  const [topQuestion] = topFive(questions);
   const totalVotes = rows.reduce((sum, row) => sum + row.votes, 0);
+
+  const barRows = totalVotes > 0 ? rows : rows.map((row) => ({ votes: row.questions }));
 
   return (
     <section className="box">
       <h3>Audience interest</h3>
+      {topQuestion && (
+        <div className="interest-top-question">
+          <div className="interest-row-heading">
+            <strong>Most upvoted question</strong>
+            <span className="interest-value">
+              {topQuestion.votes} {topQuestion.votes === 1 ? "vote" : "votes"}
+            </span>
+          </div>
+          <p className="question-text">{topQuestion.text}</p>
+        </div>
+      )}
       {rows.length === 0 ? (
-        <p className="hint">The chart appears with the first questions.</p>
+        <p className="hint">Audience votes will appear here once people ask questions.</p>
       ) : (
         <>
           <p className="hint">
-            Votes per category · {totalVotes} {totalVotes === 1 ? "vote" : "votes"} in total
+            {totalVotes === 0
+              ? "No votes yet · Bars show questions by category"
+              : `Votes by category · ${totalVotes} ${totalVotes === 1 ? "vote" : "votes"} total`}
           </p>
-          <ul className="interest-chart">
-            {rows.map((row) => (
+          <ul className="interest-chart" role="list">
+            {rows.map((row, index) => (
               <li key={row.category}>
-                <span className="interest-label">{row.category}</span>
-                <span className="interest-track">
+                <div className="interest-row-heading">
+                  <span className="interest-label">{row.category}</span>{" "}
+                  <span className="interest-value">
+                    <strong>{row.votes} {row.votes === 1 ? "vote" : "votes"}</strong>
+                    {" · "}
+                    {row.questions} {row.questions === 1 ? "question" : "questions"}
+                  </span>
+                </div>
+                <span className="interest-track" aria-hidden="true">
                   <span
-                    className={`interest-bar bar-${
-                      row.category === UNSORTED ? "unsorted" : row.category.toLowerCase()
-                    }`}
-                    style={{ width: `${barWidth(row.votes, rows)}%` }}
+                    className="interest-bar"
+                    style={{ width: `${barWidth(barRows[index].votes, barRows)}%` }}
                   />
-                </span>
-                <span className="interest-value">
-                  {row.votes} <small>({row.questions} q.)</small>
                 </span>
               </li>
             ))}
