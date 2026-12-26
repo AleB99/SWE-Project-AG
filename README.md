@@ -24,10 +24,11 @@ browser ─▶ gateway (nginx, port 8080, the only public container)
 
 services call each other directly, never through the gateway:
            question ──"does the event exist / is it open?"──▶ event
-           event ──"event deleted, remove its questions"──▶ question
+           event ──"event deleted"──▶ RabbitMQ ──▶ question
+           question ──"categorize question"──▶ RabbitMQ ──▶ question worker
 ```
 
-Each service is its own container with its **own SQLite database** and talks to the others only over HTTP/JSON.
+The event and question services each own a SQLite database. Synchronous service calls use HTTP/JSON. RabbitMQ carries background work.
 
 | Container | Owns | Does |
 |---|---|---|
@@ -35,9 +36,30 @@ Each service is its own container with its **own SQLite database** and talks to 
 | `frontend` | – | nginx serving the built React website (a second nginx, only for files) |
 | `event` | `events.db` | create, find by join code, close/reopen, delete events; deletes closed events after 7 days |
 | `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the ai-service |
+| `rabbitmq` | `rabbitmq-data` volume | durable event-deletion and categorization queues |
 | `ai-service` | – | AI category + inappropriate flag for a question text |
 | `ollama` | `ollama-models` volume | runs the `qwen3:4b` model for the ai-service |
 | `ollama-pull` | – | one-time helper: downloads the model if missing, then exits (`Exited (0)` is normal) |
+
+### Background jobs
+
+Compose starts RabbitMQ on the internal network. The event service publishes to
+`liveqa.event.deleted` after deleting an event. The question service publishes to
+`liveqa.question.categorize` after saving a question and consumes both queues with
+separate workers. Workers acknowledge deliveries after processing, and the queues
+and messages are durable. Messages contain IDs, so the categorization worker
+loads the current question from SQLite before calling the AI service.
+
+Publishing happens after the database write. If publication fails or the model
+is unavailable, the existing uncategorized-question and orphan-cleanup scans
+recover the work from the databases. Submissions and event deletions can continue
+while the broker is offline.
+
+For standalone deployments, set `RABBITMQ_URL` on both services to use the queues.
+Without it, local development uses the existing HTTP deletion notification and
+in-process categorization task. Compose uses a local default broker password.
+Set `RABBITMQ_PASSWORD` before first startup to override it, using URL-safe
+characters because the value is interpolated into the AMQP URL.
 
 ## Project structure
 
@@ -97,7 +119,7 @@ sessions                 questions ──1:n──▶ votes
    └────────── by ID only ──┘
 ```
 
-Inside one database there are real foreign keys (`votes → questions`). Between databases there are only IDs: `session_id` points to an event in another service. So when an event is deleted, the event service tells the question service to delete its questions; if that message gets lost, the question service finds and removes leftovers itself within an hour.
+Inside one database there are real foreign keys (`votes → questions`). Between databases there are only IDs: `session_id` points to an event in another service. So when an event is deleted, the event service queues a deletion notification; if that message gets lost, the question service finds and removes leftovers itself within an hour.
 
 | Database | Table | Columns | Notes |
 |---|---|---|---|
@@ -137,12 +159,12 @@ Every service is its own image and starts on its own, on any host. If a service 
 |---|---|---|---|---|
 | `liveqa-gateway` | 80 | `FRONTEND_URL`, `EVENT_URL`, `QUESTION_URL` | frontend, event, question | starts anyway; that path answers 502/504 |
 | `liveqa-frontend` | 80 | `LIVEQA_PUBLIC_HOST` | – | – |
-| `liveqa-event` | 8000 | `QUESTION_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | question | works; leftover questions are cleaned up later |
-| `liveqa-question` | 8000 | `EVENT_SERVICE_URL`, `AI_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | event, ai-service | 503 without event; no category without ai-service (filled in later) |
+| `liveqa-event` | 8000 | `RABBITMQ_URL`, `QUESTION_SERVICE_URL` (without a broker), `LIVEQA_DB_PATH`; volume on `/data` | RabbitMQ or question | works; leftover questions are cleaned up later |
+| `liveqa-question` | 8000 | `RABBITMQ_URL`, `EVENT_SERVICE_URL`, `AI_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | RabbitMQ, event, ai-service | 503 without event; no category without ai-service (filled in later) |
 | `liveqa-ai-service` | 8000 | `OLLAMA_URL`, `OLLAMA_MODEL` | Ollama | `/categorize` answers 503 |
 | `ollama/ollama:0.40.16` | 11434 | volume on `/root/.ollama` | – | – |
 
-All except Ollama have `GET /health`. Build the images (or `podman-compose build`), then run them, for example each on a different server:
+The gateway, frontend and FastAPI services have `GET /health`. Build the images (or `podman-compose build`), then run them, for example each on a different server:
 
 ```bash
 for s in event question; do podman build -t liveqa-$s backend/$s-service; done

@@ -10,7 +10,7 @@ import secrets
 import threading
 from contextlib import asynccontextmanager, suppress
 
-from app import ai_client, events
+from app import ai_client, events, messaging
 from app.database import store
 from app.models import Category, PublicQuestion, Question
 from fastapi import BackgroundTasks, Body, FastAPI, HTTPException, Query, Request, Response
@@ -29,6 +29,12 @@ def categorize_question(question_id: int, text: str) -> None:
     result = ai_client.categorize(text)
     if result:
         store.set_category(question_id, result["category"], result["inappropriate"])
+
+
+def categorize_delivery(session_id: int, question_id: int) -> None:
+    question = store.get_question(session_id, question_id)
+    if question is not None and question.category is None:
+        categorize_question(question.id, question.text)
 
 
 def categorize_missing() -> int:
@@ -73,6 +79,15 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(repeat(categorize_missing, CATCH_UP_INTERVAL_SECONDS)),
         asyncio.create_task(repeat(delete_orphans, ORPHAN_CLEANUP_INTERVAL_SECONDS)),
     ]
+    if messaging.URL:
+        tasks.extend([
+            asyncio.create_task(asyncio.to_thread(
+                messaging.consume, messaging.CATEGORIZE, categorize_delivery, 2, stopping,
+            )),
+            asyncio.create_task(asyncio.to_thread(
+                messaging.consume, messaging.EVENT_DELETED, store.delete_for_session, 1, stopping,
+            )),
+        ])
     yield
     stopping.set()
     for task in tasks:
@@ -157,7 +172,10 @@ def create_question(
     if question is None:
         raise HTTPException(status_code=409, detail="Event has been deleted")
     # Runs after the response is sent, so submitting never waits for the AI
-    background_tasks.add_task(categorize_question, question.id, question.text)
+    if messaging.URL:
+        background_tasks.add_task(messaging.publish_categorization, session_id, question.id)
+    else:
+        background_tasks.add_task(categorize_question, question.id, question.text)
     return question
 
 

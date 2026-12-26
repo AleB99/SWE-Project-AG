@@ -1,4 +1,4 @@
 # Everything needed to run, test and lint the backend services locally (one shared venv).
-# All services have the same requirements, so one of them is enough.
+# The event service requirements also cover the question and AI services.
 -r event-service/requirements.txt
 ruff>=0.8

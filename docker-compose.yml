@@ -48,6 +48,7 @@ services:
     environment:
       LIVEQA_DB_PATH: /data/events.db
       QUESTION_SERVICE_URL: http://question:8000
+      RABBITMQ_URL: amqp://liveqa:${RABBITMQ_PASSWORD:-liveqa-local}@rabbitmq:5672/%2F
     volumes:
       - event-data:/data
     healthcheck:
@@ -64,6 +65,7 @@ services:
       LIVEQA_DB_PATH: /data/questions.db
       EVENT_SERVICE_URL: http://event:8000
       AI_SERVICE_URL: http://ai-service:8000
+      RABBITMQ_URL: amqp://liveqa:${RABBITMQ_PASSWORD:-liveqa-local}@rabbitmq:5672/%2F
     volumes:
       - question-data:/data
     # Starts without waiting for the model download: questions asked meanwhile
@@ -73,6 +75,20 @@ services:
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
       interval: 30s
+      timeout: 5s
+    restart: unless-stopped
+
+  rabbitmq:
+    image: docker.io/library/rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: liveqa
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-liveqa-local}
+    hostname: rabbitmq
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
       timeout: 5s
     restart: unless-stopped
 
@@ -121,3 +137,4 @@ volumes:
   event-data:
   question-data:
   ollama-models:
+  rabbitmq-data:
