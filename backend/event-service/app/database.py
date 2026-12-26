@@ -28,7 +28,8 @@ class EventStore:
                     title TEXT NOT NULL,
                     join_code TEXT NOT NULL UNIQUE,
                     closed_at TEXT,
-                    presenter_key_hash TEXT
+                    presenter_key_hash TEXT,
+                    allow_vote_removal INTEGER NOT NULL DEFAULT 1
                 )
                 """
             )
@@ -39,6 +40,9 @@ class EventStore:
 
             if "owner_id" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN owner_id INTEGER")
+
+            if "allow_vote_removal" not in columns:
+                connection.execute("ALTER TABLE sessions ADD COLUMN allow_vote_removal INTEGER NOT NULL DEFAULT 1")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
@@ -54,6 +58,7 @@ class EventStore:
             closed_at=row["closed_at"],
             protected=row["presenter_key_hash"] is not None,
             account_owned=row["owner_id"] is not None,
+            allow_vote_removal=bool(row["allow_vote_removal"]),
         )
 
     def create_session(self, title: str, owner_id: int | None = None) -> tuple[Session, str]:
@@ -121,6 +126,14 @@ class EventStore:
         with self._connect() as connection:
             row = connection.execute(
                 "UPDATE sessions SET title = ? WHERE id = ? RETURNING *", (title, session_id)
+            ).fetchone()
+            return self._session_from_row(row) if row else None
+
+    def set_vote_removal(self, session_id: int, allowed: bool) -> Session | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "UPDATE sessions SET allow_vote_removal = ? WHERE id = ? RETURNING *",
+                (allowed, session_id),
             ).fetchone()
             return self._session_from_row(row) if row else None
 

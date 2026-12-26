@@ -161,6 +161,16 @@ def rename_session(session_id: int, request: Request, response: Response, title:
     return session.model_copy(update={"can_manage": True})
 
 
+@app.patch("/sessions/{session_id}/vote-removal", response_model=Session)
+def set_vote_removal(session_id: int, request: Request, response: Response, allowed: bool):
+    require_presenter(session_id, read_presenter_token(request, session_id), account_id_for_request(request))
+    session = store.set_vote_removal(session_id, allowed)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    response.headers["Cache-Control"] = "no-store"
+    return session.model_copy(update={"can_manage": True})
+
+
 @app.patch("/sessions/{session_id}/closed", response_model=Session)
 def set_session_closed(
     session_id: int,

@@ -189,11 +189,14 @@ def get_questions(session_id: int, request: Request, response: Response, present
 @app.delete("/sessions/{session_id}/questions/{question_id}/vote", response_model=PublicQuestion)
 @app.post("/sessions/{session_id}/questions/{question_id}/vote", response_model=PublicQuestion)
 def vote_question(session_id: int, question_id: int, request: Request):
-    ensure_open(get_event_or_404(session_id))
+    event = get_event_or_404(session_id)
+    ensure_open(event)
+    removing = request.method == "DELETE"
+    if removing and not event.get("allow_vote_removal", True):
+        raise HTTPException(status_code=403, detail="The presenter disabled vote withdrawal.")
     participant_id = read_hex_cookie(request, PARTICIPANT_COOKIE)
     if participant_id is None:
         raise HTTPException(status_code=400, detail="Please reload the questions and allow cookies to vote.")
-    removing = request.method == "DELETE"
     question, counted = store.change_vote(session_id, question_id, participant_id, removing)
     if question is None:
         raise HTTPException(status_code=404, detail="Question not found")

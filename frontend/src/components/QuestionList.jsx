@@ -9,6 +9,7 @@ function QuestionList({
   questions,
   role,
   onVote,
+  allowVoteRemoval = true,
   onToggleAnswered,
   onRemove,
   onHide,
@@ -161,9 +162,9 @@ function QuestionList({
 
               <div className="actions">
                 {role === "participant" && (onVote || q.has_voted) && (
-                  <button disabled={!onVote} aria-pressed={q.has_voted}
+                  <button disabled={!onVote || (q.has_voted && !allowVoteRemoval)} aria-pressed={q.has_voted}
                     onClick={() => onVote(q.id, q.has_voted)}>
-                    {q.has_voted ? (onVote ? "Withdraw vote" : "Voted") : "Vote"}
+                    {q.has_voted ? (onVote && allowVoteRemoval ? "Withdraw vote" : "Voted") : "Vote"}
                   </button>
                 )}
                 {isPresenter && <button onClick={() => onHide(q)}>{q.hidden ? "Restore" : "Hide"}</button>}

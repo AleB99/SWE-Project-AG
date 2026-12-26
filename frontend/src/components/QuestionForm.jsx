@@ -1,7 +1,7 @@
 import { api } from "../api";
 import { useEffect, useState } from "react";
 
-export default function QuestionForm({ onAsk, eventId, questions = [], onVote }) {
+export default function QuestionForm({ onAsk, eventId, questions = [], onVote, allowVoteRemoval = true }) {
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -60,11 +60,11 @@ export default function QuestionForm({ onAsk, eventId, questions = [], onVote })
           <strong>Similar question</strong>
           <p>{suggestion.text}</p>
           <small>{suggestion.votes} {suggestion.votes === 1 ? "vote" : "votes"}</small>
-          <button type="button" disabled={voting} onClick={async () => {
+          <button type="button" disabled={voting || (suggestion.has_voted && !allowVoteRemoval)} onClick={async () => {
             setVoting(true);
             try { await onVote(suggestion.id, suggestion.has_voted); }
             finally { setVoting(false); }
-          }}>{suggestion.has_voted ? "Voted · Undo" : "Vote for this question"}</button>
+          }}>{suggestion.has_voted ? (allowVoteRemoval ? "Voted · Undo" : "Voted") : "Vote for this question"}</button>
         </aside>}
         <button disabled={pending || !text.trim() || [...text.trim()].length > 2000}>{suggestion ? "Ask my question" : "Ask"}</button>
       </form>

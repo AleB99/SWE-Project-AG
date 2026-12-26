@@ -63,6 +63,7 @@ function ParticipantEvent() {
     );
   }
 
+  const allowVoteRemoval = event.allow_vote_removal !== false;
   const isClosed = Boolean(event.closed_at) || eventGone;
 
   return (
@@ -87,11 +88,12 @@ function ParticipantEvent() {
       <div className="participant-content">
         {!isClosed && <details className="participant-compose" open>
           <summary>Ask a question</summary>
-          <QuestionForm eventId={event.id} questions={questions} onVote={handleVote} onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
+          <QuestionForm eventId={event.id} questions={questions} onVote={handleVote} allowVoteRemoval={allowVoteRemoval} onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
         </details>}
       <QuestionList
         questions={questions}
         role="participant"
+        allowVoteRemoval={allowVoteRemoval}
         onVote={isClosed ? undefined : handleVote}
       />
       </div>

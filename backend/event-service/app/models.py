@@ -19,6 +19,7 @@ class Session(BaseModel):
     protected: bool = False
     can_manage: bool = False
     account_owned: bool = False
+    allow_vote_removal: bool = True
 
     @computed_field
     @property

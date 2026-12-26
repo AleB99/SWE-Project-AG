@@ -84,3 +84,56 @@
 }
 
 .presenter-page .confirm-close { background: var(--carrot); border-color: var(--carrot); color: var(--ink); }
+
+.vote-setting {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  margin-bottom: 12px;
+  border: 1px solid var(--theme-border, #e4dfd6);
+  border-radius: 8px;
+  background: var(--theme-surface, #fff);
+}
+
+.vote-setting-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vote-setting [role="status"] { color: var(--theme-muted, #666); font-size: .9em; }
+.vote-setting [role="status"]:empty { display: none; }
+
+.vote-setting-switch {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 22px;
+  padding: 3px;
+  border: 1px solid var(--theme-border, #83838a);
+  border-radius: 999px;
+  background: var(--theme-hover, #eee);
+  cursor: pointer;
+}
+
+.vote-setting-switch::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--theme-muted, #665b52);
+}
+
+.vote-setting-switch:checked {
+  justify-content: flex-end;
+  background: var(--carrot);
+  border-color: var(--carrot);
+}
+
+.vote-setting-switch:checked::before { background: var(--ink); }
+.vote-setting-switch:disabled { cursor: default; opacity: .65; }

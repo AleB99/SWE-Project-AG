@@ -28,6 +28,8 @@ function PresenterEvent({ invitation = false }) {
   const eventPoller = useRef(null);
   const removeDialog = useRef(null);
   const closeDialog = useRef(null);
+  const [savingVoteRemoval, setSavingVoteRemoval] = useState(false);
+  const [voteRemovalStatus, setVoteRemovalStatus] = useState("");
   const [closing, setClosing] = useState(false);
   const [closeError, setCloseError] = useState("");
   const [questionToRemove, setQuestionToRemove] = useState(null);
@@ -52,6 +54,12 @@ function PresenterEvent({ invitation = false }) {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (voteRemovalStatus !== "Saved.") return;
+    const timeout = setTimeout(() => setVoteRemovalStatus(""), 2000);
+    return () => clearTimeout(timeout);
+  }, [voteRemovalStatus]);
+
   async function handleToggleAnswered(questionId, answered) {
     try {
       await runAction(() => api.setAnswered(event.id, questionId, !answered));
@@ -71,6 +79,23 @@ function PresenterEvent({ invitation = false }) {
 
   async function rename(id, title) {
     setEvent(await eventPoller.current.runAction(() => api.rename(id, title)));
+  }
+
+  async function handleVoteRemoval(allowed) {
+    setSavingVoteRemoval(true);
+    setVoteRemovalStatus("Saving…");
+    try {
+      await eventPoller.current.runAction(async () => {
+        setEvent(await api.setVoteRemoval(event.id, allowed));
+      });
+      setVoteRemovalStatus("Saved.");
+    } catch (error) {
+      setVoteRemovalStatus(error.status === 403
+        ? "Only the presenter can change this setting."
+        : "The change wasn’t saved. Try switching it again.");
+    } finally {
+      setSavingVoteRemoval(false);
+    }
   }
 
   async function handleHide(q) {
@@ -188,6 +213,16 @@ function PresenterEvent({ invitation = false }) {
           })}>{name}</button>)}
       </div>
       <section hidden={tab !== "Event settings"} className="presenter-settings">
+        <div className="vote-setting">
+          <div className="vote-setting-row">
+            <label htmlFor="allow-vote-removal">Allow vote withdrawal</label>
+            <input id="allow-vote-removal" className="vote-setting-switch" type="checkbox" role="switch"
+              checked={event.allow_vote_removal !== false}
+              disabled={savingVoteRemoval || eventGone}
+              onChange={(e) => handleVoteRemoval(e.target.checked)} />
+            <span role="status">{voteRemovalStatus}</span>
+          </div>
+        </div>
         <div className="actions">
           <RenameEventButton event={event} onRename={rename}>Rename</RenameEventButton>
           <button disabled={closing} onClick={() => {
