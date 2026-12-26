@@ -10,6 +10,24 @@ function readGroups(storageKey) {
   }
 }
 
+function QuestionGroup({ group, byId, busy, onUngroup }) {
+  return (
+    <details className="question-group" open>
+      <summary>{group.title} · {group.question_ids.length} questions</summary>
+      <ul className="question-group-members">
+        {group.question_ids.map((id) => (
+          <li key={id} className="question-group-member">
+            <span className="question-text">{byId.get(id).text}</span>
+            <button type="button" disabled={busy} onClick={() => onUngroup(group, id)}>
+              Ungroup
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export default function QuestionInsights({ eventId, questions, questionsLoaded }) {
   const storageKey = `liveqa-ai-groups:${eventId}`;
   const [groups, setGroups] = useState(() => readGroups(storageKey));
@@ -44,15 +62,24 @@ export default function QuestionInsights({ eventId, questions, questionsLoaded }
     }
   }
 
+  function ungroupQuestion(group, questionId) {
+    const remaining = group.question_ids.filter((id) => id !== questionId);
+    setGroups((previous) => previous.flatMap((item) => {
+      if (item !== group) return [item];
+      return remaining.length > 1 ? [{ ...group, question_ids: remaining }] : [];
+    }));
+    setStatus(remaining.length > 1 ? "Question removed from group." : "Group split into individual questions.");
+  }
+
   return (
     <section className="box">
       <h3>Related questions</h3>
       <button disabled={busy || questions.length < 2} onClick={groupQuestions}>Group with AI</button>
       <p role="status">{status}</p>
-      {currentGroups.map((g) => <div key={g.question_ids[0]}>
-        <strong>{g.title}</strong>
-        <ul>{g.question_ids.map((id) => <li key={id}>{byId.get(id).text}</li>)}</ul>
-      </div>)}
+      {currentGroups.map((group) => (
+        <QuestionGroup key={group.question_ids.join(",")} group={group}
+          byId={byId} busy={busy} onUngroup={ungroupQuestion} />
+      ))}
     </section>
   );
 }

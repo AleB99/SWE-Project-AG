@@ -137,3 +137,30 @@
 
 .vote-setting-switch:checked::before { background: var(--ink); }
 .vote-setting-switch:disabled { cursor: default; opacity: .65; }
+
+.question-group {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-border, #e4dfd6);
+  border-radius: 8px;
+}
+
+.question-group-members {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.question-group-member {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.question-group-member .question-text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
