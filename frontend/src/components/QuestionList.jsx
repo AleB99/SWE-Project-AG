@@ -1,5 +1,5 @@
 // Shared question list for the participant and presenter views.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CATEGORIES } from "../categories";
 import { SORT_OPTIONS, sortQuestions } from "../sortQuestions";
 
@@ -18,6 +18,13 @@ function QuestionList({
 }) {
   const [filter, setFilter] = useState(null);
   const [sort, setSort] = useState("top");
+  const [blockedVote, setBlockedVote] = useState(null);
+
+  useEffect(() => {
+    if (!blockedVote) return;
+    const timeout = setTimeout(() => setBlockedVote(null), 1000);
+    return () => clearTimeout(timeout);
+  }, [blockedVote]);
   const isPresenter = role === "presenter";
   const [status, setStatus] = useState("All");
   const byStatus = questions.filter((q) => {
@@ -162,10 +169,23 @@ function QuestionList({
 
               <div className="actions">
                 {role === "participant" && (onVote || q.has_voted) && (
-                  <button disabled={!onVote || (q.has_voted && !allowVoteRemoval)} aria-pressed={q.has_voted}
-                    onClick={() => onVote(q.id, q.has_voted)}>
-                    {q.has_voted ? (onVote && allowVoteRemoval ? "Withdraw vote" : "Voted") : "Vote"}
-                  </button>
+                  <div className="question-vote-control">
+                    <button disabled={!onVote} aria-pressed={q.has_voted}
+                      onClick={() => {
+                        if (q.has_voted && !allowVoteRemoval) {
+                          setBlockedVote({ id: q.id });
+                        } else {
+                          setBlockedVote(null);
+                          onVote(q.id, q.has_voted);
+                        }
+                      }}>
+                      {q.has_voted ? (onVote && allowVoteRemoval ? "Withdraw vote" : "Voted") : "Vote"}
+                    </button>
+                    <small className="vote-withdrawal-note" role="status">
+                      {onVote && q.has_voted && !allowVoteRemoval && blockedVote?.id === q.id
+                        ? "Vote withdrawal is disabled." : ""}
+                    </small>
+                  </div>
                 )}
                 {isPresenter && <button onClick={() => onHide(q)}>{q.hidden ? "Restore" : "Hide"}</button>}
                 {isPresenter && (

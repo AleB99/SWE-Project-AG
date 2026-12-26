@@ -78,3 +78,16 @@
   font-size: 20px;
   padding: 8px 15px;
 }
+
+.question-vote-control {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.vote-withdrawal-note {
+  color: var(--theme-muted, #65584e);
+  font-size: 13px;
+}
+
+.vote-withdrawal-note:empty { position: absolute; }

@@ -56,7 +56,7 @@ function PresenterEvent({ invitation = false }) {
 
   useEffect(() => {
     if (voteRemovalStatus !== "Saved.") return;
-    const timeout = setTimeout(() => setVoteRemovalStatus(""), 2000);
+    const timeout = setTimeout(() => setVoteRemovalStatus(""), 1000);
     return () => clearTimeout(timeout);
   }, [voteRemovalStatus]);
 
