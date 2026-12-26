@@ -36,8 +36,10 @@ export default function QuestionForm({ onAsk, eventId, questions = [], onVote, a
       setMatch(null);
       setText("");
       setMessage(result?.status === "pending" ? "" : "Question submitted.");
-    } catch {
-      setMessage("Could not submit your question. Your draft is still here.");
+    } catch (error) {
+      setMessage(error.status === 429
+        ? "Too many requests. Wait a moment and try again. Your draft is still here."
+        : "Could not submit your question. Your draft is still here.");
     } finally {
       setPending(false);
     }

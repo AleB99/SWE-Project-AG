@@ -140,13 +140,15 @@ Inside one database there are real foreign keys (`votes → questions`). Between
 Needs Podman with `podman-compose` (or Docker with `docker compose`). From the project root:
 
 ```bash
-LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
+./run.sh
 ```
 
-Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's network address in the QR code, so phones on the same Wi-Fi can join at `http://<that address>:8080`.
+Open the printed LAN URL, for example **http://192.168.1.20:8080**. Connect your phone to the same network and scan the event QR code. The launcher detects the host IPv4 address and provides it to Compose for invitation links.
+
+If you have multiple network interfaces or run on a system without the Linux `ip` command, set the Wi-Fi address explicitly, for example `LIVEQA_PUBLIC_HOST=192.168.1.20 ./run.sh`.
 
 - **First start** downloads the AI model (~2.5 GB). The app works meanwhile; categories appear once the model is ready.
-- **After a reboot** the containers are stopped: run `podman-compose up -d` again.
+- **After a reboot** the containers are stopped: run `./run.sh` again.
 - **After changing code** run the full command again (`--build` rebuilds the images).
 - **Stop:** `podman-compose down`. Data is kept in volumes; `down -v` deletes all events and the model.
 - **The AI answers on the CPU:** a few seconds per question, 10-20 s for the first one while the model loads.
@@ -204,7 +206,7 @@ python3 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt  
 cd backend/event-service    && ../../.venv/bin/uvicorn app.main:app --reload --port 8000
 cd backend/question-service && ../../.venv/bin/uvicorn app.main:app --reload --port 8002
 cd backend/ai-service      && ../../.venv/bin/uvicorn app.main:app --reload --port 8001   # optional: AI categories
-cd frontend && npm install && npm run dev                                         # http://localhost:5173
+cd frontend && npm install && npm run dev                                         # open the Network URL printed by Vite
 ```
 
 API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev databases are created in each service folder in `backend/` (`events.db`, `questions.db`), separate from the Docker ones. The defaults already point the services at each other on these ports:
@@ -216,7 +218,7 @@ API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev d
 | `QUESTION_SERVICE_URL` | event | `http://localhost:8002` |
 | `AI_SERVICE_URL` | question | `http://localhost:8001` |
 | `OLLAMA_URL` / `OLLAMA_MODEL` | ai-service | `http://localhost:11434` / `qwen3:4b` |
-| `LIVEQA_PUBLIC_HOST` | frontend | auto-detected (dev), needed in Docker |
+| `LIVEQA_PUBLIC_HOST` | frontend | auto-detected by Vite and by `./run.sh` |
 
 ## Tests
 
@@ -276,6 +278,28 @@ POST /categorize   {"text": "When is the exam?"}
 422 invalid request · 503 AI model unavailable (the question service retries every minute)
 ```
 
+## API rate limits
+
+The Nginx gateway applies these limits per client IP.
+
+| Requests | Sustained rate | Burst allowance |
+|---|---:|---:|
+| `GET`, `HEAD`, and `OPTIONS` under `/api/` | 120 requests/sec | 240 |
+| Other methods under `/api/` | 15 requests/sec | 45 |
+| `POST` to `/api/account/login`, `/api/account/register`, or `/api/sessions/{id}/questions/{groups,similar}` | 3 requests/sec | 15 |
+
+The stricter limit applies alongside the general write limit. Bursts within the
+allowance are processed immediately. The gateway returns HTTP 429 with a JSON
+`detail` and `Retry-After: 1` when a request exceeds a limit. The question form
+keeps the draft so the participant can retry. Login also has a separate
+application-level limit per email address.
+
+Static pages and health checks are outside these limits. The limits apply to
+requests through Nginx in Compose. Vite development requests go directly to the
+services. To change the limits, edit the zones and burst values in
+[gateway/nginx.conf.template](gateway/nginx.conf.template) and rebuild with
+`./run.sh`.
+
 ## Participant load tests
 
 Create a dedicated open event and use its code with Locust. Run these commands from the AG repository in a test virtual environment.
@@ -286,5 +310,10 @@ locust -f tests/load/locustfile.py --host http://localhost:8080 --event-code ABC
 ```
 
 Open the Locust UI on port 8089 to choose the number of users. The read-only profile joins and polls questions every two seconds and event details every five seconds. The mixed profile also submits questions and adds or withdraws votes.
+
+Clients behind a shared NAT and simulated users on a single Locust runner share
+the gateway allowance for their IP. Count HTTP 429 responses separately when
+interpreting the results, since the gateway rejects those requests before they
+reach a backend service.
 
 While a participant drafts a question, the question service can ask `ai-service` for one similar open, visible question from the same event. The participant can vote, undo their vote or submit their own draft. An unavailable AI service never blocks submission.

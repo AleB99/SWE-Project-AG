@@ -1,5 +1,43 @@
+# Classify the normalized path captured before API locations rewrite $uri.
+# Empty keys bypass a zone. Use the peer address, which callers cannot spoof
+# with X-Forwarded-For when connecting directly to the gateway.
+map "$request_method:$api_path" $api_read_key {
+    default "";
+    ~^(GET|HEAD|OPTIONS):/api/ $binary_remote_addr;
+}
+
+map "$request_method:$api_path" $api_write_key {
+    default "";
+    ~^(GET|HEAD|OPTIONS): "";
+    ~^[^:]+:/api/ $binary_remote_addr;
+}
+
+map "$request_method:$api_path" $api_expensive_key {
+    default "";
+    ~^POST:/api/(account/(login|register)|sessions/[0-9]+/questions/(groups|similar))/?$ $binary_remote_addr;
+}
+
+limit_req_zone $api_read_key zone=api_reads:10m rate=120r/s;
+limit_req_zone $api_write_key zone=api_writes:10m rate=15r/s;
+limit_req_zone $api_expensive_key zone=api_expensive:10m rate=3r/s;
+
 server {
     listen 80;
+    set $api_path $uri;
+
+    # Allow bursts for viewers who arrive or refresh together behind one IP.
+    limit_req zone=api_reads burst=240 nodelay;
+    limit_req zone=api_writes burst=45 nodelay;
+    limit_req zone=api_expensive burst=15 nodelay;
+    limit_req_status 429;
+    error_page 429 = @rate_limited;
+
+    location @rate_limited {
+        default_type application/json;
+        add_header Retry-After 1 always;
+        add_header Cache-Control no-store always;
+        return 429 '{"detail":"Too many requests. Try again shortly."}';
+    }
 
     # Re-resolve names every 2 s: a restarted container gets a new IP
     resolver ${NGINX_LOCAL_RESOLVERS} valid=2s ipv6=off;

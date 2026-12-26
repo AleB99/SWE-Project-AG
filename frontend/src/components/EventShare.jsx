@@ -3,10 +3,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 
-// "localhost" only works on this computer, so phones scanning the QR code
-// need the computer's network address instead. The dev server tells us the
-// current one (see vite.config.js); we ask again every 10 seconds, so the
-// QR code follows when the computer switches networks.
+// A phone needs a reachable address. When the presenter opens the app locally,
+// use the configured host in Compose or the detected address in development.
 function useShareOrigin() {
   const { hostname, protocol, port, origin } = window.location;
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
@@ -24,13 +22,15 @@ function useShareOrigin() {
     return () => clearInterval(interval);
   }, [isLocal]);
 
-  if (isLocal && lanHost) return `${protocol}//${lanHost}${port ? `:${port}` : ""}`;
-  return origin;
+  if (!isLocal) return origin;
+  return lanHost ? `${protocol}//${lanHost}${port ? `:${port}` : ""}` : "";
 }
 
 function EventShare({ session, projection = false, presenterTab }) {
   const [message, setMessage] = useState("");
-  const joinUrl = `${useShareOrigin()}/join/${session.join_code}`;
+  const shareOrigin = useShareOrigin();
+  const joinUrl = shareOrigin ? `${shareOrigin}/join/${session.join_code}` : "";
+  const unavailable = "Open Live Q&A using your computer’s LAN IP address to show a scannable QR code.";
 
   async function copyLink() {
     try {
@@ -45,7 +45,9 @@ function EventShare({ session, projection = false, presenterTab }) {
 
   if (projection) {
     return <div className="invite-poster">
-      <QRCodeSVG value={joinUrl} size={512} marginSize={4} title="Scan to join the event" />
+      {joinUrl
+        ? <QRCodeSVG value={joinUrl} size={512} marginSize={4} title="Scan to join the event" />
+        : <p>{unavailable}</p>}
       <span>Join code</span>
       <strong>{session.join_code}</strong>
     </div>;
@@ -55,17 +57,21 @@ function EventShare({ session, projection = false, presenterTab }) {
     <section className="box share-panel">
       <h2>Invite Participants</h2>
       <div className="share-grid">
-        <QRCodeSVG value={joinUrl} size={160} marginSize={4} title="Scan to join the event" />
+        {joinUrl
+          ? <QRCodeSVG value={joinUrl} size={160} marginSize={4} title="Scan to join the event" />
+          : <p>{unavailable}</p>}
         <div className="share-fields">
           <span>Join code</span>
           <strong>{session.join_code}</strong>
-          <Link to={`/event/${session.id}/invite`} state={{ presenterTab }}>Show large QR code →</Link>
-          <label htmlFor="share-url">Share link</label>
-          <div className="share-copy">
-            <input id="share-url" readOnly value={joinUrl} />
-            <button onClick={copyLink}>Copy link</button>
-          </div>
-          <span role="status">{message}</span>
+          {joinUrl && <>
+            <Link to={`/event/${session.id}/invite`} state={{ presenterTab }}>Show large QR code →</Link>
+            <label htmlFor="share-url">Share link</label>
+            <div className="share-copy">
+              <input id="share-url" readOnly value={joinUrl} />
+              <button onClick={copyLink}>Copy link</button>
+            </div>
+            <span role="status">{message}</span>
+          </>}
         </div>
       </div>
     </section>
