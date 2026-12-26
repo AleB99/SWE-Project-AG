@@ -1,6 +1,9 @@
-# Start the whole app with ./run.sh and open the LAN URL it prints.
-# The launcher sets LIVEQA_PUBLIC_HOST for phone-friendly QR links.
-
+# Runs the whole app: podman-compose up --build -d   (or: docker compose up --build -d)
+# Then open http://localhost:8080
+#
+# So phones can join via the QR code, pass this computer's network address:
+#   LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
+#
 # Each service is also its own image that runs on its own: see "Deploy each
 # container" in the README for its settings.
 

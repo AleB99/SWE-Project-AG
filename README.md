@@ -140,15 +140,13 @@ Inside one database there are real foreign keys (`votes → questions`). Between
 Needs Podman with `podman-compose` (or Docker with `docker compose`). From the project root:
 
 ```bash
-./run.sh
+LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
 ```
 
-Open the printed LAN URL, for example **http://192.168.1.20:8080**. Connect your phone to the same network and scan the event QR code. The launcher detects the host IPv4 address and provides it to Compose for invitation links.
-
-If you have multiple network interfaces or run on a system without the Linux `ip` command, set the Wi-Fi address explicitly, for example `LIVEQA_PUBLIC_HOST=192.168.1.20 ./run.sh`.
+Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's network address in the QR code, so phones on the same Wi-Fi can join at `http://<that address>:8080`.
 
 - **First start** downloads the AI model (~2.5 GB). The app works meanwhile; categories appear once the model is ready.
-- **After a reboot** the containers are stopped: run `./run.sh` again.
+- **After a reboot** the containers are stopped: run `podman-compose up -d` again.
 - **After changing code** run the full command again (`--build` rebuilds the images).
 - **Stop:** `podman-compose down`. Data is kept in volumes; `down -v` deletes all events and the model.
 - **The AI answers on the CPU:** a few seconds per question, 10-20 s for the first one while the model loads.
@@ -218,7 +216,7 @@ API docs of each service at `/docs` (e.g. http://localhost:8000/docs). The dev d
 | `QUESTION_SERVICE_URL` | event | `http://localhost:8002` |
 | `AI_SERVICE_URL` | question | `http://localhost:8001` |
 | `OLLAMA_URL` / `OLLAMA_MODEL` | ai-service | `http://localhost:11434` / `qwen3:4b` |
-| `LIVEQA_PUBLIC_HOST` | frontend | auto-detected by Vite and by `./run.sh` |
+| `LIVEQA_PUBLIC_HOST` | frontend | auto-detected by Vite, passed to Compose for LAN invitations |
 
 ## Tests
 
@@ -297,8 +295,7 @@ application-level limit per email address.
 Static pages and health checks are outside these limits. The limits apply to
 requests through Nginx in Compose. Vite development requests go directly to the
 services. To change the limits, edit the zones and burst values in
-[gateway/nginx.conf.template](gateway/nginx.conf.template) and rebuild with
-`./run.sh`.
+[gateway/nginx.conf.template](gateway/nginx.conf.template) and rerun the Compose command in [Run it](#run-it).
 
 ## Participant load tests
 
