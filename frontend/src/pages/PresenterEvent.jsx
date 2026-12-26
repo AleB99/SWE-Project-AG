@@ -11,6 +11,8 @@ import { formatDate } from "../formatDate";
 import { removeMyEventId } from "../myEvents";
 import { useQuestions } from "../useQuestions";
 import QuestionForm from "../components/QuestionForm";
+import SubmissionNotices from "../components/SubmissionNotices";
+import { useQuestionSubmissions } from "../useQuestionSubmissions";
 import QuestionInsights from "../components/QuestionInsights";
 import { createLivePoller } from "../livePoller";
 import EventShare from "../components/EventShare";
@@ -24,6 +26,7 @@ function PresenterEvent({ invitation = false }) {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [questions, , { runAction, eventGone, questionsLoaded }] = useQuestions(!invitation && event?.can_manage && event.id, true);
+  const submissions = useQuestionSubmissions(invitation ? null : id, runAction);
   const tab = ["Questions", "Insights", "Event settings"].includes(location.state?.presenterTab) ? location.state.presenterTab : "Questions";
   const eventPoller = useRef(null);
   const removeDialog = useRef(null);
@@ -161,6 +164,7 @@ function PresenterEvent({ invitation = false }) {
     return (
       <main>
         <p className="message">{message || "Loading event..."}</p>
+        <SubmissionNotices entries={submissions.entries} dismiss={submissions.dismiss} />
         {backButton}
       </main>
     );
@@ -255,13 +259,14 @@ function PresenterEvent({ invitation = false }) {
         ) : (
           message && <p className="message">{message}</p>
         )}
+      <SubmissionNotices entries={submissions.entries} dismiss={submissions.dismiss} />
       <div hidden={tab !== "Insights"}><div className="presenter-insights">
         {!eventGone && <InterestChart questions={visible} />}
         {!eventGone && <QuestionInsights key={event.id} eventId={event.id} questions={visible} questionsLoaded={questionsLoaded} />}
       </div></div>
       <div hidden={tab !== "Questions"}>
         {!isClosed && !eventGone && <details className="box"><summary>Ask your own question</summary>
-          <QuestionForm onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
+          <QuestionForm onAsk={submissions.ask} />
         </details>}
       <dialog ref={removeDialog} className="home-dialog delete-dialog" aria-labelledby="remove-question-title"
         aria-describedby="remove-question-detail" onCancel={(e) => { if (removing) e.preventDefault(); }}>

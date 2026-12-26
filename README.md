@@ -36,7 +36,7 @@ The event and question services each own a SQLite database. Synchronous service 
 | `frontend` | – | nginx serving the built React website (a second nginx, only for files) |
 | `event` | `events.db` | create, find by join code, close/reopen, delete events; deletes closed events after 7 days |
 | `question` | `questions.db` | ask, list, vote (once per person), mark answered, remove; gets AI categories from the ai-service |
-| `rabbitmq` | `rabbitmq-data` volume | durable event-deletion and categorization queues |
+| `rabbitmq` | `rabbitmq-data` volume | durable event-deletion, categorization, and pending-submission queues |
 | `ai-service` | – | AI category + inappropriate flag for a question text |
 | `ollama` | `ollama-models` volume | runs the `qwen3:4b` model for the ai-service |
 | `ollama-pull` | – | one-time helper: downloads the model if missing, then exits (`Exited (0)` is normal) |
@@ -45,7 +45,7 @@ The event and question services each own a SQLite database. Synchronous service 
 
 Compose starts RabbitMQ on the internal network. The event service publishes to
 `liveqa.event.deleted` after deleting an event. The question service publishes to
-`liveqa.question.categorize` after saving a question and consumes both queues with
+`liveqa.question.categorize` after saving a question and consumes its queues with
 separate workers. Workers acknowledge deliveries after processing, and the queues
 and messages are durable. Messages contain IDs, so the categorization worker
 loads the current question from SQLite before calling the AI service.
@@ -54,6 +54,14 @@ Publishing happens after the database write. If publication fails or the model
 is unavailable, the existing uncategorized-question and orphan-cleanup scans
 recover the work from the databases. Submissions and event deletions can continue
 while the broker is offline.
+
+When the event service is unavailable, the question service saves new
+submissions as pending and returns HTTP 202 with a private receipt. It publishes
+the submission ID to `liveqa.question.submit`. If RabbitMQ is also unavailable,
+a SQLite outbox retries publication. The worker retries verification while the
+event service is down. Once it can read the event, it posts the question if the
+event is open or records a rejection if it is closed or missing. The browser
+polls the receipt endpoint for the outcome.
 
 For standalone deployments, set `RABBITMQ_URL` on both services to use the queues.
 Without it, local development uses the existing HTTP deletion notification and
@@ -160,7 +168,7 @@ Every service is its own image and starts on its own, on any host. If a service 
 | `liveqa-gateway` | 80 | `FRONTEND_URL`, `EVENT_URL`, `QUESTION_URL` | frontend, event, question | starts anyway; that path answers 502/504 |
 | `liveqa-frontend` | 80 | `LIVEQA_PUBLIC_HOST` | – | – |
 | `liveqa-event` | 8000 | `RABBITMQ_URL`, `QUESTION_SERVICE_URL` (without a broker), `LIVEQA_DB_PATH`; volume on `/data` | RabbitMQ or question | works; leftover questions are cleaned up later |
-| `liveqa-question` | 8000 | `RABBITMQ_URL`, `EVENT_SERVICE_URL`, `AI_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | RabbitMQ, event, ai-service | 503 without event; no category without ai-service (filled in later) |
+| `liveqa-question` | 8000 | `RABBITMQ_URL`, `EVENT_SERVICE_URL`, `AI_SERVICE_URL`, `LIVEQA_DB_PATH`; volume on `/data` | RabbitMQ, event, ai-service | pending submissions with RabbitMQ when event is unavailable; categories catch up when AI recovers |
 | `liveqa-ai-service` | 8000 | `OLLAMA_URL`, `OLLAMA_MODEL` | Ollama | `/categorize` answers 503 |
 | `ollama/ollama:0.40.16` | 11434 | volume on `/root/.ollama` | – | – |
 
@@ -246,6 +254,7 @@ All through the gateway under `/api` (e.g. `http://localhost:8080/api/sessions`)
 | event | `PATCH` | `/sessions/{id}/title?title=...` | Rename an event 🔑 |
 | event | `DELETE` | `/sessions/{id}` | Delete; the question service removes its questions 🔑 |
 | question | `POST` | `/sessions/{id}/questions?text=...` | Ask a question. The React app sends JSON `{"text":"..."}`; the query parameter is also supported. |
+| question | `GET` | `/sessions/{id}/questions/submissions/{receipt}` | Check a pending submission using the private receipt from the 202 response |
 | question | `GET` | `/sessions/{id}/questions` | Visible questions and your cookie-based vote state. Add `?presenter=true` for the authorized moderation view |
 | question | `POST` | `/sessions/{id}/questions/{q_id}/vote` | Vote (409 if already voted) |
 | question | `DELETE` | `/sessions/{id}/questions/{q_id}/vote` | Withdraw this browser's vote |

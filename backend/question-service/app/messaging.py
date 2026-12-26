@@ -5,6 +5,7 @@ import os
 
 URL = os.environ.get("RABBITMQ_URL")
 CATEGORIZE = "liveqa.question.categorize"
+SUBMISSIONS = "liveqa.question.submit"
 EVENT_DELETED = "liveqa.event.deleted"
 logger = logging.getLogger(__name__)
 
@@ -19,21 +20,27 @@ def connect(pika):
     return pika.BlockingConnection(parameters)
 
 
-def publish_categorization(session_id: int, question_id: int) -> None:
+def publish(queue: str, *ids: int) -> bool:
     import pika
 
     try:
         with connect(pika) as connection:
             channel = connection.channel()
-            channel.queue_declare(queue=CATEGORIZE, durable=True)
+            channel.queue_declare(queue=queue, durable=True)
             channel.confirm_delivery()
             channel.basic_publish(
-                exchange="", routing_key=CATEGORIZE, mandatory=True,
-                body=json.dumps([session_id, question_id]),
+                exchange="", routing_key=queue, mandatory=True,
+                body=json.dumps(ids),
                 properties=pika.BasicProperties(delivery_mode=2),
             )
+        return True
     except (pika.exceptions.AMQPError, OSError):
-        logger.warning("Could not enqueue question %s. The recovery scan will retry it.", question_id)
+        logger.warning("Could not publish to %s. The recovery scan will retry it.", queue)
+        return False
+
+
+def publish_categorization(session_id: int, question_id: int) -> None:
+    publish(CATEGORIZE, session_id, question_id)
 
 
 def consume(queue, handler, argument_count, stopping):
@@ -59,8 +66,13 @@ def consume(queue, handler, argument_count, stopping):
                         logger.warning("Discarding malformed message from %s", queue)
                         channel.basic_reject(method.delivery_tag, requeue=False)
                         continue
-                    handler(*args)
-                    channel.basic_ack(method.delivery_tag)
+                    if handler(*args) is False:
+                        # Keep the delivery unacknowledged during the retry delay.
+                        if stopping.wait(5):
+                            break
+                        channel.basic_nack(method.delivery_tag, requeue=True)
+                    else:
+                        channel.basic_ack(method.delivery_tag)
         except Exception:
             # Closing the connection returns unacknowledged deliveries to RabbitMQ.
             logger.exception("RabbitMQ consumer for %s disconnected", queue)

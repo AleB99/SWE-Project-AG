@@ -45,6 +45,8 @@ export const api = {
     request(`/sessions/${eventId}/questions`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
     }),
+  submissionStatus: (eventId, receipt) =>
+    request(`/sessions/${eventId}/questions/submissions/${receipt}`, { cache: "no-store" }),
   vote: (eventId, questionId, removing) =>
     request(`/sessions/${eventId}/questions/${questionId}/vote`, { method: removing ? "DELETE" : "POST" }),
   deleteQuestion: (eventId, questionId) =>

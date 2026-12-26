@@ -10,12 +10,14 @@ import secrets
 import threading
 from contextlib import asynccontextmanager, suppress
 
-from app import ai_client, events, messaging
+from app import ai_client, events, messaging, submissions
 from app.database import store
 from app.models import Category, PublicQuestion, Question
 from fastapi import BackgroundTasks, Body, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 
 CATCH_UP_INTERVAL_SECONDS = 60
+OUTBOX_INTERVAL_SECONDS = 10
 ORPHAN_CLEANUP_INTERVAL_SECONDS = 60 * 60
 PARTICIPANT_COOKIE = "liveqa_participant"
 PRESENTER_COOKIE_PREFIX = "liveqa_presenter_"
@@ -81,6 +83,10 @@ async def lifespan(app: FastAPI):
     ]
     if messaging.URL:
         tasks.extend([
+            asyncio.create_task(repeat(submissions.publish_outbox, OUTBOX_INTERVAL_SECONDS)),
+            asyncio.create_task(asyncio.to_thread(
+                messaging.consume, messaging.SUBMISSIONS, submissions.verify, 1, stopping,
+            )),
             asyncio.create_task(asyncio.to_thread(
                 messaging.consume, messaging.CATEGORIZE, categorize_delivery, 2, stopping,
             )),
@@ -155,7 +161,10 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/sessions/{session_id}/questions", response_model=PublicQuestion)
+@app.post(
+    "/sessions/{session_id}/questions", response_model=PublicQuestion,
+    responses={202: {"description": "Saved pending event verification"}},
+)
 def create_question(
     session_id: int,
     background_tasks: BackgroundTasks,
@@ -167,7 +176,18 @@ def create_question(
         raise HTTPException(status_code=400, detail="Question text cannot be empty")
     if len(clean_text) > 2000:
         raise HTTPException(status_code=400, detail="Maximum question length is 2000")
-    ensure_open(get_event_or_404(session_id))
+    try:
+        ensure_open(get_event_or_404(session_id))
+    except HTTPException as error:
+        if error.status_code != 503 or not messaging.URL:
+            raise
+        receipt = secrets.token_hex(32)
+        submission_id = store.save_submission(session_id, receipt, clean_text)
+        background_tasks.add_task(submissions.enqueue, submission_id)
+        return JSONResponse(
+            {"status": "pending", "receipt": receipt}, status_code=202,
+            headers={"Cache-Control": "no-store"},
+        )
     question = store.add_question(session_id, clean_text)
     if question is None:
         raise HTTPException(status_code=409, detail="Event has been deleted")
@@ -177,6 +197,15 @@ def create_question(
     else:
         background_tasks.add_task(categorize_question, question.id, question.text)
     return question
+
+
+@app.get("/sessions/{session_id}/questions/submissions/{receipt}")
+def get_submission(session_id: int, receipt: str, response: Response):
+    result = store.submission_status(session_id, receipt)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Submission not found")
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @app.get("/sessions/{session_id}/questions", response_model=list[PublicQuestion | Question])

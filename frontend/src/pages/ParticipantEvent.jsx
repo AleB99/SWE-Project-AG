@@ -6,6 +6,8 @@ import { api } from "../api";
 import { addJoinedEventId } from "../joinedEvents";
 import { useQuestions } from "../useQuestions";
 import QuestionForm from "../components/QuestionForm";
+import SubmissionNotices from "../components/SubmissionNotices";
+import { useQuestionSubmissions } from "../useQuestionSubmissions";
 import QuestionList from "../components/QuestionList";
 
 function ParticipantEvent() {
@@ -15,6 +17,7 @@ function ParticipantEvent() {
   const [notice, setNotice] = useState("");
   const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
   const eventId = event?.id;
+  const submissions = useQuestionSubmissions(eventId, runAction, `join:${code}`);
 
   useEffect(() => {
     api
@@ -23,7 +26,10 @@ function ParticipantEvent() {
         addJoinedEventId(joined.id);
         setEvent(joined);
       })
-      .catch(() => setMessage("Event not found. Please check the code."));
+      .catch((error) => setMessage(error.status === 404
+        ? "Event not found. Please check the code."
+        : "Could not load the event. Please try again."
+      ));
   }, [code]);
 
   // Re-check the event every 5 seconds so a close by the presenter shows up here
@@ -33,7 +39,9 @@ function ParticipantEvent() {
       api
         .getEvent(eventId)
         .then(setEvent)
-        .catch(() => setMessage("This event has been deleted."));
+        .catch((error) => {
+          if (error.status === 404) setMessage("This event has been deleted.");
+        });
     }, 5000);
     return () => clearInterval(interval);
   }, [eventId]);
@@ -59,6 +67,7 @@ function ParticipantEvent() {
     return (
       <main className="participant-page">
         <p className="message">{message || "Joining event..."}</p>
+        <SubmissionNotices entries={submissions.entries} dismiss={submissions.dismiss} />
       </main>
     );
   }
@@ -85,10 +94,11 @@ function ParticipantEvent() {
         ) : (
           message && <p className="message">{message}</p>
         )}
+      <SubmissionNotices entries={submissions.entries} dismiss={submissions.dismiss} />
       <div className="participant-content">
         {!isClosed && <details className="participant-compose" open>
           <summary>Ask a question</summary>
-          <QuestionForm eventId={event.id} questions={questions} onVote={handleVote} allowVoteRemoval={allowVoteRemoval} onAsk={(text) => runAction(() => api.askQuestion(event.id, text))} />
+          <QuestionForm eventId={event.id} questions={questions} onVote={handleVote} allowVoteRemoval={allowVoteRemoval} onAsk={submissions.ask} />
         </details>}
       <QuestionList
         questions={questions}

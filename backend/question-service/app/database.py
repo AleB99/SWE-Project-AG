@@ -36,6 +36,18 @@ class QuestionStore:
                 );
                 CREATE TABLE IF NOT EXISTS deleted_sessions (id INTEGER PRIMARY KEY);
                 CREATE INDEX IF NOT EXISTS questions_by_session ON questions (session_id);
+                CREATE TABLE IF NOT EXISTS submissions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id INTEGER NOT NULL,
+                    receipt TEXT NOT NULL UNIQUE,
+                    text TEXT,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    reason TEXT,
+                    question_id INTEGER,
+                    published INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX IF NOT EXISTS submissions_outbox ON submissions (id)
+                    WHERE status = 'pending' AND published = 0;
                 CREATE TABLE IF NOT EXISTS votes (
                     question_id INTEGER NOT NULL,
                     participant_id TEXT NOT NULL,
@@ -70,19 +82,77 @@ class QuestionStore:
             has_voted="has_voted" in row.keys() and bool(row["has_voted"]),
         )
 
+    @staticmethod
+    def _insert_question(connection: sqlite3.Connection, session_id: int, text: str) -> int | None:
+        cursor = connection.execute(
+            """INSERT INTO questions (session_id, text)
+               SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM deleted_sessions WHERE id = ?)""",
+            (session_id, text, session_id),
+        )
+        return cursor.lastrowid if cursor.rowcount else None
+
     def add_question(self, session_id: int, text: str) -> Question | None:
         with self._connect() as connection:
-            cursor = connection.execute(
-                """INSERT INTO questions (session_id, text)
-                   SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM deleted_sessions WHERE id = ?)""",
-                (session_id, text, session_id),
-            )
-            if cursor.rowcount == 0:
+            question_id = self._insert_question(connection, session_id, text)
+            if question_id is None:
                 return None
-            row = connection.execute(
-                "SELECT * FROM questions WHERE id = ?", (cursor.lastrowid,)
-            ).fetchone()
+            row = connection.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
             return self._question_from_row(row)
+
+    def save_submission(self, session_id: int, receipt: str, text: str) -> int:
+        with self._connect() as connection:
+            return connection.execute(
+                "INSERT INTO submissions (session_id, receipt, text) VALUES (?, ?, ?)",
+                (session_id, receipt, text),
+            ).lastrowid
+
+    def submission_status(self, session_id: int, receipt: str) -> dict | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                """SELECT status, reason, question_id FROM submissions
+                   WHERE session_id = ? AND receipt = ?""",
+                (session_id, receipt),
+            ).fetchone()
+            return dict(row) if row else None
+
+    def unpublished_submissions(self) -> list[int]:
+        with self._connect() as connection:
+            return [row[0] for row in connection.execute(
+                "SELECT id FROM submissions WHERE status = 'pending' AND published = 0 ORDER BY id LIMIT 100"
+            )]
+
+    def mark_submission_published(self, submission_id: int) -> None:
+        with self._connect() as connection:
+            connection.execute("UPDATE submissions SET published = 1 WHERE id = ?", (submission_id,))
+
+    def pending_session(self, submission_id: int) -> int | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT session_id FROM submissions WHERE id = ? AND status = 'pending'", (submission_id,)
+            ).fetchone()
+            return row[0] if row else None
+
+    def resolve_submission(self, submission_id: int, reason: str | None) -> int | None:
+        with self._connect() as connection:
+            # The receipt and the question change together, even on duplicate delivery.
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT session_id, text FROM submissions WHERE id = ? AND status = 'pending'",
+                (submission_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            question_id = None
+            if reason is None:
+                question_id = self._insert_question(connection, row["session_id"], row["text"])
+                if question_id is None:
+                    reason = "event_missing"
+            connection.execute(
+                """UPDATE submissions SET status = ?, reason = ?, question_id = ?, text = NULL
+                   WHERE id = ?""",
+                ("accepted" if question_id is not None else "rejected", reason, question_id, submission_id),
+            )
+            return question_id
 
     def get_question(self, session_id: int, question_id: int) -> Question | None:
         with self._connect() as connection:
@@ -204,6 +274,7 @@ class QuestionStore:
 
     def clear(self) -> None:
         with self._connect() as connection:
+            connection.execute("DELETE FROM submissions")
             connection.execute("DELETE FROM deleted_sessions")
             connection.execute("DELETE FROM questions")
             connection.execute("DELETE FROM sqlite_sequence WHERE name = 'questions'")

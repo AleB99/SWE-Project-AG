@@ -32,10 +32,10 @@ export default function QuestionForm({ onAsk, eventId, questions = [], onVote, a
     if (pending || !clean || [...clean].length > 2000) return;
     setPending(true);
     try {
-      await onAsk(clean);
+      const result = await onAsk(clean);
       setMatch(null);
       setText("");
-      setMessage("Question submitted.");
+      setMessage(result?.status === "pending" ? "" : "Question submitted.");
     } catch {
       setMessage("Could not submit your question. Your draft is still here.");
     } finally {

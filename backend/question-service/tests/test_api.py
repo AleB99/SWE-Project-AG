@@ -1,6 +1,7 @@
 import sqlite3
 
 import pytest
+from app import messaging, submissions
 from app.database import store
 from app.main import app, categorize_missing, delete_orphans
 from fastapi.testclient import TestClient
@@ -68,6 +69,48 @@ def test_event_service_down(fake_events):
     assert client.get(f"/sessions/{s_id}/questions").status_code == 503
     fake_events.down = False
     assert len(client.get(f"/sessions/{s_id}/questions").json()) == 1
+
+
+@pytest.mark.parametrize("reason", [None, "event_closed", "event_missing"])
+def test_pending_submission_survives_failed_publish_and_resolves_once(monkeypatch, fake_events, reason):
+    session_id = fake_events.open(1)
+    fake_events.down = True
+    monkeypatch.setattr(messaging, "URL", "amqp://test")
+    monkeypatch.setattr(messaging, "publish", lambda *_: False)
+
+    response = ask(session_id, "Submitted during outage")
+    assert response.status_code == 202
+    status_url = f"/sessions/{session_id}/questions/submissions/{response.json()['receipt']}"
+    assert client.get(status_url).json()["status"] == "pending"
+    assert client.get(status_url.replace("/sessions/1/", "/sessions/2/")).status_code == 404
+    assert store.get_questions(session_id) == []
+    [submission_id] = store.unpublished_submissions()
+
+    published = []
+    monkeypatch.setattr(messaging, "publish", lambda *args: published.append(args) or True)
+    submissions.publish_outbox()
+    assert published == [(messaging.SUBMISSIONS, submission_id)]
+    assert store.unpublished_submissions() == []
+    assert submissions.verify(submission_id) is False
+
+    fake_events.down = False
+    if reason == "event_closed":
+        fake_events.closed(session_id)
+    elif reason == "event_missing":
+        del fake_events.events[session_id]
+    assert submissions.verify(submission_id) is True
+    assert submissions.verify(submission_id) is True
+
+    status = client.get(status_url).json()
+    assert status["reason"] == reason
+    if reason is None:
+        [question] = store.get_questions(session_id)
+        assert status == {"status": "accepted", "reason": None, "question_id": question.id}
+        assert question.text == "Submitted during outage"
+        assert published[1:] == [(messaging.CATEGORIZE, session_id, question.id)]
+    else:
+        assert status["status"] == "rejected"
+        assert store.get_questions(session_id) == []
 
 
 def test_closed_event(fake_events):
