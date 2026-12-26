@@ -45,47 +45,31 @@ body {
 button.theme-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: .12em;
+  padding: .24em;
+  border: 2px solid var(--carrot);
+  border-radius: 999px;
   background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: inherit;
-  padding: 8px;
-  font-weight: 650;
-  white-space: nowrap;
+  color: var(--carrot-dark);
+  font-size: clamp(15px, 1.6vw, 22px);
 }
 
 button.theme-toggle:hover {
   background: var(--carrot-tint);
 }
 
-.theme-toggle-track {
-  display: flex;
+.theme-toggle svg {
   box-sizing: border-box;
-  width: 36px;
-  height: 22px;
-  padding: 3px;
-  border: 1px solid var(--theme-border, #83838a);
-  border-radius: 999px;
-  background: var(--theme-hover, #eee);
-}
-
-.theme-toggle-track::before {
-  content: "";
-  width: 14px;
-  height: 14px;
+  width: 1.9em;
+  height: 1.9em;
+  padding: .35em;
   border-radius: 50%;
-  background: var(--theme-muted, #665b52);
 }
 
-.theme-toggle[aria-checked="true"] .theme-toggle-track {
-  justify-content: flex-end;
+.theme-toggle[aria-checked="false"] .theme-sun,
+.theme-toggle[aria-checked="true"] .theme-moon {
   background: var(--carrot);
-  border-color: var(--carrot);
-}
-
-.theme-toggle[aria-checked="true"] .theme-toggle-track::before {
-  background: var(--ink);
+  color: var(--ink);
 }
 
 [data-theme="dark"] .home-note {
