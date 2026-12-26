@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { topFive } from "../sortQuestions";
 
 function readGroups(storageKey) {
   try {
@@ -17,7 +16,6 @@ export default function QuestionInsights({ eventId, questions, questionsLoaded }
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const byId = new Map(questions.map((q) => [q.id, q]));
-  const ranked = topFive(questions);
   const currentGroups = groups.filter((g) => g.question_ids.every((id) => byId.has(id)));
 
   // Once a group loses a member, restoring that question requires fresh suggestions.
@@ -48,13 +46,6 @@ export default function QuestionInsights({ eventId, questions, questionsLoaded }
 
   return (
     <section className="box">
-      <details open>
-        <summary>Top five questions</summary>
-        {ranked.length === 0 ? <p>No votes yet.</p> :
-          <ol>{ranked.map((q) => <li key={q.id}>
-            {q.text} · {q.votes} {q.votes === 1 ? "vote" : "votes"}
-          </li>)}</ol>}
-      </details>
       <h3>Related questions</h3>
       <button disabled={busy || questions.length < 2} onClick={groupQuestions}>Group with AI</button>
       <p role="status">{status}</p>
