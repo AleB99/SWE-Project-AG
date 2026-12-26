@@ -147,7 +147,11 @@ Open **http://localhost:8080**. `LIVEQA_PUBLIC_HOST` puts this computer's networ
 
 - **First start** downloads the AI model (~2.5 GB). The app works meanwhile; categories appear once the model is ready.
 - **After a reboot** the containers are stopped: run `podman-compose up -d` again.
-- **After changing code** run the full command again (`--build` rebuilds the images).
+- **After changing code** rebuild the images and recreate the containers so they use the new build. The data volumes are reused.
+
+  ```bash
+  LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build --force-recreate -d
+  ```
 - **Stop:** `podman-compose down`. Data is kept in volumes; `down -v` deletes all events and the model.
 - **The AI answers on the CPU:** a few seconds per question, 10-20 s for the first one while the model loads.
 - **Phones can't connect?** Public or university Wi-Fi often blocks devices from reaching each other. Use a phone hotspot (then run the command again so the QR code gets the new address) or Tailscale (`http://<tailscale-ip>:8080`).
