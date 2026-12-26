@@ -192,9 +192,17 @@ function PresenterEvent({ invitation = false }) {
   }
 
   const isClosed = Boolean(event.closed_at);
+  const count = event.participant_count;
+  const participantCount = count == null ? null : (
+    <p className="presenter-participant-count">
+      <strong>{count}</strong>{" "}
+      <span>{count === 1 ? "Participant joined" : "Participants joined"}</span>
+    </p>
+  );
   if (invitation) {
     return <main className="invite-page">
       <h1>{event.title}</h1>
+      {participantCount}
       {isClosed ? <p>This event is closed.</p> : <EventShare session={event} projection />}
       <button onClick={() => navigate(`/event/${id}`, {
         state: { presenterTab: location.state?.presenterTab || "Questions" },
@@ -208,7 +216,10 @@ function PresenterEvent({ invitation = false }) {
         <div><div className="presenter-status">Presenter <span className={isClosed ? "event-closed" : "event-open"}>{isClosed ? "Closed" : "Open"}</span></div>
           <h1>{event.title}</h1>
         </div>
-        {!isClosed && !eventGone && <button className="presenter-qr" onClick={() => navigate(`/event/${id}/invite`, { state: { presenterTab: tab } })}>Show QR code</button>}
+        <div className="presenter-audience">
+          {participantCount}
+          {!isClosed && !eventGone && <button className="presenter-qr" onClick={() => navigate(`/event/${id}/invite`, { state: { presenterTab: tab } })}>Show QR code</button>}
+        </div>
       </div>
       <div className="presenter-tabs" role="group" aria-label="Presenter tools">
         {["Questions", "Insights", "Event settings"].map((name) =>

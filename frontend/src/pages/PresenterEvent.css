@@ -164,3 +164,36 @@
   flex: 1 1 12em;
   min-width: 0;
 }
+
+.presenter-audience {
+  display: grid;
+  gap: 8px;
+}
+
+.presenter-participant-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--carrot-dark);
+  border-radius: 12px;
+  background: var(--carrot-tint);
+  color: var(--carrot-dark);
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 700;
+}
+
+.presenter-participant-count strong {
+  display: grid;
+  place-items: center;
+  min-width: 1.65em;
+  min-height: 1.65em;
+  padding-inline: .2em;
+  border-radius: 8px;
+  background: var(--carrot-dark);
+  color: var(--theme-paper, #fcf9f4);
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

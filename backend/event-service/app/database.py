@@ -44,8 +44,19 @@ class EventStore:
             if "allow_vote_removal" not in columns:
                 connection.execute("ALTER TABLE sessions ADD COLUMN allow_vote_removal INTEGER NOT NULL DEFAULT 1")
 
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS session_participants (
+                    session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                    participant_id TEXT NOT NULL,
+                    PRIMARY KEY (session_id, participant_id)
+                )
+                """
+            )
+
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path)
+        connection.execute("PRAGMA foreign_keys = ON")
         connection.row_factory = sqlite3.Row
         return connection
 
@@ -121,6 +132,21 @@ class EventStore:
                 "SELECT * FROM sessions WHERE join_code = ? COLLATE NOCASE", (join_code.strip(),)
             ).fetchone()
             return self._session_from_row(row) if row else None
+
+    def record_join(self, session_id: int, participant_id: str) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "INSERT INTO session_participants (session_id, participant_id) "
+                "SELECT id, ? FROM sessions WHERE id = ? AND closed_at IS NULL "
+                "ON CONFLICT(session_id, participant_id) DO NOTHING",
+                (participant_id, session_id),
+            )
+
+    def participant_count(self, session_id: int) -> int:
+        with self._connect() as connection:
+            return connection.execute(
+                "SELECT COUNT(*) FROM session_participants WHERE session_id = ?", (session_id,)
+            ).fetchone()[0]
 
     def rename(self, session_id: int, title: str) -> Session | None:
         with self._connect() as connection:

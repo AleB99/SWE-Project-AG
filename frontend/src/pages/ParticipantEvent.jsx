@@ -1,5 +1,5 @@
 // Participant page for one event, reached by join code or QR code
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./ParticipantEvent.css";
 import { useParams } from "react-router-dom";
 import { api } from "../api";
@@ -17,19 +17,28 @@ function ParticipantEvent() {
   const [notice, setNotice] = useState("");
   const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
   const eventId = event?.id;
+  const joinRequest = useRef(null);
   const submissions = useQuestionSubmissions(eventId, runAction, `join:${code}`);
 
   useEffect(() => {
-    api
-      .joinEvent(code)
+    // Reuse the pending join if React reruns this effect before the cookie is set.
+    if (joinRequest.current?.code !== code) {
+      joinRequest.current = { code, promise: api.joinEvent(code) };
+    }
+    let active = true;
+    joinRequest.current.promise
       .then((joined) => {
+        if (!active) return;
         addJoinedEventId(joined.id);
         setEvent(joined);
       })
-      .catch((error) => setMessage(error.status === 404
-        ? "Event not found. Please check the code."
-        : "Could not load the event. Please try again."
-      ));
+      .catch((error) => {
+        if (!active) return;
+        setMessage(error.status === 404
+          ? "Event not found. Please check the code."
+          : "Could not load the event. Please try again.");
+      });
+    return () => { active = false; };
   }, [code]);
 
   // Re-check the event every 5 seconds so a close by the presenter shows up here

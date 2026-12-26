@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import secrets
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 
@@ -13,6 +14,7 @@ from app.models import CLOSED_EVENT_RETENTION, Session
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 
 CLEANUP_INTERVAL_SECONDS = 60 * 60
+PARTICIPANT_COOKIE = "liveqa_participant"
 PRESENTER_COOKIE_PREFIX = "liveqa_presenter_"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
@@ -137,7 +139,10 @@ def account_events(request: Request, response: Response):
 @app.get("/sessions/{session_id}", response_model=Session)
 def get_session(session_id: int, request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
-    return with_can_manage(get_session_or_404(session_id), request)
+    session = with_can_manage(get_session_or_404(session_id), request)
+    if session.can_manage:
+        return session.model_copy(update={"participant_count": store.participant_count(session_id)})
+    return session
 
 
 @app.get("/join/{join_code}", response_model=Session)
@@ -147,6 +152,29 @@ def join_session(join_code: str, request: Request, response: Response):
         raise HTTPException(status_code=404, detail="Session not found")
     response.headers["Cache-Control"] = "no-store"
     return with_can_manage(session, request)
+
+
+@app.post("/join/{join_code}", response_model=Session)
+def record_join(join_code: str, request: Request, response: Response):
+    session = join_session(join_code, request, response)
+    if session.closed_at is not None:
+        return session
+
+    # Use the same browser identity as the question service uses for votes.
+    participant_id = request.cookies.get(PARTICIPANT_COOKIE, "")
+    if not re.fullmatch(r"[0-9a-f]{64}", participant_id):
+        participant_id = secrets.token_hex(32)
+        response.set_cookie(
+            key=PARTICIPANT_COOKIE,
+            value=participant_id,
+            max_age=COOKIE_MAX_AGE,
+            path="/",
+            httponly=True,
+            samesite="lax",
+            secure=is_secure_request(request),
+        )
+    store.record_join(session.id, participant_id)
+    return session
 
 
 @app.patch("/sessions/{session_id}/title", response_model=Session)

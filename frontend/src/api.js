@@ -33,7 +33,7 @@ export const api = {
     request(`/sessions/${id}/vote-removal?allowed=${allowed}`, { method: "PATCH" }),
   setClosed: (id, closed) =>
     request(`/sessions/${id}/closed?closed=${closed}`, { method: "PATCH" }),
-  joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`, { cache: "no-store" }),
+  joinEvent: (code) => request(`/join/${encodeURIComponent(code)}`, { method: "POST" }),
   // no-store: a refresh must always ask the server, never the browser cache
   getQuestions: (eventId, presenter = false) =>
     request(`/sessions/${eventId}/questions?presenter=${presenter}`, { cache: "no-store" }),

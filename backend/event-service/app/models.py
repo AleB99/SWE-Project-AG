@@ -20,6 +20,7 @@ class Session(BaseModel):
     can_manage: bool = False
     account_owned: bool = False
     allow_vote_removal: bool = True
+    participant_count: int | None = None
 
     @computed_field
     @property
