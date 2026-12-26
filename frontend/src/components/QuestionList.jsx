@@ -122,6 +122,7 @@ function QuestionList({
                       ⚠ Flagged
                     </span>
                   )}
+                  {isPresenter && q.flagged && " "}
                   {isPresenter && onSetCategory ? (
                     <select
                       className={`category category-select ${

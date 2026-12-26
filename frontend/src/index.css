@@ -26,6 +26,9 @@ body {
   --theme-hover: #3b3029;
   --theme-border: #726054;
   --theme-dot: #483428;
+  --flag-surface: #3d2026;
+  --flag-accent: #ff9aab;
+  --flag-on-accent: #361019;
   --carrot-dark: #ffad73;
   --carrot-tint: #432b1e;
 }
