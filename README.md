@@ -95,7 +95,9 @@ FastAPI documentation is available at each service's `/docs`. Development databa
 
 ```bash
 for s in event-service question-service ai-service; do (cd backend/$s && ../../.venv/bin/pytest -q); done
-.venv/bin/ruff check backend
+# Cross-service account authorization starts event and question services on local ports
+.venv/bin/python -m pytest -q tests/integration
+.venv/bin/ruff check backend tests/integration
 cd frontend && npm test && npm run lint && npm run build
 ```
 
