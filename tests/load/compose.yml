@@ -1,0 +1,13 @@
+# Use with docker-compose.yml and a separate Compose project for load tests.
+services:
+  gateway:
+    ports: !override
+      - "127.0.0.1:18080:80"
+  ollama:
+    volumes: !override
+      - checkpoint-models:/root/.ollama:ro
+
+volumes:
+  checkpoint-models:
+    external: true
+    name: ${PERF_OLLAMA_VOLUME:?Set PERF_OLLAMA_VOLUME to an existing Ollama model volume}

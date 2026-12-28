@@ -60,3 +60,27 @@ class Participant(HttpUser):
             q = random.choice(questions)
             method = "DELETE" if q["has_voted"] else "POST"
             self.client.request(method, f"{self.questions}/{q['id']}/vote", name=f"{method} vote")
+
+
+class Presenter(HttpUser):
+    """One presenter creates and manages a separate event during each run."""
+
+    fixed_count = 1
+    wait_time = constant_pacing(5)
+
+    def on_start(self):
+        with self.client.post(
+            "/api/sessions", params={"title": "Locust presenter event"},
+            name="presenter create event", catch_response=True,
+        ) as response:
+            if response.status_code != 200:
+                response.failure("Could not create presenter event")
+                raise StopUser()
+            self.event = f"/api/sessions/{response.json()['id']}"
+
+    @task
+    def manage(self):
+        self.client.get(self.event, name="presenter event")
+        self.client.get(
+            f"{self.event}/questions", params={"presenter": "true"}, name="presenter questions"
+        )
