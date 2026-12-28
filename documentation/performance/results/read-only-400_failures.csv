@@ -1,0 +1,5 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,event metadata,HTTPError('429 Client Error: Too Many Requests for url: event metadata'),594,2026-12-27T14:12:42Z,2026-12-27T14:13:16Z
+GET,presenter questions,HTTPError('429 Client Error: Too Many Requests for url: presenter questions'),6,2026-12-27T14:12:42Z,2026-12-27T14:13:12Z
+GET,/api/join/[code],HTTPError('429 Client Error: Too Many Requests for url: /api/join/[code]'),477,2026-12-27T14:12:42Z,2026-12-27T14:12:47Z
+GET,list questions,HTTPError('429 Client Error: Too Many Requests for url: list questions'),1705,2026-12-27T14:12:42Z,2026-12-27T14:13:16Z
