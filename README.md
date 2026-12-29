@@ -44,10 +44,10 @@ Without `RABBITMQ_URL`, standalone development uses HTTP deletion notifications 
 Install Podman with `podman-compose`, or Docker with `docker compose`. From the project root:
 
 ```bash
-LIVEQA_PUBLIC_HOST=$(hostname -I | awk '{print $1}') podman-compose up --build -d
+sh start.sh
 ```
 
-Open [http://localhost:8080](http://localhost:8080). Replace `podman-compose` with `docker compose` when using Docker. `LIVEQA_PUBLIC_HOST` puts the computer's network address in the QR code for phones on the same network.
+Open [http://localhost:8080](http://localhost:8080). The start script detects the computer's network address for the QR code. You can override it with `LIVEQA_PUBLIC_HOST=your-address sh start.sh`. Phones must be able to reach that address.
 
 The first start downloads the AI model (about 2.5 GB). Questions work while it downloads; categories appear when the model is ready. CPU inference takes a few seconds per question and can take 10–20 seconds for the first question while the model loads.
 
@@ -57,7 +57,7 @@ podman-compose up --build --force-recreate -d  # rebuild after code changes
 podman-compose down                         # stop; keep volumes
 ```
 
-Set `LIVEQA_PUBLIC_HOST` again when rebuilding if phones need the QR link. `down -v` also deletes the event, question, RabbitMQ and model volumes. University Wi-Fi may block connections between devices; a phone hotspot or Tailscale can provide a reachable address.
+Run `sh start.sh` after changing networks to update the QR address. If starting Compose directly, set `LIVEQA_PUBLIC_HOST` yourself or open the app using its LAN address. `down -v` also deletes the event, question, RabbitMQ and model volumes. University Wi-Fi may block connections between devices; a phone hotspot or Tailscale can provide a reachable address.
 
 With rootless Podman, the database files can be inspected read-only while the app runs:
 
