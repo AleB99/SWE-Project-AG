@@ -52,7 +52,7 @@
 .participant-page .category-filter button,
 .participant-page .question-list .category { font-size: 15px; }
 .participant-page .category-filter button { padding: 6px 12px; }
-.participant-page .question-list .category { padding: 4px 8px; }
+.participant-page .question-list .category { padding: 4px 8px; margin-right: 10px; }
 .participant-page .question-form button { font-size: 16px; }
 
 .participant-page { font-size: 19px; }
