@@ -106,6 +106,14 @@ function QuestionList({
         </div>
       )}
 
+      {!isPresenter && onVote && (
+        <p className="vote-withdrawal-info">
+          {allowVoteRemoval
+            ? "Vote withdrawal is enabled: you can withdraw your vote."
+            : "Vote withdrawal is disabled: votes cannot be withdrawn."}
+        </p>
+      )}
+
       {shown.length === 0 ? (
         <p>{questions.length ? "No questions match these filters." : "No questions yet."}</p>
       ) : (

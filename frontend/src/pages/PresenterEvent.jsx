@@ -57,12 +57,6 @@ function PresenterEvent({ invitation = false }) {
     };
   }, [id]);
 
-  useEffect(() => {
-    if (voteRemovalStatus !== "Saved.") return;
-    const timeout = setTimeout(() => setVoteRemovalStatus(""), 1000);
-    return () => clearTimeout(timeout);
-  }, [voteRemovalStatus]);
-
   async function handleToggleAnswered(questionId, answered) {
     try {
       await runAction(() => api.setAnswered(event.id, questionId, !answered));
@@ -86,12 +80,11 @@ function PresenterEvent({ invitation = false }) {
 
   async function handleVoteRemoval(allowed) {
     setSavingVoteRemoval(true);
-    setVoteRemovalStatus("Saving…");
+    setVoteRemovalStatus("");
     try {
       await eventPoller.current.runAction(async () => {
         setEvent(await api.setVoteRemoval(event.id, allowed));
       });
-      setVoteRemovalStatus("Saved.");
     } catch (error) {
       setVoteRemovalStatus(error.status === 403
         ? "Only the presenter can change this setting."

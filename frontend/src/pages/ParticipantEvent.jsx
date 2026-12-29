@@ -15,9 +15,11 @@ function ParticipantEvent() {
   const [event, setEvent] = useState(null);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [withdrawalNotice, setWithdrawalNotice] = useState("");
   const [questions, , { runAction, eventGone }] = useQuestions(event?.id);
   const eventId = event?.id;
   const joinRequest = useRef(null);
+  const previousWithdrawal = useRef(null);
   const submissions = useQuestionSubmissions(eventId, runAction, `join:${code}`);
 
   useEffect(() => {
@@ -62,6 +64,27 @@ function ParticipantEvent() {
     return () => clearTimeout(timer);
   }, [notice]);
 
+  // The initial value is already shown beside the questions; notify only changes.
+  useEffect(() => {
+    if (!event) return;
+    const allowed = event.allow_vote_removal !== false;
+    const previous = previousWithdrawal.current;
+    if (previous?.id === event.id && previous.allowed !== allowed) {
+      setWithdrawalNotice(allowed
+        ? "The presenter enabled vote withdrawal. You can now withdraw your vote."
+        : "The presenter disabled vote withdrawal. Votes can no longer be withdrawn.");
+    } else if (previous?.id !== event.id) {
+      setWithdrawalNotice("");
+    }
+    previousWithdrawal.current = { id: event.id, allowed };
+  }, [event]);
+
+  useEffect(() => {
+    if (!withdrawalNotice) return;
+    const timer = setTimeout(() => setWithdrawalNotice(""), 6000);
+    return () => clearTimeout(timer);
+  }, [withdrawalNotice]);
+
   async function handleVote(questionId, removing) {
     try {
       await runAction(() => api.vote(event.id, questionId, removing));
@@ -98,6 +121,7 @@ function ParticipantEvent() {
           </p>
         )}
         {notice && <p role="status" className="message success">{notice}</p>}
+        <div role="status" aria-live="polite">{withdrawalNotice && <p className="message withdrawal-notice">{withdrawalNotice}</p>}</div>
         {eventGone ? (
           <p className="message">This event has been deleted.</p>
         ) : (
