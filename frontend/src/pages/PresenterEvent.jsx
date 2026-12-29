@@ -220,6 +220,13 @@ function PresenterEvent({ invitation = false }) {
             replace: true, state: { ...location.state, presenterTab: name },
           })}>{name}</button>)}
       </div>
+      {isClosed && (
+        <p className="message">
+          This event is closed: participants can read questions but can no longer ask
+          or vote. It will be deleted on {formatDate(event.deletes_at)}. Reopen it to
+          keep it.
+        </p>
+      )}
       <section hidden={tab !== "Event settings"} className="presenter-settings">
         <div className="vote-setting">
           <div className="vote-setting-row">
@@ -251,13 +258,6 @@ function PresenterEvent({ invitation = false }) {
         </div>
         {!isClosed && !eventGone && <EventShare session={event} presenterTab={tab} />}
       </section>
-        {isClosed && (
-          <p className="message">
-            This event is closed: participants can read questions but can no longer ask
-            or vote. It will be deleted on {formatDate(event.deletes_at)}. Reopen it to
-            keep it.
-          </p>
-        )}
         {eventGone ? (
           <p className="message">This event has been deleted.</p>
         ) : (

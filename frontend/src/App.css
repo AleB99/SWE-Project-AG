@@ -208,6 +208,16 @@ header h1 a {
   background-color: #fdecee;
 }
 
+[data-theme="dark"] .btn-danger {
+  color: #ffb3bf;
+  border-color: #ff9aab;
+  background-color: var(--theme-surface);
+}
+
+[data-theme="dark"] .btn-danger:hover {
+  background-color: #553039;
+}
+
 .message.success {
   background-color: #eef9f1;
   border-left-color: #1a7f37;
