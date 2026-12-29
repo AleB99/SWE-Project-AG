@@ -9,7 +9,7 @@
 .presenter-tabs button { font-size: clamp(16px, 1.4vw, 21px); padding: 10px clamp(8px, 2vw, 22px); border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 650; }
 .presenter-tabs button[aria-pressed=true] { border-color: var(--carrot); color: var(--carrot-dark); }
 .presenter-page .box { padding: clamp(16px, 2vw, 30px); border-color: var(--theme-border, #e4dfd6); border-radius: 12px; }
-.presenter-page .question-list li { padding: 16px 0; flex-wrap: wrap; }
+.presenter-page .question-list li { padding: 16px; flex-wrap: wrap; }
 .presenter-page .question-body { min-width: min(100%, 280px); font-size: clamp(17px, 1.5vw, 22px); }
 .presenter-page .questions-header { margin-bottom: 16px; }
 .presenter-page .question-list .actions { max-width: 100%; }
@@ -175,7 +175,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: 8px 14px 8px 8px;
+  padding: 5px 12px 5px 6px;
   border: 1px solid var(--carrot-dark);
   border-radius: 12px;
   background: var(--carrot-tint);
@@ -193,7 +193,7 @@
   border-radius: 8px;
   background: var(--carrot-dark);
   color: var(--theme-paper, #fcf9f4);
-  font-size: clamp(24px, 2.4vw, 34px);
+  font-size: clamp(20px, 2vw, 26px);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }

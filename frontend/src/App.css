@@ -311,6 +311,18 @@ button.voted:hover {
   padding: 5px 0;
 }
 
+/* Give each question its own quiet, readable card in both event views. */
+.questions-panel .question-list > li {
+  border: 1px solid var(--theme-border, #e4dfd6);
+  border-radius: 12px;
+  background: var(--theme-surface, #fff);
+  margin-bottom: 10px;
+}
+.questions-panel .question-list > li.flagged {
+  border-left: 3px solid var(--flag-accent, #b00020);
+  background: var(--flag-surface, #fdecee);
+}
+
 .question-list .actions button {
   padding: 4px 10px;
   font-size: 13px;

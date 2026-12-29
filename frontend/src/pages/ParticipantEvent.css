@@ -35,7 +35,7 @@
 .participant-page .questions-header > button { font-size: 15px; }
 .participant-page .category-filter button { font-size: 13px; }
 .participant-page .question-list .category { font-size: 13px; padding: 2px 7px; }
-.participant-page .question-list li { padding: 14px 0; flex-wrap: wrap; }
+.participant-page .question-list li { padding: 14px 16px; flex-wrap: wrap; }
 .participant-page .question-body { font-size: clamp(18px, 1.7vw, 23px); min-width: min(185px, 100%); }
 .participant-page .question-list .actions button { min-height: 40px; padding: 6px 14px; font-size: 16px; }
 .participant-page .questions-panel .question-list { overflow: visible; }
@@ -91,3 +91,14 @@
 }
 
 .vote-withdrawal-note:empty { position: absolute; }
+
+.vote-withdrawal-info {
+  margin: 12px 0 16px;
+  color: var(--theme-muted, #65584e);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.participant-page .withdrawal-notice {
+  border-left: 3px solid var(--carrot-dark);
+  background: var(--carrot-tint);
+}

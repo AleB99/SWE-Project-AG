@@ -15,7 +15,7 @@ function App() {
     } catch {
       // The toggle still works when storage is blocked.
     }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return "light";
   });
 
   useEffect(() => {
