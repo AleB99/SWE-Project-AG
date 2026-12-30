@@ -14,6 +14,7 @@ import QuestionForm from "../components/QuestionForm";
 import SubmissionNotices from "../components/SubmissionNotices";
 import { useQuestionSubmissions } from "../useQuestionSubmissions";
 import QuestionInsights from "../components/QuestionInsights";
+import EventSummary from "../components/EventSummary";
 import { createLivePoller } from "../livePoller";
 import EventShare from "../components/EventShare";
 import InterestChart from "../components/InterestChart";
@@ -267,6 +268,7 @@ function PresenterEvent({ invitation = false }) {
       <div hidden={tab !== "Insights"}><div className="presenter-insights">
         {!eventGone && <InterestChart questions={visible} />}
         {!eventGone && <QuestionInsights key={event.id} eventId={event.id} questions={visible} questionsLoaded={questionsLoaded} />}
+        {!eventGone && <EventSummary key={`summary-${event.id}`} eventId={event.id} questions={visible} questionsLoaded={questionsLoaded} />}
       </div></div>
       <div hidden={tab !== "Questions"}>
         {!isClosed && !eventGone && <details className="box"><summary>Ask your own question</summary>

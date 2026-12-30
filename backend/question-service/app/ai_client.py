@@ -60,3 +60,17 @@ def similar(draft: str, questions: list[dict]) -> int | None:
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return result if type(result) is int else None
+
+
+def summarize(questions: list[dict]) -> dict | None:
+    request = urllib.request.Request(
+        f"{AI_SERVICE_URL}/summary",
+        data=json.dumps({"questions": questions}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            result = json.load(response)
+    except (OSError, ValueError):
+        return None
+    return result if isinstance(result, dict) else None

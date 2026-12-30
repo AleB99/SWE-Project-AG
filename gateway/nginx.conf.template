@@ -14,7 +14,7 @@ map "$request_method:$api_path" $api_write_key {
 
 map "$request_method:$api_path" $api_expensive_key {
     default "";
-    ~^POST:/api/(account/(login|register)|sessions/[0-9]+/questions/(groups|similar))/?$ $binary_remote_addr;
+    ~^POST:/api/(account/(login|register)|sessions/[0-9]+/questions/(groups|similar|summary))/?$ $binary_remote_addr;
 }
 
 limit_req_zone $api_read_key zone=api_reads:10m rate=120r/s;

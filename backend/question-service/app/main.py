@@ -274,6 +274,23 @@ def group_questions(session_id: int, request: Request):
     return {"groups": [g for g in groups if current.issuperset(g["question_ids"])]}
 
 
+@app.post("/sessions/{session_id}/questions/summary")
+def summarize_event(session_id: int, request: Request):
+    require_presenter(session_id, request)
+    visible = store.get_questions(session_id)
+    if not visible:
+        return {"summary": None, "questions_used": 0, "total_questions": 0}
+    # Bound the model input. The store orders questions by votes, then by ID.
+    sample = visible[:30]
+    summary = ai_client.summarize([{"id": q.id, "text": q.text[:400]} for q in sample])
+    if summary is None:
+        raise HTTPException(status_code=503, detail="Event summary unavailable")
+    current = {q.id for q in store.get_questions(session_id)}
+    if any(q.id not in current for q in sample):
+        raise HTTPException(status_code=409, detail="Questions changed during generation")
+    return {"summary": summary, "questions_used": len(sample), "total_questions": len(visible)}
+
+
 @app.patch("/sessions/{session_id}/questions/{question_id}/answered", response_model=Question)
 def mark_question_answered(
     session_id: int,

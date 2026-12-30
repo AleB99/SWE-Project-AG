@@ -28,6 +28,7 @@ export const api = {
   hide: (id, qid, hidden) =>
     request(`/sessions/${id}/questions/${qid}/visibility?hidden=${hidden}`, { method: "PATCH" }),
   groups: (id) => request(`/sessions/${id}/questions/groups`, { method: "POST" }),
+  summary: (id) => request(`/sessions/${id}/questions/summary`, { method: "POST" }),
   deleteEvent: (id) => request(`/sessions/${id}`, { method: "DELETE" }),
   setVoteRemoval: (id, allowed) =>
     request(`/sessions/${id}/vote-removal?allowed=${allowed}`, { method: "PATCH" }),
