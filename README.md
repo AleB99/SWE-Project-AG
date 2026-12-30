@@ -34,10 +34,10 @@ Without `RABBITMQ_URL`, standalone development uses HTTP deletion notifications 
 | `frontend` | React/Vite app served by Nginx | `LIVEQA_PUBLIC_HOST` |
 | `event` | Events, presenter accounts and permissions | `events.db`, `LIVEQA_DB_PATH`, `RABBITMQ_URL`, `QUESTION_SERVICE_URL` |
 | `question` | Questions, votes and moderation | `questions.db`, `LIVEQA_DB_PATH`, `EVENT_SERVICE_URL`, `AI_SERVICE_URL`, `RABBITMQ_URL` |
-| `ai-service` | AI classification, flags and grouping | `OLLAMA_URL`, `OLLAMA_MODEL` |
+| `ai-service` | AI classification, flags, grouping and event summaries | `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_SUMMARY_MODEL` |
 | `rabbitmq` | Background job queues | `rabbitmq-data` volume |
-| `ollama` | Local model server | `ollama-models` volume; default model `qwen3:4b` |
-| `ollama-pull` | Downloads the model once | `Exited (0)` after download is normal |
+| `ollama` | Local model server | `ollama-models` volume, with `qwen3:4b` and `qwen2.5:3b` by default |
+| `ollama-pull` | Downloads the models once | `Exited (0)` after download is normal |
 
 ## Run with containers
 
@@ -49,7 +49,7 @@ sh start.sh
 
 Open [http://localhost:8080](http://localhost:8080). The start script detects the computer's network address for the QR code. You can override it with `LIVEQA_PUBLIC_HOST=your-address sh start.sh`. Phones must be able to reach that address.
 
-The first start downloads the AI model (about 2.5 GB). Questions work while it downloads; categories appear when the model is ready. CPU inference takes a few seconds per question and can take 10–20 seconds for the first question while the model loads.
+The first start downloads the classification model (about 2.5 GB) and the event summary model (about 1.9 GB). Questions work during the downloads. Categories and AI summaries become available as their models finish downloading.
 
 ```bash
 podman-compose up -d                        # restart after reboot
@@ -79,7 +79,7 @@ podman build -t liveqa-gateway gateway
 
 For separate hosts, run Ollama on port 11434 with its model volume, `ai-service` on 8001, event on 8000, question on 8002, frontend on 8081 and gateway on 8080. Set the service URLs in the table above to the corresponding host addresses and mount event/question data volumes at `/data`. Only the gateway needs to be public. The gateway, frontend and FastAPI services provide `GET /health`. Services recover from unavailable dependencies as described above; missing gateway upstreams return 502/504 and unavailable AI returns 503.
 
-For live-reload development without containers, use Python 3.12+, Node 20+ and [Ollama](https://ollama.com) with `ollama pull qwen3:4b`. Run each service command in its own terminal from the project root:
+For live-reload development without containers, use Python 3.12+, Node 20+ and [Ollama](https://ollama.com). Run `ollama pull qwen3:4b` for classification and `ollama pull qwen2.5:3b` for event summaries. Run each service command in its own terminal from the project root:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt

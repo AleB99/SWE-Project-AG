@@ -59,3 +59,16 @@ def test_match_is_limited_to_candidates(monkeypatch, suggestion, expected):
     monkeypatch.setattr(categorizer, "ask_model", lambda *args: {"question_id": suggestion})
     body = {"draft": "Explain recursion?", "questions": [{"id": 5, "text": "What is recursion?"}]}
     assert client.post("/similar", json=body).json() == {"question_id": expected}
+
+
+def test_summary_allows_no_course_topics(monkeypatch):
+    result = {"overview": "Non ci sono domande sul corso.", "topics": []}
+
+    def ask_model(*args, model):
+        assert model == categorizer.OLLAMA_SUMMARY_MODEL
+        return result
+
+    monkeypatch.setattr(categorizer, "ask_model", ask_model)
+    response = client.post("/summary", json={"questions": [{"id": 1, "text": "Ciao"}]})
+    assert response.status_code == 200
+    assert response.json() == result

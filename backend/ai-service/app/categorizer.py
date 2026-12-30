@@ -11,6 +11,7 @@ import urllib.request
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3:4b")
+OLLAMA_SUMMARY_MODEL = os.environ.get("OLLAMA_SUMMARY_MODEL", "qwen2.5:3b")
 TIMEOUT_SECONDS = 60
 
 # The same categories for every event. The description tells the model what belongs where.
@@ -125,19 +126,20 @@ def categorize(text: str) -> dict | None:
     return {"category": category, "inappropriate": inappropriate}
 
 
-def ask_model(prompt: str, text: str, response_format: dict):
+def ask_model(prompt: str, text: str, response_format: dict, *, model: str = OLLAMA_MODEL):
     payload = {
-        "model": OLLAMA_MODEL,
+        "model": model,
         "messages": [
             {"role": "system", "content": prompt},
             {"role": "user", "content": text},
         ],
         "format": response_format,
-        "think": False,  # qwen3's thinking mode is slow and not needed here
         "stream": False,
         "keep_alive": "30m",  # keep the model loaded between questions (loading takes ~5s)
         "options": {"temperature": 0},  # same question, same answer
     }
+    if model == OLLAMA_MODEL:
+        payload["think"] = False
     request = urllib.request.Request(
         f"{OLLAMA_URL}/api/chat",
         data=json.dumps(payload).encode(),

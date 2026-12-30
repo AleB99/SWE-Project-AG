@@ -8,6 +8,7 @@ export default function EventSummary({ eventId, questions, questionsLoaded }) {
   const [summary, setSummary] = useState(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  const aiSummary = summary?.ai?.summary;
 
   async function generateSummary() {
     const topics = interestByCategory(questions, CATEGORIES)
@@ -38,10 +39,10 @@ export default function EventSummary({ eventId, questions, questionsLoaded }) {
       <div aria-live="polite" aria-busy={busy}>
         {summary && (
           <>
-            {summary.ai?.summary && (
+            {aiSummary && (
               <>
                 <h4>AI overview</h4>
-                <p>{summary.ai.summary.overview}</p>
+                <p>{aiSummary.overview}</p>
                 {summary.ai.questions_used < summary.ai.total_questions && (
                   <p className="hint">
                     AI reviewed the top {summary.ai.questions_used} of {summary.ai.total_questions} questions.
@@ -50,10 +51,12 @@ export default function EventSummary({ eventId, questions, questionsLoaded }) {
               </>
             )}
             <h4>Main topics</h4>
-            {summary.ai?.summary ? (
-              <ul>
-                {summary.ai.summary.topics.map((topic, index) => <li key={index}>{topic}</li>)}
-              </ul>
+            {aiSummary ? (
+              aiSummary.topics.length ? (
+                <ul>
+                  {aiSummary.topics.map((topic, index) => <li key={index}>{topic}</li>)}
+                </ul>
+              ) : <p className="hint">No class-related topics identified.</p>
             ) : summary.topics.length ? (
               <ul>
                 {summary.topics.map(({ category, questions: count }) => (

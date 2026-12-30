@@ -99,6 +99,7 @@ services:
     environment:
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+      OLLAMA_SUMMARY_MODEL: ${OLLAMA_SUMMARY_MODEL:-qwen2.5:3b}
     depends_on:
       - ollama
     healthcheck:
@@ -121,12 +122,21 @@ services:
       retries: 20
     restart: unless-stopped
 
-  # Downloads the model once (~2.5 GB); later starts find it in the volume and finish quickly
+  # Downloads the models once; later starts find them in the volume.
   ollama-pull:
     image: docker.io/ollama/ollama:0.40.16
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3:4b}"]
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+      OLLAMA_SUMMARY_MODEL: ${OLLAMA_SUMMARY_MODEL:-qwen2.5:3b}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        ollama pull "$${OLLAMA_MODEL}"
+        if [ "$${OLLAMA_SUMMARY_MODEL}" != "$${OLLAMA_MODEL}" ]; then
+          ollama pull "$${OLLAMA_SUMMARY_MODEL}"
+        fi
     depends_on:
       ollama:
         condition: service_healthy
